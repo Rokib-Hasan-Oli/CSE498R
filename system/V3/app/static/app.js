@@ -115,9 +115,10 @@ function plateCard(p, i, opts = {}) {
   const readers = Object.entries(p.readers || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="bn">${esc(v) || '—'}</td></tr>`).join('');
   const reads = p.all_reads ? p.all_reads.map((t, k) => `<tr><td>read ${k + 1}</td><td class="bn">${esc(t) || '—'}</td></tr>`).join('') : '';
   const img = p.crop ? `<img class="crop" src="${media(p.crop)}" alt="plate picture" data-zoom="${media(p.crop)}" data-cap="${esc(p.text)}">` : '';
+  const vimg = p.vehicle_crop ? `<img class="veh" src="${media(p.vehicle_crop)}" alt="vehicle picture" data-zoom="${media(p.vehicle_crop)}" data-cap="${esc(vehWord(p.vehicle))} · ${esc(p.text)}">` : '';
   const extra = (opts.chips || []).map(c => `<span class="chip">${esc(c)}</span>`).join('');
   return `<div class="pcard ${p.watch_hit ? 'hit' : ''}">
-    ${img}
+    ${vimg ? `<div class="vrow">${vimg}${img}</div>` : img}
     <div class="plate-text"><div>
         <div class="ptext">${esc(p.text) || '<span class="muted">(could not read)</span>'}</div>
         <div class="pen">${esc(p.text_en)}</div></div>
@@ -125,13 +126,16 @@ function plateCard(p, i, opts = {}) {
     <div class="chips">${chip(p.status)}${p.watch_hit ? `<span class="chip hit">${icon('bell')}Watchlist match</span>` : ''}
       ${p.valid ? `<span class="chip">${icon('check')}BRTA layout</span>` : '<span class="chip review">layout not valid</span>'}
       ${p.det_conf != null ? `<span class="chip" title="How sure the detector is that this is a plate">plate found ${(100 * p.det_conf).toFixed(0)} %</span>` : ''}
-      ${p.upscaled ? '<span class="chip" title="Small plate, enlarged x2 before reading">small plate</span>' : ''}${extra}</div>
+      ${p.upscaled ? '<span class="chip" title="Small plate, enlarged x2 before reading">small plate</span>' : ''}${vehChip(p.vehicle && p.vehicle.type)}${extra}</div>
     ${p.id ? `<div class="saved">${icon('check')}<span>Saved as record #${p.id}${p.crop ? `<small>${esc(p.crop.split('/').pop())}</small>` : ''}</span></div>` : ''}
     ${readers ? `<details class="more"><summary>What each reader saw</summary><table class="rtable">${readers}</table></details>` : ''}
     ${reads ? `<details class="more"><summary>All readings of this vehicle (${p.all_reads.length})</summary><table class="rtable">${reads}</table></details>` : ''}
   </div>`;
 }
 const nightChip = on => on ? `<span class="chip night" title="Read with the night settings">${icon('night')}Night mode</span>` : '';
+// vehicle of the plate (COCO detector, 27 Nov 2026): no CNG / rickshaw class, so those may show as car, truck or "not found"
+const vehWord = v => !v || !v.type ? '' : v.type === 'not found' ? 'vehicle not found (area around the plate)' : v.type;
+const vehChip = t => !t ? '' : `<span class="chip" title="${t === 'not found' ? 'No vehicle box held this plate: the saved picture is the area around the plate' : 'Vehicle type from a COCO detector (no CNG / rickshaw class)'}">${esc(t === 'not found' ? 'vehicle: not found' : t)}</span>`;
 const REREAD = {};
 function darkHint(r, key) {
   if (r.night_mode || !r.looks_dark || !key) return '';
@@ -314,7 +318,7 @@ async function camTick() {
       + (r.night_mode ? ' · night mode' : r.looks_dark ? ' · looks dark: turn night mode on' : '');
     if (r.stored.length) {
       const log = $('#cam-events'); if ($('.empty-s', log)) log.innerHTML = '';
-      r.stored.forEach(p => log.insertAdjacentHTML('afterbegin', `<div class="ev">${p.crop ? `<img src="${media(p.crop)}" alt="">` : ''}
+      r.stored.forEach(p => log.insertAdjacentHTML('afterbegin', `<div class="ev">${p.vehicle_crop ? `<img src="${media(p.vehicle_crop)}" alt="">` : ''}${p.crop ? `<img src="${media(p.crop)}" alt="">` : ''}
         <div><div class="bn">${esc(p.text)}</div><div class="pen">${esc(p.text_en)}</div>
         <div class="chips">${chip(p.status)}${p.watch_hit ? '<span class="chip hit">Watchlist</span>' : ''}<small class="muted">${new Date().toLocaleTimeString()}</small></div></div></div>`));
       if (r.stored.some(p => p.watch_hit)) toast('Watchlist match: ' + r.stored.find(p => p.watch_hit).text, true);
@@ -374,9 +378,10 @@ function renderRecords(rows, total) {
   }
   const src = r => `${esc(r.kind || '')}${r.track_id != null ? ' · vehicle #' + r.track_id : ''}`;
   if (recView === 'table') {
-    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>No</th><th>Plate picture</th><th>Plate (Bangla)</th><th>English</th>
+    el.innerHTML = `<div class="table-wrap"><table><thead><tr><th>No</th><th>Vehicle</th><th>Plate picture</th><th>Plate (Bangla)</th><th>English</th>
       <th>Status</th><th>Saved</th><th>Source</th><th></th></tr></thead><tbody>${rows.map(r => `<tr class="${r.watch_hit ? 'hit' : ''}">
       <td class="mono">${r.id}</td>
+      <td>${r.vehicle_crop ? `<img class="vthumb" src="${media(r.vehicle_crop)}" alt="" loading="lazy" data-zoom="${media(r.vehicle_crop)}" data-cap="${esc(r.vehicle_type || '')} · ${esc(r.text)}">` : '<small>—</small>'}<br><small>${esc(r.vehicle_type || '')}</small></td>
       <td>${r.crop ? `<img src="${media(r.crop)}" alt="" loading="lazy" data-zoom="${media(r.crop)}" data-cap="${esc(r.text)}">` : '<small>no picture</small>'}</td>
       <td class="bn">${esc(r.text) || '—'}</td><td class="mono">${esc(r.text_en)}</td>
       <td>${chip(r.status)}${r.watch_hit ? ' <span class="chip hit">Watchlist</span>' : ''}${r.night ? ' ' + nightChip(1) : ''}</td>
@@ -384,9 +389,10 @@ function renderRecords(rows, total) {
       <td><button class="no-btn" data-del="${r.id}" title="Delete this record">${icon('trash')}</button></td></tr>`).join('')}</tbody></table></div>`;
   } else {
     el.innerHTML = `<div class="rgrid">${rows.map(r => `<div class="rcard ${r.watch_hit ? 'hit' : ''}">
+      ${r.vehicle_crop ? `<div class="img veh" data-zoom="${media(r.vehicle_crop)}" data-cap="${esc(r.vehicle_type || '')} · ${esc(r.text)}"><img src="${media(r.vehicle_crop)}" alt="" loading="lazy"></div>` : ''}
       <div class="img" ${r.crop ? `data-zoom="${media(r.crop)}" data-cap="${esc(r.text)}"` : ''}>${r.crop ? `<img src="${media(r.crop)}" alt="" loading="lazy">` : '<span class="none">no picture</span>'}</div>
       <div class="body"><div class="bn">${esc(r.text) || '—'}</div><div class="pen">${esc(r.text_en)}</div>
-        <div class="chips">${chip(r.status)}${r.watch_hit ? '<span class="chip hit">Watchlist</span>' : ''}${nightChip(r.night)}</div>
+        <div class="chips">${chip(r.status)}${r.watch_hit ? '<span class="chip hit">Watchlist</span>' : ''}${nightChip(r.night)}${vehChip(r.vehicle_type)}</div>
         <div class="meta"><span>#${r.id} · ${when(r.created)} · ${src(r)}</span>
           <button class="no-btn del" data-del="${r.id}" title="Delete this record">${icon('trash')}</button></div></div></div>`).join('')}</div>`;
   }

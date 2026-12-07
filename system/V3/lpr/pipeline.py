@@ -153,6 +153,14 @@ class LPRSystem:
         # night mode (config "night_mode", chosen on val by tools/night_mode_eval.py): detector confidence and the
         # reading rule used when the caller says it is night. Defaults = V2 behaviour.
         self.night_cfg = dict({'det_conf': d.get('conf', 0.25), 'read': 'v2'}, **(self.cfg.get('night_mode') or {}))
+        # vehicle of each plate (config "vehicle", 27 Nov 2026): only for the saved vehicle picture and type; it does
+        # not change plate finding or reading. process(..., vehicles=False) skips it (evaluations).
+        vc = self.cfg.get('vehicle')
+        if vc:
+            from .vehicles import VehicleFinder
+            self.vehicles = VehicleFinder(vc, device, wdir)
+        else:
+            self.vehicles = None
 
     # ------------------------------------------------------------------------------------------------ reading
     def _night_vote(self, crops, runs, idx, with_clahe):
@@ -234,7 +242,7 @@ class LPRSystem:
             self._retried = r['file'] + (' + CLAHE' if r.get('clahe') else '')
         return boxes
 
-    def process(self, img, max_plates=5, night=False):
+    def process(self, img, max_plates=5, night=False, vehicles=True):
         """night: the caller (app clock / user switch) says it is night -> night_cfg. The result always carries
         night_level (background brightness, 0-255) so the app can suggest night mode for dark photos."""
         with self._lock:
@@ -256,14 +264,25 @@ class LPRSystem:
             if torch.cuda.is_available():
                 torch.cuda.synchronize()
             t2 = time.perf_counter()
+            vehs = None
+            if vehicles and self.vehicles is not None and boxes:
+                vehs = self.vehicles.attach(boxes, self.vehicles.detect(img))
+            t3 = time.perf_counter()
         plates = []
-        for b, c, u, r in zip(boxes, crops, sr_used, reads):
-            plates.append({'box': [round(float(v), 1) for v in b[:4]], 'det_conf': round(float(b[4]), 3),
-                           'upscaled': u, **r, '_crop': c})
+        for k, (b, c, u, r) in enumerate(zip(boxes, crops, sr_used, reads)):
+            p = {'box': [round(float(v), 1) for v in b[:4]], 'det_conf': round(float(b[4]), 3), 'upscaled': u, **r, '_crop': c}
+            if vehs is not None:
+                from .vehicles import vehicle_crop
+                v = vehs[k]
+                p['vehicle'] = ({'type': v[5], 'conf': round(v[4], 3), 'box': [round(float(x), 1) for x in v[:4]]} if v
+                                else {'type': 'not found', 'conf': None, 'box': None})
+                p['_vehicle_crop'] = vehicle_crop(img, b, v)
+            plates.append(p)
+        # 'total' = plate finding + reading (as in every earlier measurement); the vehicle step is timed on its own
         return {'version': self.version, 'plates': plates, 'retry_used': retried, 'night_mode': bool(night),
                 'night_level': round(night_level(img), 1),
                 'ms': {'detect': round(1000 * (t1 - t0), 2), 'read': round(1000 * (t2 - t1), 2),
-                       'total': round(1000 * (t2 - t0), 2)}}
+                       'total': round(1000 * (t2 - t0), 2), 'vehicle': round(1000 * (t3 - t2), 2)}}
 
 
 def draw(img, result, color=(36, 170, 90)):

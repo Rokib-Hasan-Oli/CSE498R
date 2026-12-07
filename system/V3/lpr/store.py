@@ -46,6 +46,10 @@ class Store:
         if 'night' not in cols:                          # V3 night mode (22 Nov 2026): older databases get the column
             self.db.execute('ALTER TABLE plates ADD COLUMN night INTEGER DEFAULT 0')
             self.db.commit()
+        for c, t in (('vehicle_type', 'TEXT'), ('vehicle_conf', 'REAL'), ('vehicle_box', 'TEXT'), ('vehicle_crop', 'TEXT')):
+            if c not in cols:                            # vehicle picture + type (27 Nov 2026)
+                self.db.execute(f'ALTER TABLE plates ADD COLUMN {c} {t}')
+                self.db.commit()
         self.lock = threading.Lock()
         if self.log.header_outdated():                   # plates.csv written before a column was added
             self.log.rewrite(list(reversed(self.plates(limit=10 ** 9))))
@@ -71,8 +75,8 @@ class Store:
             self.db.commit()
             return run_id, annotated_rel
 
-    def add_plate(self, run_id, p, crop_img=None, kind='', filename='', annotated=None):
-        """Store one plate: DB row, plate image file, CSV row. Returns the stored record."""
+    def add_plate(self, run_id, p, crop_img=None, kind='', filename='', annotated=None, vehicle_img=None):
+        """Store one plate: DB row, plate image file (+ vehicle image file), CSV row. Returns the stored record."""
         norm = vocab.norm_text(p.get('text', ''))
         hit = int(bool(norm) and self.db.execute('SELECT 1 FROM watchlist WHERE text_norm=?', (norm,)).fetchone() is not None)
         payload = event_payload(p, self.version)
@@ -90,11 +94,19 @@ class Store:
             if crop_img is not None and getattr(crop_img, 'size', 0):
                 crop = self.log.save_plate_image(crop_img, pid, p.get('text_en', ''), now)
                 self.db.execute('UPDATE plates SET crop=? WHERE id=?', (crop, pid))
+            veh = p.get('vehicle') or {}
+            vcrop = None
+            if vehicle_img is not None and getattr(vehicle_img, 'size', 0):
+                vcrop = self.log.save_vehicle_image(vehicle_img, pid, p.get('text_en', ''), now)
+            if veh or vcrop:
+                self.db.execute('UPDATE plates SET vehicle_type=?, vehicle_conf=?, vehicle_box=?, vehicle_crop=? WHERE id=?',
+                                (veh.get('type'), veh.get('conf'), json.dumps(veh.get('box')), vcrop, pid))
             self.db.commit()
         rec = {'id': pid, 'created': now, 'version': self.version, 'text': p.get('text', ''),
                'text_en': p.get('text_en', ''), 'status': p.get('status', ''), 'valid': p.get('valid'),
                'conf': p.get('conf'), 'det_conf': p.get('det_conf'), 'kind': kind, 'filename': filename,
-               'crop': crop, 'annotated': annotated, 'watch_hit': hit, 'night': int(bool(p.get('night')))}
+               'crop': crop, 'annotated': annotated, 'watch_hit': hit, 'night': int(bool(p.get('night'))),
+               'vehicle_type': veh.get('type'), 'vehicle_conf': veh.get('conf'), 'vehicle_crop': vcrop}
         self.log.append(rec)
         return rec
 
@@ -111,17 +123,17 @@ class Store:
 
     def delete_plate(self, pid):
         with self.lock:
-            r = self.db.execute('SELECT crop FROM plates WHERE id=?', (pid,)).fetchone()
+            r = self.db.execute('SELECT crop, vehicle_crop FROM plates WHERE id=?', (pid,)).fetchone()
             self.db.execute('DELETE FROM plates WHERE id=?', (pid,))
             self.db.commit()
         if r:
-            self._remove_files([r[0]])
+            self._remove_files([r[0], r[1]])
         self.sync_csv()
 
     def delete_older_than(self, days):
         cut = time.time() - days * 86400
         with self.lock:
-            files = [r[0] for r in self.db.execute('SELECT crop FROM plates WHERE created < ?', (cut,))]
+            files = [x for r in self.db.execute('SELECT crop, vehicle_crop FROM plates WHERE created < ?', (cut,)) for x in r]
             files += [r[0] for r in self.db.execute('SELECT annotated FROM runs WHERE created < ?', (cut,))]
             n = self.db.execute('DELETE FROM plates WHERE created < ?', (cut,)).rowcount
             self.db.execute('DELETE FROM runs WHERE created < ?', (cut,))
@@ -132,7 +144,7 @@ class Store:
 
     def clear(self):
         with self.lock:
-            files = [r[0] for r in self.db.execute('SELECT crop FROM plates')]
+            files = [x for r in self.db.execute('SELECT crop, vehicle_crop FROM plates') for x in r]
             files += [r[0] for r in self.db.execute('SELECT annotated FROM runs')]
             self.db.execute('DELETE FROM plates')
             self.db.execute('DELETE FROM runs')

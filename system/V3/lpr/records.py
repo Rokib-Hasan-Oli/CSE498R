@@ -3,6 +3,7 @@
 records/
   plates.csv                      one row per plate, newest last; the "Plate image" column is the image's path
   plate_images/<date>/<no>_<plate>.jpg   the cut-out licence plate of that row
+  vehicle_images/<date>/<no>_<plate>.jpg the vehicle that carries the plate (or the area around it; 27 Nov 2026)
   photos/<date>/run<no>_<kind>.jpg       the whole photo with the plate boxed (web app only)
   videos/                         annotated videos (web app only)
   exports/export_<time>/          a bundle made on request: results.csv + plate_images/ + results.html (+ .zip)
@@ -23,8 +24,8 @@ import zipfile
 import cv2
 
 COLS = ['No', 'Date', 'Time', 'Plate (Bangla)', 'Plate (English)', 'Status', 'BRTA layout OK', 'Read confidence',
-        'Detector confidence', 'Source', 'File name', 'Plate image', 'Plate image (full path)', 'Vehicle photo',
-        'Watchlist match', 'Model', 'Night mode']
+        'Detector confidence', 'Source', 'File name', 'Plate image', 'Plate image (full path)', 'Vehicle type',
+        'Vehicle image', 'Vehicle image (full path)', 'Whole photo', 'Watchlist match', 'Model', 'Night mode']
 STATUS_WORDS = {'verified': 'Verified (readers agree)', 'likely': 'Likely (check if important)',
                 'review': 'Check manually'}
 
@@ -84,6 +85,11 @@ class PlateLog:
         write_jpg(self.path(rel), crop, 95)
         return rel
 
+    def save_vehicle_image(self, img, no, text_en, ts):
+        rel = f'vehicle_images/{day(ts)}/{int(no):06d}_{slug(text_en)}.jpg'
+        write_jpg(self.path(rel), img, 88)
+        return rel
+
     def save_photo(self, img, run_no, kind, ts):
         rel = f'photos/{day(ts)}/run{int(run_no):06d}_{kind}.jpg'
         write_jpg(self.path(rel), img, 85)
@@ -99,10 +105,13 @@ class PlateLog:
         photo = r.get('annotated') or ''
         if photo and base is not None:
             photo = os.path.relpath(self.path(photo), base).replace(os.sep, '/')
+        vc = r.get('vehicle_crop') or ''
+        vfull = self.path(vc) if vc else ''
+        vrel = vc if base is None else (os.path.relpath(vfull, base).replace(os.sep, '/') if vc else '')
         return [r.get('id'), day(ts), time.strftime('%H:%M:%S', time.localtime(ts)), r.get('text') or '',
                 r.get('text_en') or '', STATUS_WORDS.get(r.get('status'), r.get('status') or ''),
                 'yes' if r.get('valid') else 'no', _fmt(r.get('conf')), _fmt(r.get('det_conf')),
-                r.get('kind') or '', r.get('filename') or '', rel, full, photo,
+                r.get('kind') or '', r.get('filename') or '', rel, full, r.get('vehicle_type') or '', vrel, vfull, photo,
                 'YES' if r.get('watch_hit') else '', (r.get('version') or self.model).upper(),
                 'on' if r.get('night') else 'off']
 
@@ -129,6 +138,7 @@ class PlateLog:
         name = f'export_{stamp}'
         dest = os.path.join(self.folder, 'exports', name)
         img_dir = os.path.join(dest, 'plate_images')
+        veh_dir = os.path.join(dest, 'vehicle_images')
         os.makedirs(img_dir, exist_ok=True)
         rows = sorted(rows, key=lambda r: r.get('id') or 0)
         out_rows = []
@@ -141,6 +151,12 @@ class PlateLog:
                 r['_export_img'] = 'plate_images/' + os.path.basename(src)
             else:
                 r['_export_img'] = ''
+            vsrc = self.path(r['vehicle_crop']) if r.get('vehicle_crop') else None
+            r['_export_veh'] = ''
+            if vsrc and os.path.exists(vsrc):
+                os.makedirs(veh_dir, exist_ok=True)
+                shutil.copy2(vsrc, os.path.join(veh_dir, os.path.basename(vsrc)))
+                r['_export_veh'] = 'vehicle_images/' + os.path.basename(vsrc)
             out_rows.append(r)
         with open(os.path.join(dest, 'results.csv'), 'w', encoding='utf-8-sig', newline='') as f:
             w = csv.writer(f)
@@ -149,7 +165,9 @@ class PlateLog:
                 row = self.row(r)
                 row[COLS.index('Plate image')] = r['_export_img']
                 row[COLS.index('Plate image (full path)')] = os.path.join(dest, r['_export_img'].replace('/', os.sep)) if r['_export_img'] else ''
-                row[COLS.index('Vehicle photo')] = ''          # photos stay in records/photos (not copied)
+                row[COLS.index('Vehicle image')] = r['_export_veh']
+                row[COLS.index('Vehicle image (full path)')] = os.path.join(dest, r['_export_veh'].replace('/', os.sep)) if r['_export_veh'] else ''
+                row[COLS.index('Whole photo')] = ''            # whole photos stay in records/photos (not copied)
                 w.writerow(row)
         with open(os.path.join(dest, 'results.html'), 'w', encoding='utf-8') as f:
             f.write(sheet_html(out_rows, title, self))
@@ -160,7 +178,8 @@ class PlateLog:
                     full = os.path.join(root, fn)
                     z.write(full, os.path.join(name, os.path.relpath(full, dest)))
         return {'name': name, 'folder': dest, 'zip': zpath, 'plates': len(out_rows),
-                'images': sum(1 for r in out_rows if r['_export_img'])}
+                'images': sum(1 for r in out_rows if r['_export_img']),
+                'vehicle_images': sum(1 for r in out_rows if r['_export_veh'])}
 
 
 def sheet_html(rows, title, log):
@@ -170,8 +189,9 @@ def sheet_html(rows, title, log):
     for r in rows:
         st = r.get('status') or ''
         img = f'<img src="{e(r["_export_img"])}" alt="">' if r.get('_export_img') else '<span class="none">no image</span>'
+        vimg = f'<img class="veh" src="{e(r["_export_veh"])}" alt="">' if r.get('_export_veh') else '<span class="none">no image</span>'
         cells = log.row(r)
-        trs.write(f'<tr class="{"hit" if r.get("watch_hit") else ""}"><td>{e(str(cells[0]))}</td><td>{img}</td>'
+        trs.write(f'<tr class="{"hit" if r.get("watch_hit") else ""}"><td>{e(str(cells[0]))}</td><td>{vimg}<small>{e(r.get("vehicle_type") or "")}</small></td><td>{img}</td>'
                   f'<td class="bn">{e(cells[3]) or "—"}</td><td class="mono">{e(cells[4])}</td>'
                   f'<td><span class="st {e(st)}">{e(cells[5])}</span>{"<b class=w>WATCHLIST</b>" if r.get("watch_hit") else ""}</td>'
                   f'<td>{e(cells[1])}<br><small>{e(cells[2])}</small></td><td>{e(cells[9])}<br><small>{e(cells[10])}</small></td></tr>\n')
@@ -182,13 +202,13 @@ body{{font:14px/1.45 'Segoe UI',system-ui,sans-serif;color:#17201b;margin:24px;b
 h1{{font-size:20px;margin:0 0 4px}} p.sub{{color:#5d6b63;margin:0 0 16px}}
 table{{border-collapse:collapse;width:100%}} th,td{{border-bottom:1px solid #dfe5df;padding:8px 10px;text-align:left;vertical-align:middle}}
 th{{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:#5d6b63;background:#f6f8f6}}
-td img{{height:56px;max-width:220px;border:1px solid #ccd;border-radius:4px;display:block}}
+td img{{height:56px;max-width:220px;border:1px solid #ccd;border-radius:4px;display:block}} td img.veh{{height:90px}}
 .bn{{font-family:'Hind Siliguri','Nirmala UI','Vrinda',sans-serif;font-size:19px;font-weight:700;white-space:nowrap}}
 .mono{{font-family:Consolas,monospace;font-size:13px;white-space:nowrap}} td:nth-child(6){{white-space:nowrap}} small{{color:#5d6b63}} .none{{color:#999}}
 .st{{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef1ee;white-space:nowrap}}
 .st.verified{{background:#e3f1ec;color:#006a4e}} .st.likely{{background:#fff1da;color:#8a5200}} .st.review{{background:#fbe6e9;color:#b01c30}}
 b.w{{display:inline-block;margin-left:6px;background:#d3243a;color:#fff;font-size:11px;padding:1px 6px;border-radius:4px}}
 tr.hit td{{background:#fbe6e9}} tr{{page-break-inside:avoid}}
-</style></head><body><h1>{e(title)}</h1><p class="sub">{len(rows)} plates · exported {e(made)} · images in plate_images/ next to this file · same rows as results.csv</p>
-<table><thead><tr><th>No</th><th>Plate image</th><th>Plate (Bangla)</th><th>English</th><th>Status</th><th>Date</th><th>Source</th></tr></thead>
+</style></head><body><h1>{e(title)}</h1><p class="sub">{len(rows)} plates · exported {e(made)} · pictures in plate_images/ and vehicle_images/ next to this file · same rows as results.csv</p>
+<table><thead><tr><th>No</th><th>Vehicle</th><th>Plate image</th><th>Plate (Bangla)</th><th>English</th><th>Status</th><th>Date</th><th>Source</th></tr></thead>
 <tbody>{trs.getvalue()}</tbody></table></body></html>"""

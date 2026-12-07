@@ -91,5 +91,12 @@
   "read": "vote10",
   "why": "chosen on val by tools/night_mode_eval.py (22 Nov 2026): all five readers on the crop + on a CLAHE copy, MV-BM+format; status from the five crop readings only. Val night crops 82.61 -> 86.96 %, test night 84.62 -> 86.15 % (1 vs 0 plates, p = 1.0), whole night photos 83.33 -> 83.33 %; about 3x the reading time. Lower detector confidence found no more night plates on val (79/80 at 0.25/0.15/0.10).",
   "switched_by": "the app: Auto (18:00-06:00 device clock) / On / Off; image brightness alone separates night poorly (results/NIGHT_MODE_RESULTS.md)"
+ },
+ "vehicle": {
+  "file": "coco_yolov8s.pt",
+  "imgsz": 640,
+  "conf": 0.15,
+  "min_inside": 0.6,
+  "why": "added 27 Nov 2026: Ultralytics COCO YOLOv8s (car, motorcycle, bus, truck, bicycle) finds the vehicle of each plate so its picture is saved with the plate; settings chosen on val photos (plates inside a vehicle box: our val day 90.3 %, our val night 81.2 %, NightLPD-BD val 69.8 %). No CNG / rickshaw class in COCO. Does not change plate finding or reading."
  }
 }

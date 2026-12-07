@@ -54,6 +54,7 @@ def process_video(system, path, out_path=None, max_frames=None, progress=None, n
                 cimg = crop(frame, b)
                 if cimg.size and cimg.shape[0] > tr['best_h']:
                     tr['best'], tr['best_h'] = cimg, cimg.shape[0]
+                    tr['best_frame'], tr['best_box'] = frame, b          # for the vehicle picture (cap.read gives a new array)
                 if not tr['locked'] and len(tr['reads']) < MAX_READS and cimg.size and cimg.shape[0] >= MIN_H:
                     todo.append((tid, cimg))
                 shown.append((tid, b, float(c)))
@@ -90,10 +91,18 @@ def process_video(system, path, out_path=None, max_frames=None, progress=None, n
             continue
         text, agree, n = vote(tr['reads'])
         st = 'verified' if metrics.is_valid_plate(text) and agree >= 2 else 'likely' if metrics.is_valid_plate(text) else 'review'
-        events.append({'track_id': tid, 'text': text, 'text_en': to_english(text), 'status': st, 'agree': agree,
-                       'reads': n, 'frames': tr['last'] - tr['first'] + 1, 'first_s': round(tr['first'] / fps, 2),
-                       'last_s': round(tr['last'] / fps, 2), '_crop': tr['best'],
-                       'all_reads': [x[0] for x in tr['reads']]})
+        ev = {'track_id': tid, 'text': text, 'text_en': to_english(text), 'status': st, 'agree': agree,
+              'reads': n, 'frames': tr['last'] - tr['first'] + 1, 'first_s': round(tr['first'] / fps, 2),
+              'last_s': round(tr['last'] / fps, 2), '_crop': tr['best'],
+              'all_reads': [x[0] for x in tr['reads']]}
+        if getattr(system, 'vehicles', None) is not None and tr.get('best_frame') is not None:
+            from .vehicles import vehicle_crop                    # vehicle of the plate on its sharpest (largest) frame
+            with system._lock:
+                v = system.vehicles.attach([tr['best_box']], system.vehicles.detect(tr['best_frame']))[0]
+            ev['vehicle'] = ({'type': v[5], 'conf': round(v[4], 3), 'box': [round(float(x), 1) for x in v[:4]]} if v
+                             else {'type': 'not found', 'conf': None, 'box': None})
+            ev['_vehicle_crop'] = vehicle_crop(tr['best_frame'], tr['best_box'], v)
+        events.append(ev)
     return {'frames': i, 'fps_video': round(fps, 2), 'seconds': round(secs, 2), 'night_mode': bool(night),
             'processing_fps': round(i / max(secs, 1e-6), 2), 'reads': reads_done, 'tracks': len(tracks),
             'events': events}

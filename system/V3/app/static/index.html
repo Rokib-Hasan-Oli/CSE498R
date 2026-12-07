@@ -75,7 +75,7 @@
         <label class="btn primary big"><svg><use href="#i-photo"/></svg>Choose photos<input id="file-photo" type="file" accept="image/*" multiple hidden></label>
         <label class="btn big only-touch"><svg><use href="#i-photo"/></svg>Take a photo<input id="file-snap" type="file" accept="image/*" capture="environment" hidden></label>
       </div>
-      <p class="saved-note"><svg><use href="#i-folder"/></svg><span>Each plate found is saved automatically: plate picture + one row in <b>plates.csv</b>.</span></p>
+      <p class="saved-note"><svg><use href="#i-folder"/></svg><span>Each plate found is saved automatically: plate picture + vehicle picture + one row in <b>plates.csv</b>.</span></p>
     </div>
 
     <div id="photo-out" class="out"></div>
@@ -187,7 +187,7 @@
         <ol class="steps">
           <li><b>Read a photo</b>: drop or choose a car photo. The plate is found, cut out and read.</li>
           <li><b>Check the result</b>: the Bangla text is shown big, with its English form and a status.</li>
-          <li><b>It is saved</b>: the plate picture goes to <code>records/plate_images/</code> and a row to <code>records/plates.csv</code>.</li>
+          <li><b>It is saved</b>: the plate picture goes to <code>records/plate_images/</code>, the picture of its vehicle to <code>records/vehicle_images/</code> (a COCO vehicle detector: car, motorcycle, bus, truck, bicycle; no CNG or rickshaw class, so when no vehicle box holds the plate the area around the plate is saved), and a row to <code>records/plates.csv</code>.</li>
           <li><b>Saved records</b>: search, filter, and press <i>Export</i> to get a zip with the CSV, the plate pictures and a printable sheet.</li>
         </ol>
         <h3>What the status means</h3>

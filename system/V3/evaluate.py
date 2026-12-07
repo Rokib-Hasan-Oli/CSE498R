@@ -43,10 +43,10 @@ def main():
     e2e = list(csv.DictReader(open(os.path.join(a.data, 'e2e_test', 'e2e_test.csv'), encoding='utf-8')))
     photos = [cv2.imread(os.path.join(a.data, 'e2e_test', 'images', r['file'])) for r in e2e]
     for im in photos[:5]:
-        lpr.process(im)
+        lpr.process(im, vehicles=False)
     preds, ms, found = [], [], 0
     for im, r in zip(photos, e2e):
-        t0 = time.perf_counter(); o = lpr.process(im); ms.append(1000 * (time.perf_counter() - t0))
+        t0 = time.perf_counter(); o = lpr.process(im, vehicles=False); ms.append(1000 * (time.perf_counter() - t0))
         found += bool(o['plates'])
         best = next((q for q in o['plates'] if q['valid']), o['plates'][0] if o['plates'] else None)
         preds.append((best['text'] if best else '', r['text']))

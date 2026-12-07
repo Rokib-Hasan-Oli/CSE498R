@@ -67,7 +67,7 @@ def plate_out(p, rec=None):
     msg = event_payload(d, 'v3')
     d['event_bytes'] = len(msg.encode('utf-8'))
     if rec:
-        d.update(id=rec['id'], crop=rec['crop'], watch_hit=rec['watch_hit'])
+        d.update(id=rec['id'], crop=rec['crop'], watch_hit=rec['watch_hit'], vehicle_crop=rec.get('vehicle_crop'))
     else:
         n = vocab.norm_text(d.get('text', ''))
         d['crop'] = None
@@ -87,7 +87,7 @@ def recognize(img, filename, kind='photo', save=True, night=False):
                                     extra={'retry_used': res['retry_used'], 'night_mode': res['night_mode'],
                                            'night_level': res['night_level']})
         out.update(run_id=run_id, annotated=ann)
-        out['plates'] = [plate_out(p, STORE.add_plate(run_id, p, p.get('_crop'), kind, filename, ann))
+        out['plates'] = [plate_out(p, STORE.add_plate(run_id, p, p.get('_crop'), kind, filename, ann, p.get('_vehicle_crop')))
                          for p in res['plates']]
     else:
         out['plates'] = [plate_out(p) for p in res['plates']]
@@ -106,7 +106,7 @@ def run_video(job, path, filename, night=False):
         events = []
         for e in res['events']:
             p = {**e, 'valid': metrics.is_valid_plate(e['text']), 'conf': None, 'night': night}
-            events.append(plate_out(p, STORE.add_plate(run_id, p, e.get('_crop'), 'video', filename, rel)))
+            events.append(plate_out(p, STORE.add_plate(run_id, p, e.get('_crop'), 'video', filename, rel, e.get('_vehicle_crop'))))
         job.update(state='done', result={**info, 'events': events, 'video': rel, 'run_id': run_id})
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
@@ -283,7 +283,7 @@ class Handler(BaseHTTPRequestHandler):
                     run_id, ann = STORE.add_run('camera', 'live camera', res, draw(img, res))
                     for p in fresh:
                         RECENT[vocab.norm_text(p['text'])] = now
-                        stored.append(plate_out(p, STORE.add_plate(run_id, p, p.get('_crop'), 'camera', 'live camera', ann)))
+                        stored.append(plate_out(p, STORE.add_plate(run_id, p, p.get('_crop'), 'camera', 'live camera', ann, p.get('_vehicle_crop'))))
                 return self.send_json({'ms': res['ms'], 'plates': [plate_out(p) for p in res['plates']], 'stored': stored,
                                        'night_mode': night, 'night_level': res['night_level'],
                                        'looks_dark': res['night_level'] < DARK_HINT})

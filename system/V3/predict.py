@@ -8,6 +8,7 @@
 Writes into <out>/:
   plates.csv                  one row per plate; "Plate image" = the picture of that plate (path relative to the CSV)
   plate_images/<date>/...jpg  the cut-out plate pictures
+  vehicle_images/<date>/...jpg the vehicle of each plate (or the area around the plate when no vehicle is found)
   annotated/                  the photos with plate boxes (and annotated videos)
   results.json                everything, for programs
 Running again with the same --out adds to the same CSV.
@@ -41,6 +42,11 @@ def main():
     import numpy as np
     lpr.process(np.full((720, 1280, 3), 127, np.uint8))     # warm-up: the first GPU call is slow
     log = PlateLog(a.out, 'v3')
+    if log.header_outdated():           # plates.csv from before the vehicle columns (27 Nov 2026): keep it, start a new one
+        old = log.csv_path[:-4] + time.strftime('_old_columns_%Y%m%d_%H%M%S.csv')
+        os.replace(log.csv_path, old)
+        log.rewrite([])
+        print('the older plates.csv (other columns) was kept as', old)
     ann_dir = os.path.join(a.out, 'annotated')
     os.makedirs(ann_dir, exist_ok=True)
     no = log.next_no()
@@ -50,10 +56,13 @@ def main():
         now = time.time()
         crop = pl.get('_crop')
         rel = log.save_plate_image(crop, no, pl.get('text_en', ''), now) if crop is not None and crop.size else None
+        vimg = pl.get('_vehicle_crop')
+        vrel = log.save_vehicle_image(vimg, no, pl.get('text_en', ''), now) if vimg is not None and vimg.size else None
         log.append({'id': no, 'created': now, 'version': 'v3', 'text': pl.get('text', ''), 'text_en': pl.get('text_en', ''),
                     'status': pl.get('status', ''), 'valid': pl.get('valid'), 'conf': pl.get('conf'),
                     'det_conf': pl.get('det_conf'), 'kind': kind, 'filename': filename, 'crop': rel,
-                    'annotated': annotated_rel, 'watch_hit': 0, 'night': a.night})
+                    'annotated': annotated_rel, 'watch_hit': 0, 'night': a.night,
+                    'vehicle_type': (pl.get('vehicle') or {}).get('type'), 'vehicle_crop': vrel})
         no += 1
         return rel
 

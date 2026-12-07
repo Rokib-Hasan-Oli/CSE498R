@@ -327,3 +327,10 @@ tr.hit td { background: var(--red-soft); }
   .top-right { gap: 6px; }
   .brand { min-width: 0; }
 }
+
+/* vehicle picture next to the plate picture (27 Nov 2026) */
+.pcard .vrow { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; align-items: center; }
+.pcard .veh { display: block; width: 100%; max-height: 150px; object-fit: contain; background: #111; border-radius: 8px; cursor: zoom-in; }
+.rcard .img.veh { height: 120px; }
+.rcard .img.veh img { max-height: 120px; }
+td img.vthumb { height: 64px; max-width: 120px; object-fit: contain; }
