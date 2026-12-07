@@ -35,9 +35,30 @@ android {
             resValue 'string', 'app_name', 'BanglaLPR V3'
             buildConfigField 'String', 'MODEL', '"v3"'
         }
+        v4 {                                   // V3 + low-light assist for Live scan (auto light, exposure, bright view)
+            dimension 'model'
+            applicationIdSuffix '.v4'
+            versionName '4.0'
+            resValue 'string', 'app_name', 'BanglaLPR V4'
+            buildConfigField 'String', 'MODEL', '"v4"'
+        }
+        v5 {                                   // V4 app + night-trained readers and dark-zoom detector (6 Dec 2026)
+            dimension 'model'
+            applicationIdSuffix '.v5'
+            versionName '5.0'
+            resValue 'string', 'app_name', 'BanglaLPR V5'
+            buildConfigField 'String', 'MODEL', '"v5"'
+        }
     }
     sourceSets {
-        v3 { assets.srcDirs = ['src/v2/assets'] }   // the same ONNX files as V2 (no copy)
+        v3 { assets.srcDirs = ['src/v2/assets', 'src/v3/assets'] }   // V2's ONNX files (no copy) + the vehicle detector
+        v4 { assets.srcDirs = ['src/v2/assets', 'src/v3/assets'] }   // the same model files as V3 (no copy)
+        v5 {                                   // the V4 code and screens (V4Activity switches on BuildConfig.MODEL), V5 models added
+            java.srcDirs = ['src/v4/java']
+            res.srcDirs = ['src/v4/res']
+            manifest.srcFile 'src/v5/AndroidManifest.xml'   // V4's + the screen video service (7 Dec 2026)
+            assets.srcDirs = ['src/v2/assets', 'src/v3/assets', 'src/v5/assets']
+        }
     }
     buildFeatures { buildConfig true }
     compileOptions {
@@ -61,6 +82,7 @@ dependencies {
     implementation "androidx.camera:camera-camera2:$camerax"
     implementation "androidx.camera:camera-lifecycle:$camerax"
     implementation "androidx.camera:camera-view:$camerax"
+    implementation "androidx.camera:camera-extensions:$camerax"   // V4 (1 Dec 2026): the phone's own Night mode, where offered
     implementation 'androidx.activity:activity:1.9.1'
     implementation 'androidx.core:core:1.13.1'
 }

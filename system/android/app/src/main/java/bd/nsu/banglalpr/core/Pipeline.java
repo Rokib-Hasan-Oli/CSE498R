@@ -15,10 +15,14 @@ public final class Pipeline implements AutoCloseable {
         public float x1, y1, x2, y2, detConf;
         public String text = "", english = "", status = "review";
         public boolean valid, upscaled, night;
+        public double sharpness;                   // V4: Img.sharpness of the plate crop (before any x2 upscale)
         public float conf;
         public Float charAgreement;
         public Map<String, String> readers = new LinkedHashMap<>();
         public Img crop;
+        public String vehicleType;                 // Vehicles.fill (V3 app, 27 Nov 2026); null = not looked for
+        public float vehicleConf;
+        public Img vehicleCrop;
     }
 
     public static final class Result {
@@ -26,6 +30,22 @@ public final class Pipeline implements AutoCloseable {
         public String retry;
         public boolean night;
         public double msDetect, msRead, msTotal;
+        public float sceneLight = -1;                 // mean grey of the picture (V4)
+        public boolean darkZoom;                      // the V4 dark zoom ran
+        public int darkZoomAdded;
+    }
+
+    /** lpr.pipeline.nms_boxes: best first; a box overlapping a kept one by IoU >= thr is dropped (any class) */
+    static List<Yolo.Box> nmsAny(List<Yolo.Box> b, float thr) {
+        List<Yolo.Box> s = new ArrayList<>(b);
+        s.sort((p, q) -> Float.compare(q.conf, p.conf));
+        List<Yolo.Box> out = new ArrayList<>();
+        for (Yolo.Box x : s) {
+            boolean keep = true;
+            for (Yolo.Box o : out) if (Yolo.iouOf(x, o) >= thr) { keep = false; break; }
+            if (keep) out.add(x);
+        }
+        return out;
     }
 
     public final String version;
@@ -40,11 +60,33 @@ public final class Pipeline implements AutoCloseable {
      *  ten; the status counts only the readings of the crop (a CLAHE copy is not an independent opinion). */
     public float nightDetConf = 0.25f;
     public String nightRead = "vote10";
+    /** V4 dark zoom (V4/models/config.json "dark_zoom", chosen on val by V4/tools/lowlight_eval.py): on a dark picture
+     *  (mean grey < darkGrey) the main detector also runs at a bigger input size; its boxes (>= darkZoomConf) are added
+     *  (NMS IoU 0.5). null = off (V1 / V2 / V3 apps). Turned on with enableDarkZoom(). */
+    Yolo darkZoom;
+    float darkZoomConf = 0.5f, darkGrey = 60f;
+    final Net.Source src;
+
+    public void enableDarkZoom(int imgsz, float conf, float darkGrey) throws Exception {
+        enableDarkZoom("p18_v8n_576.onnx", imgsz, conf, darkGrey);
+    }
+
+    /** V5 (6 Dec 2026, V5/models/config.json "dark_zoom", chosen on val by V5/tools/v5_val_check.py): the second look on
+     *  a dark picture uses another detector, the night-trained v5_det60_v8n_576_s1 at 576, conf 0.5 (7 Dec 2026; 6 Dec: v5_det_v8n_576_s2). */
+    public void enableDarkZoom(String file, int imgsz, float conf, float darkGrey) throws Exception {
+        darkZoom = new Yolo(src, file, imgsz, true);
+        darkZoomConf = conf;
+        this.darkGrey = darkGrey;
+    }
 
     public Pipeline(String version, Net.Source src) throws Exception {
         this.version = version;
+        this.src = src;
         det = new Yolo(src, "p18_v8n_576.onnx", 576, true);                  // both versions: Embedded LPR detector
-        readers.add(new Readers.CharYolo(src, "p11_chars_v8n", "p11_chars_v8n.onnx", 320));   // primary (Video LPR)
+        // V5 = the V2 engine with the two always-on char-YOLO readers trained again with night plates (6 Dec 2026)
+        boolean v5 = version.equals("v5");
+        readers.add(v5 ? new Readers.CharYolo(src, "v5_chars_v8n_s1", "v5_chars_v8n_s1.onnx", 320)   // V5 primary
+                       : new Readers.CharYolo(src, "p11_chars_v8n", "p11_chars_v8n.onnx", 320));   // primary (Video LPR)
         if (version.equals("v1")) {
             rule = "fallback";
             readers.add(new Readers.CharYolo(src, "p02_lpnr_v12n", "p02_lpnr_v12n.onnx", 640)); // Cascaded YOLO
@@ -54,7 +96,8 @@ public final class Pipeline implements AutoCloseable {
             charCnns.add(new Readers.CharCnn(src, false));                                       // BLPnet
         } else {
             rule = "verify";
-            readers.add(new Readers.CharYolo(src, "p27_chars_v8n", "p27_chars_v8n.onnx", 320)); // YOLOv10 run
+            readers.add(v5 ? new Readers.CharYolo(src, "v5_chars_v8n_s2", "v5_chars_v8n_s2.onnx", 320)  // V5 second
+                           : new Readers.CharYolo(src, "p27_chars_v8n", "p27_chars_v8n.onnx", 320)); // YOLOv10 run
             readers.add(new Readers.CharYolo(src, "p02_lpnr_v12n", "p02_lpnr_v12n.onnx", 640)); // from V1
             readers.add(new Readers.Svtr(src, "p34_svtrv2_s", "p34_svtrv2_s.onnx"));            // SVTRv2
             readers.add(new Readers.Svtr(src, "p34_svtrv2_t", "p34_svtrv2_t.onnx"));
@@ -165,6 +208,27 @@ public final class Pipeline implements AutoCloseable {
         }
     }
 
+    /** plate boxes, best first: main detector -> retry chain on a miss -> V4 dark zoom on a dark picture (r gets the notes) */
+    public List<Yolo.Box> detect(Img img, boolean night, Result r) throws Exception {
+        List<Yolo.Box> boxes = det.predict(img, night ? nightDetConf : 0.25f);
+        for (Object[] rt : retry) {
+            if (!boxes.isEmpty()) break;
+            Img in = (Boolean) rt[1] ? img.clahe() : img;
+            boxes = ((Yolo) rt[0]).predict(in, (Float) rt[2]);
+            r.retry = (String) rt[3];
+        }
+        r.sceneLight = img.sceneLight();
+        if (darkZoom != null && r.sceneLight < darkGrey) {
+            int n0 = boxes.size();
+            List<Yolo.Box> all = new ArrayList<>(boxes);
+            all.addAll(darkZoom.predict(img, darkZoomConf));
+            boxes = nmsAny(all, 0.5f);
+            r.darkZoom = true;
+            r.darkZoomAdded = boxes.size() - n0;
+        }
+        return boxes;
+    }
+
     /** whole photo / camera frame -> plates (at most 5, best detector score first) */
     public Result process(Img img) throws Exception { return process(img, false); }
 
@@ -173,13 +237,7 @@ public final class Pipeline implements AutoCloseable {
         Result r = new Result();
         r.night = night;
         long t0 = System.nanoTime();
-        List<Yolo.Box> boxes = det.predict(img, night ? nightDetConf : 0.25f);
-        for (Object[] rt : retry) {
-            if (!boxes.isEmpty()) break;
-            Img in = (Boolean) rt[1] ? img.clahe() : img;
-            boxes = ((Yolo) rt[0]).predict(in, (Float) rt[2]);
-            r.retry = (String) rt[3];
-        }
+        List<Yolo.Box> boxes = detect(img, night, r);
         long t1 = System.nanoTime();
         int n = 0;
         for (Yolo.Box b : boxes) {
@@ -191,6 +249,7 @@ public final class Pipeline implements AutoCloseable {
             n++;
             Plate p = new Plate();
             p.x1 = b.x1; p.y1 = b.y1; p.x2 = b.x2; p.y2 = b.y2; p.detConf = b.conf;
+            p.sharpness = c.sharpness();
             if (c.h < 32) { c = c.resizeCubic(c.w * 2, c.h * 2); p.upscaled = true; }   // tiny plate: x2 bicubic
             p.crop = c;
             readInto(p, c, night);

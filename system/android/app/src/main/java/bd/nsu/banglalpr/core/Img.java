@@ -278,6 +278,37 @@ public final class Img {
     private static double fLab(double t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16.0 / 116; }
     private static double fInv(double t) { double t3 = t * t * t; return t3 > 0.008856 ? t3 : (t - 16.0 / 116) / 7.787; }
 
+    /** V4 "skip blurry frames": variance of the 4-neighbour Laplacian of this plate crop in grey, resized to 64 px high
+     *  (bilinear), inner pixels only = lpr.pipeline.sharpness (grey as cv2: fixed-point 4899 R + 9617 G + 1868 B >> 14) */
+    public double sharpness() {
+        if (w == 0 || h == 0) return 0;
+        int H = 64, W = Math.max(8, (int) Math.rint((double) w * H / h));
+        Img r = resizeLinear(W, H);
+        double[] g = new double[W * H];
+        for (int i = 0; i < W * H; i++)
+            g[i] = ((r.px[3 * i] & 255) * 4899 + (r.px[3 * i + 1] & 255) * 9617 + (r.px[3 * i + 2] & 255) * 1868 + (1 << 13)) >> 14;
+        double s = 0, s2 = 0;
+        int n = 0;
+        for (int y = 1; y < H - 1; y++)
+            for (int x = 1; x < W - 1; x++) {
+                int i = y * W + x;
+                double l = g[i - W] + g[i + W] + g[i - 1] + g[i + 1] - 4 * g[i];
+                s += l; s2 += l * l; n++;
+            }
+        if (n == 0) return 0;
+        double m = s / n;
+        return s2 / n - m * m;
+    }
+
+    /** mean grey 0-255 (0.299 R + 0.587 G + 0.114 B) of the whole picture: V4 lpr.pipeline.scene_light, < 60 = dark */
+    public float sceneLight() {
+        long s = 0;
+        int n = w * h;
+        for (int i = 0; i < n; i++)
+            s += 299 * (px[3 * i] & 255) + 587 * (px[3 * i + 1] & 255) + 114 * (px[3 * i + 2] & 255);
+        return n == 0 ? 0 : (float) (s / 1000.0 / n);
+    }
+
     public Img clahe() {
         int n = w * h;
         double[] L = new double[n], A = new double[n], B = new double[n];

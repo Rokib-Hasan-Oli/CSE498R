@@ -70,9 +70,11 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import bd.nsu.banglalpr.core.FrameVote;
 import bd.nsu.banglalpr.core.Img;
 import bd.nsu.banglalpr.core.Net;
 import bd.nsu.banglalpr.core.Pipeline;
+import bd.nsu.banglalpr.core.Vehicles;
 import bd.nsu.banglalpr.core.Vocab;
 
 /**
@@ -89,6 +91,7 @@ public class V3Activity extends ComponentActivity {
 
     final ExecutorService worker = Executors.newSingleThreadExecutor();
     volatile Pipeline lpr;
+    volatile Vehicles vehicles;              // vehicle of each saved plate (27 Nov 2026); null if the model failed to load
     Records rec;
     FrameLayout content;
     final Map<String, View> panels = new LinkedHashMap<>();
@@ -105,6 +108,9 @@ public class V3Activity extends ComponentActivity {
     Button scanBtn; View camHint;
     ProcessCameraProvider camProvider; volatile boolean scanning;
     final Map<String, Long> recent = new HashMap<>();
+    // Live scan saves a plate only when 3 frames of the same plate box read the same text (multi-frame vote; one
+    // noisy night frame can give a wrong but valid-looking plate). Tested on the PC: desktop-test/src/FrameVoteTest.java
+    final FrameVote<Pipeline.Plate> vote = new FrameVote<>(3, 8, 2000, 0.3f);
     int sessionSaved = 0;
     // records
     LinearLayout recList, watchListView, statsRow, filterRow, exportBox; EditText recQ; String recStatus = "";
@@ -135,6 +141,8 @@ public class V3Activity extends ComponentActivity {
                 long t0 = System.nanoTime();
                 Pipeline p = new Pipeline(ENGINE, name -> { try (InputStream in = getAssets().open(name)) { return MainActivity.readAll(in); } });
                 lpr = p;
+                try { vehicles = new Vehicles(name -> { try (InputStream in = getAssets().open(name)) { return MainActivity.readAll(in); } }); }
+                catch (Throwable e) { Log.e("BanglaLPR", "vehicle model", e); vehicles = null; }   // plates still work without it
                 double s = (System.nanoTime() - t0) / 1e9;
                 runOnUiThread(() -> {
                     setEngine(true, String.format(Locale.US, "Ready (%.1f s)", s));
@@ -495,7 +503,9 @@ public class V3Activity extends ComponentActivity {
                 int w = bm.getWidth(), h = bm.getHeight();
                 int[] px = new int[w * h];
                 bm.getPixels(px, 0, w, 0, 0, w, h);
-                Pipeline.Result r = lpr.process(Img.fromArgb(px, w, h), night);
+                Img full = Img.fromArgb(px, w, h);
+                Pipeline.Result r = lpr.process(full, night);
+                if (vehicles != null) { try { vehicles.fill(full, r.plates); } catch (Throwable e) { Log.e("BanglaLPR", "vehicles", e); } }
                 Canvas c = new Canvas(bm);
                 Paint box = new Paint(Paint.ANTI_ALIAS_FLAG), txt = new Paint(Paint.ANTI_ALIAS_FLAG), bg = new Paint();
                 box.setStyle(Paint.Style.STROKE);
@@ -510,7 +520,9 @@ public class V3Activity extends ComponentActivity {
                     float ty = Math.max(txt.getTextSize(), p.y1 - 8);
                     c.drawRect(p.x1, ty - txt.getTextSize(), p.x1 + txt.measureText(lab) + 12, ty + 8, bg);
                     c.drawText(lab, p.x1 + 6, ty, txt);
-                    saved.add(rec.add(p.text, Vocab.normText(p.text), p.english, p.status, p.valid, p.conf, p.detConf, source, filename, MainActivity.toBitmap(p.crop), r.night));
+                    saved.add(rec.add(p.text, Vocab.normText(p.text), p.english, p.status, p.valid, p.conf, p.detConf, source, filename,
+                            MainActivity.toBitmap(p.crop), r.night, p.vehicleType, p.vehicleConf,
+                            p.vehicleCrop == null ? null : MainActivity.toBitmap(p.vehicleCrop)));
                 }
                 runOnUiThread(() -> {
                     photoCard.setVisibility(View.VISIBLE);
@@ -542,12 +554,20 @@ public class V3Activity extends ComponentActivity {
         boolean hit = saved != null && saved.watch > 0;
         LinearLayout c = card();
         if (hit) c.setBackground(round(RED_SOFT, RED, 16));
+        if (p.vehicleCrop != null) {
+            ImageView vv = new ImageView(this);
+            vv.setImageBitmap(MainActivity.toBitmap(p.vehicleCrop));
+            vv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            vv.setBackground(round(Color.rgb(17, 17, 17), 0, 10));
+            vv.setClipToOutline(true);
+            c.addView(vv, new LinearLayout.LayoutParams(-1, dp(170)));
+        }
         ImageView iv = new ImageView(this);
         iv.setImageBitmap(MainActivity.toBitmap(p.crop));
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setBackground(round(Color.rgb(17, 17, 17), 0, 10));
         iv.setClipToOutline(true);
-        c.addView(iv, new LinearLayout.LayoutParams(-1, dp(104)));
+        c.addView(iv, lp(-1, dp(104), 0, p.vehicleCrop != null ? 8 : 0));
         LinearLayout tr = row();
         LinearLayout tt = vertical();
         tt.addView(text(p.text.isEmpty() ? "(could not read)" : p.text, 25, INK, true));
@@ -563,7 +583,8 @@ public class V3Activity extends ComponentActivity {
         }
         c.addView(tr, lp(-1, -2, 0, 10));
         c.addView(chips(statusChip(p.status), p.valid ? chip("BRTA layout ✓", MUTED, BG) : chip("layout not valid", RED, RED_SOFT),
-                hit ? chip("WATCHLIST", WHITE, RED) : null, p.night ? nightChip() : null), lp(-1, -2, 0, 8));
+                hit ? chip("WATCHLIST", WHITE, RED) : null, p.night ? nightChip() : null,
+                p.vehicleType != null ? chip("not found".equals(p.vehicleType) ? "vehicle: not found" : p.vehicleType, MUTED, BG) : null), lp(-1, -2, 0, 8));
         if (saved != null) {
             TextView sv = text("✓ Saved as record #" + saved.id + (saved.crop != null ? "  ·  " + new File(saved.crop).getName() : ""), 12, GREEN, true);
             sv.setSingleLine(true); sv.setEllipsize(TextUtils.TruncateAt.END);
@@ -647,7 +668,7 @@ public class V3Activity extends ComponentActivity {
         LinearLayout t = vertical();
         t.setPadding(dp(12), 0, 0, 0);
         lastText = text("—", 22, INK, true);
-        lastEn = text("A new readable plate is saved once per 10 seconds; the phone vibrates.", 12.5f, MUTED, false);
+        lastEn = text("A plate is saved when 3 frames read the same text (the label shows 1/3, 2/3, then ✓); then once per 10 seconds. The phone vibrates.", 12.5f, MUTED, false);
         lastChips = row();
         t.addView(lastText); t.addView(lastEn); t.addView(lastChips, lp(-2, -2, 0, 4));
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
@@ -687,6 +708,7 @@ public class V3Activity extends ComponentActivity {
 
     void stopCamera() {
         scanning = false;
+        vote.clear();
         if (camProvider != null) camProvider.unbindAll();
         camera = null; torchOn = false;
         if (torchBtn != null) torchBtn.setText("Light on");
@@ -712,26 +734,45 @@ public class V3Activity extends ComponentActivity {
             int[] px = new int[w * h];
             bm.getPixels(px, 0, w, 0, 0, w, h);
             Pipeline.Result r = lpr.process(Img.fromArgb(px, w, h), nightOn());
+            long now = System.currentTimeMillis();
+            List<FrameVote.Obs<Pipeline.Plate>> obs = new ArrayList<>();
+            for (Pipeline.Plate p : r.plates)
+                obs.add(new FrameVote.Obs<>(p.x1, p.y1, p.x2, p.y2, p.valid, Vocab.normText(p.text), p.text, p));
+            List<FrameVote.Done<Pipeline.Plate>> confirmed = vote.update(obs, now);
             List<Overlay.Item> items = new ArrayList<>();
-            for (Pipeline.Plate p : r.plates) {
+            for (FrameVote.Obs<Pipeline.Plate> o : obs) {
+                Pipeline.Plate p = o.payload;
                 Overlay.Item it = new Overlay.Item();
                 it.x1 = p.x1; it.y1 = p.y1; it.x2 = p.x2; it.y2 = p.y2; it.status = p.status;
-                it.label = p.text.isEmpty() ? "?" : p.text;
+                it.label = (p.text.isEmpty() ? "?" : p.text) + (o.confirmed ? "  ✓" : p.valid ? "  " + Math.min(o.agree, o.needed) + "/" + o.needed : "");
                 items.add(it);
             }
             overlay.show(items, w, h);
             final double ms = r.msTotal;
             runOnUiThread(() -> camStat.setText(String.format(Locale.US, "%.0f ms per frame · %d plate(s)", ms, r.plates.size())
-                    + (r.night ? " · night mode" : "")));
-            long now = System.currentTimeMillis();
-            for (Pipeline.Plate p : r.plates) {
-                if (!p.valid) continue;
-                String n = Vocab.normText(p.text);
+                    + (r.night ? " · night mode" : "") + (r.plates.isEmpty() ? "" : " · hold still: 3 frames must agree")));
+            for (FrameVote.Done<Pipeline.Plate> d : confirmed) {
+                Pipeline.Plate p = d.best;                                     // the newest frame with the agreed text
+                String n = d.key;
                 Long last = recent.get(n);
                 if (last != null && now - last < 10_000) continue;            // same plate: save once per 10 s
                 recent.put(n, now);
                 Bitmap crop = MainActivity.toBitmap(p.crop);
-                Records.Row saved = rec.add(p.text, n, p.english, p.status, true, p.conf, p.detConf, "camera", "live scan", crop, r.night);
+                Bitmap vbm = null;
+                if (vehicles != null) {                                        // vehicle: only for a plate being saved
+                    try {
+                        Img frameImg = Img.fromArgb(px, w, h);
+                        Pipeline.Plate here = p;                               // this frame's box of the same track
+                        for (FrameVote.Obs<Pipeline.Plate> o : obs) if (o.confirmed && o.key.equals(n)) here = o.payload;
+                        List<Pipeline.Plate> one = new ArrayList<>();
+                        one.add(here);
+                        vehicles.fill(frameImg, one);
+                        p.vehicleType = here.vehicleType; p.vehicleConf = here.vehicleConf; p.vehicleCrop = here.vehicleCrop;
+                        if (p.vehicleCrop != null) vbm = MainActivity.toBitmap(p.vehicleCrop);
+                    } catch (Throwable e) { Log.e("BanglaLPR", "vehicles", e); }
+                }
+                Records.Row saved = rec.add(p.text, n, p.english, p.status, true, p.conf, p.detConf, "camera", "live scan", crop, r.night,
+                        p.vehicleType, p.vehicleConf, vbm);
                 sessionSaved++;
                 runOnUiThread(() -> showLast(p, crop, saved));
                 vibrate(saved.watch > 0 ? 600 : 60);
@@ -903,7 +944,19 @@ public class V3Activity extends ComponentActivity {
             iv.setBackground(round(Color.rgb(17, 17, 17), 0, 8));
             iv.setClipToOutline(true);
             if (r.crop != null) iv.setImageBitmap(BitmapFactory.decodeFile(rec.file(r.crop).getAbsolutePath(), o));
-            rr.addView(iv, new LinearLayout.LayoutParams(dp(104), dp(56)));
+            if (r.vehicleCrop != null) {
+                LinearLayout pics = vertical();
+                ImageView vv = new ImageView(this);
+                vv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                vv.setBackground(round(Color.rgb(17, 17, 17), 0, 8));
+                vv.setClipToOutline(true);
+                BitmapFactory.Options ov = new BitmapFactory.Options();
+                ov.inSampleSize = 4;                                           // thumbnail: vehicle pictures are up to 960 px
+                vv.setImageBitmap(BitmapFactory.decodeFile(rec.file(r.vehicleCrop).getAbsolutePath(), ov));
+                pics.addView(vv, new LinearLayout.LayoutParams(dp(104), dp(78)));
+                pics.addView(iv, lp(dp(104), dp(48), 0, 4));
+                rr.addView(pics);
+            } else rr.addView(iv, new LinearLayout.LayoutParams(dp(104), dp(56)));
             LinearLayout t = vertical();
             t.setPadding(dp(12), 0, dp(4), 0);
             TextView big = text(r.text == null || r.text.isEmpty() ? "—" : r.text, 18, INK, true);
@@ -912,13 +965,14 @@ public class V3Activity extends ComponentActivity {
             TextView en = text(r.english, 12, MUTED, false);
             en.setSingleLine(true);
             t.addView(en);
-            t.addView(chips(statusChip(r.status), r.watch > 0 ? chip("WATCHLIST", WHITE, RED) : null, r.night ? nightChip() : null), lp(-2, -2, 0, 4));
+            t.addView(chips(statusChip(r.status), r.watch > 0 ? chip("WATCHLIST", WHITE, RED) : null, r.night ? nightChip() : null,
+                    r.vehicleType != null ? chip("not found".equals(r.vehicleType) ? "vehicle: not found" : r.vehicleType, MUTED, BG) : null), lp(-2, -2, 0, 4));
             TextView meta = text("#" + r.id + " · " + fmt.format(new java.util.Date(r.ts)) + " · " + r.source, 11.5f, MUTED, false);
             t.addView(meta, lp(-2, -2, 0, 4));
             rr.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             TextView del = text("✕", 18, MUTED, false);
             del.setPadding(dp(10), dp(6), dp(10), dp(6));
-            del.setOnClickListener(v -> new AlertDialog.Builder(this).setMessage("Delete record #" + r.id + " and its plate picture?")
+            del.setOnClickListener(v -> new AlertDialog.Builder(this).setMessage("Delete record #" + r.id + " and its pictures?")
                     .setPositiveButton("Delete", (d, w) -> { rec.delete(r.id); loadRecords(); }).setNegativeButton("Cancel", null).show());
             rr.addView(del);
             c.addView(rr);
@@ -988,8 +1042,9 @@ public class V3Activity extends ComponentActivity {
         String[] steps = {"Photo: take a photo of a vehicle or pick one. The plate is found, cut out and read.",
                 "Check the result: the Bangla text is shown big, with its English form and a status.",
                 "It is saved by itself: the plate picture and one row in plates.csv.",
-                "Live scan: point the camera at traffic. Each new plate is saved once per 10 seconds.",
-                "Records: search and filter, then Export to get a zip with the CSV, the plate pictures and a printable page."};
+                "Live scan: point the camera at a plate and hold still. A plate is saved only when 3 camera frames read the same text (shown as 1/3, 2/3, ✓; at night this takes a few seconds), then at most once per 10 seconds.",
+                "Vehicle: each saved plate also keeps a picture of its vehicle and its type (car, motorcycle, bus, truck, bicycle). There is no CNG or rickshaw class, so the type is rough; if no vehicle is found, the picture shows the area around the plate.",
+                "Records: search and filter, then Export to get a zip with the CSV, the plate and vehicle pictures and a printable page."};
         for (int i = 0; i < steps.length; i++) {
             LinearLayout r = row();
             r.setGravity(Gravity.TOP);

@@ -30,6 +30,7 @@ import java.util.zip.ZipOutputStream;
  *
  * records/plates.csv                         newest last; "Plate image" = path of the picture, relative to the CSV
  * records/plate_images/<date>/<no>_<plate>.jpg
+ * records/vehicle_images/<date>/<no>_<plate>.jpg   the vehicle of the plate (or the area around it), 27 Nov 2026
  * records/exports/export_<time>.zip          results.csv + plate_images/ + results.html (also copied to Download/BanglaLPR)
  *
  * The records folder is the app's external files folder (Android/data/bd.nsu.banglalpr.v3/files/records), which a PC
@@ -38,16 +39,16 @@ import java.util.zip.ZipOutputStream;
 final class Records extends SQLiteOpenHelper {
     static final String[] COLS = {"No", "Date", "Time", "Plate (Bangla)", "Plate (English)", "Status", "BRTA layout OK",
             "Read confidence", "Detector confidence", "Source", "File name", "Plate image", "Plate image (full path)",
-            "Vehicle photo", "Watchlist match", "Model", "Night mode"};
+            "Vehicle type", "Vehicle image", "Vehicle image (full path)", "Whole photo", "Watchlist match", "Model", "Night mode"};
 
     static final class Row {
-        long id, ts; String text, english, status, source, filename, crop; boolean valid, night; float conf, detConf; int watch;
+        long id, ts; String text, english, status, source, filename, crop, vehicleType, vehicleCrop; boolean valid, night; float conf, detConf; int watch;
     }
 
     final File folder, csv;
 
     Records(Context c) {
-        super(c, "records.db", null, 2);              // 2: night column (night mode, 22 Nov 2026)
+        super(c, "records.db", null, 3);              // 2: night column (22 Nov 2026); 3: vehicle columns (27 Nov 2026)
         File ext = c.getExternalFilesDir(null);
         folder = new File(ext != null ? ext : c.getFilesDir(), "records");
         new File(folder, "plate_images").mkdirs();
@@ -64,13 +65,19 @@ final class Records extends SQLiteOpenHelper {
 
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE plates (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT, norm TEXT, english TEXT, " +
-                "status TEXT, valid INTEGER, conf REAL, det_conf REAL, source TEXT, filename TEXT, crop TEXT, night INTEGER DEFAULT 0)");
+                "status TEXT, valid INTEGER, conf REAL, det_conf REAL, source TEXT, filename TEXT, crop TEXT, night INTEGER DEFAULT 0, " +
+                "vehicle_type TEXT, vehicle_conf REAL, vehicle_crop TEXT)");
         db.execSQL("CREATE INDEX plates_norm ON plates(norm)");
         db.execSQL("CREATE TABLE watch (norm TEXT PRIMARY KEY, text TEXT, note TEXT, ts INTEGER)");
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int o, int n) {
         if (o < 2) db.execSQL("ALTER TABLE plates ADD COLUMN night INTEGER DEFAULT 0");
+        if (o < 3) {
+            db.execSQL("ALTER TABLE plates ADD COLUMN vehicle_type TEXT");
+            db.execSQL("ALTER TABLE plates ADD COLUMN vehicle_conf REAL");
+            db.execSQL("ALTER TABLE plates ADD COLUMN vehicle_crop TEXT");
+        }
     }
 
     static String slug(String en) {
@@ -86,11 +93,19 @@ final class Records extends SQLiteOpenHelper {
     // ------------------------------------------------------------------------------------------ writes
     synchronized Row add(String text, String norm, String english, String status, boolean valid, float conf, float detConf,
                          String source, String filename, Bitmap crop, boolean night) {
+        return add(text, norm, english, status, valid, conf, detConf, source, filename, crop, night, null, 0, null);
+    }
+
+    /** vehicleType: "car", ..., "not found" (vehicle picture = area around the plate), or null (not looked for) */
+    synchronized Row add(String text, String norm, String english, String status, boolean valid, float conf, float detConf,
+                         String source, String filename, Bitmap crop, boolean night, String vehicleType, float vehicleConf,
+                         Bitmap vehicle) {
         long ts = System.currentTimeMillis();
         ContentValues v = new ContentValues();
         v.put("ts", ts); v.put("text", text); v.put("norm", norm); v.put("english", english); v.put("status", status);
         v.put("valid", valid ? 1 : 0); v.put("conf", conf); v.put("det_conf", detConf); v.put("source", source);
         v.put("filename", filename); v.put("night", night ? 1 : 0);
+        if (vehicleType != null) { v.put("vehicle_type", vehicleType); v.put("vehicle_conf", vehicleConf); }
         SQLiteDatabase db = getWritableDatabase();
         long id = db.insert("plates", null, v);
         String rel = null;
@@ -105,16 +120,32 @@ final class Records extends SQLiteOpenHelper {
                 db.update("plates", u, "id = ?", new String[]{String.valueOf(id)});
             } catch (Exception e) { rel = null; }
         }
+        String vrel = null;
+        if (vehicle != null) {
+            vrel = "vehicle_images/" + day(ts) + "/" + String.format(Locale.US, "%06d", id) + "_" + slug(english) + ".jpg";
+            File f = file(vrel);
+            f.getParentFile().mkdirs();
+            try (FileOutputStream o = new FileOutputStream(f)) {
+                vehicle.compress(Bitmap.CompressFormat.JPEG, 88, o);
+                ContentValues u = new ContentValues();
+                u.put("vehicle_crop", vrel);
+                db.update("plates", u, "id = ?", new String[]{String.valueOf(id)});
+            } catch (Exception e) { vrel = null; }
+        }
         Row r = new Row();
         r.id = id; r.ts = ts; r.text = text; r.english = english; r.status = status; r.valid = valid; r.conf = conf;
         r.detConf = detConf; r.source = source; r.filename = filename; r.crop = rel; r.watch = watched(norm) ? 1 : 0; r.night = night;
+        r.vehicleType = vehicleType; r.vehicleCrop = vrel;
         try (OutputStream o = new FileOutputStream(csv, true)) { o.write(csvLine(r, null).getBytes(StandardCharsets.UTF_8)); }
         catch (Exception ignored) { }
         return r;
     }
 
     synchronized void delete(long id) {
-        for (Row r : query("", "", 0, "p.id = " + id)) if (r.crop != null) file(r.crop).delete();
+        for (Row r : query("", "", 0, "p.id = " + id)) {
+            if (r.crop != null) file(r.crop).delete();
+            if (r.vehicleCrop != null) file(r.vehicleCrop).delete();
+        }
         getWritableDatabase().delete("plates", "id = ?", new String[]{String.valueOf(id)});
         rewriteCsv();
     }
@@ -122,6 +153,7 @@ final class Records extends SQLiteOpenHelper {
     synchronized void clear() {
         getWritableDatabase().delete("plates", null, null);
         deleteTree(new File(folder, "plate_images"));
+        deleteTree(new File(folder, "vehicle_images"));
         new File(folder, "plate_images").mkdirs();
         rewriteCsv();
     }
@@ -138,7 +170,7 @@ final class Records extends SQLiteOpenHelper {
     List<Row> query(String q, String status, int limit, String extra) {
         List<Row> out = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT p.id, p.ts, p.text, p.english, p.status, p.valid, p.conf, p.det_conf, p.source, " +
-                "p.filename, p.crop, (SELECT COUNT(*) FROM watch w WHERE w.norm = p.norm), p.night FROM plates p WHERE 1=1");
+                "p.filename, p.crop, (SELECT COUNT(*) FROM watch w WHERE w.norm = p.norm), p.night, p.vehicle_type, p.vehicle_crop FROM plates p WHERE 1=1");
         List<String> args = new ArrayList<>();
         if (q != null && !q.isEmpty()) {
             sql.append(" AND (p.norm LIKE ? OR p.english LIKE ?)");
@@ -155,6 +187,7 @@ final class Records extends SQLiteOpenHelper {
                 r.status = c.getString(4); r.valid = c.getInt(5) == 1; r.conf = c.getFloat(6); r.detConf = c.getFloat(7);
                 r.source = c.getString(8); r.filename = c.getString(9); r.crop = c.getString(10); r.watch = c.getInt(11);
                 r.night = c.getInt(12) == 1;
+                r.vehicleType = c.getString(13); r.vehicleCrop = c.getString(14);
                 out.add(r);
             }
         }
@@ -213,15 +246,20 @@ final class Records extends SQLiteOpenHelper {
         return (s.contains(",") || s.contains("\"") || s.contains("\n")) ? "\"" + s.replace("\"", "\"\"") + "\"" : s;
     }
 
-    /** one CSV line; imgRel overrides the image path (exports), null = the records-folder path */
-    String csvLine(Row r, String imgRel) {
+    /** one CSV line; imgRel / vehRel override the image paths (exports), null = the records-folder paths */
+    String csvLine(Row r, String imgRel) { return csvLine(r, imgRel, null); }
+
+    String csvLine(Row r, String imgRel, String vehRel) {
         Date d = new Date(r.ts);
         String rel = imgRel != null ? imgRel : (r.crop == null ? "" : r.crop);
         String full = r.crop == null ? "" : (imgRel != null ? "" : file(r.crop).getAbsolutePath());
+        String vrel = imgRel != null ? (vehRel == null ? "" : vehRel) : (r.vehicleCrop == null ? "" : r.vehicleCrop);
+        String vfull = r.vehicleCrop == null || imgRel != null ? "" : file(r.vehicleCrop).getAbsolutePath();
         String[] v = {String.valueOf(r.id), new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(d),
                 new SimpleDateFormat("HH:mm:ss", Locale.US).format(d), r.text, r.english, statusWord(r.status),
                 r.valid ? "yes" : "no", String.format(Locale.US, "%.3f", r.conf),
-                r.detConf > 0 ? String.format(Locale.US, "%.3f", r.detConf) : "", r.source, r.filename, rel, full, "",
+                r.detConf > 0 ? String.format(Locale.US, "%.3f", r.detConf) : "", r.source, r.filename, rel, full,
+                r.vehicleType == null ? "" : r.vehicleType, vrel, vfull, "",
                 r.watch > 0 ? "YES" : "", "V3", r.night ? "on" : "off"};
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < v.length; i++) b.append(i == 0 ? "" : ",").append(q(v[i]));
@@ -241,7 +279,7 @@ final class Records extends SQLiteOpenHelper {
     }
 
     // ------------------------------------------------------------------------------------------ export
-    static final class Export { File zip; String publicPath; int plates, images; }
+    static final class Export { File zip; String publicPath; int plates, images, vehicles; }
 
     /** zip of results.csv + plate_images/ + results.html; also copied to Download/BanglaLPR on Android 10+ */
     Export export(Context ctx, String qq, String status) throws Exception {
@@ -264,8 +302,16 @@ final class Records extends SQLiteOpenHelper {
                     z.closeEntry();
                     ex.images++;
                 }
-                csvB.append(csvLine(r, img == null ? "" : img));
-                html.append(htmlRow(r, img));
+                String veh = null;
+                if (r.vehicleCrop != null && file(r.vehicleCrop).exists()) {
+                    veh = "vehicle_images/" + file(r.vehicleCrop).getName();
+                    z.putNextEntry(new ZipEntry(name + "/" + veh));
+                    try (InputStream in = new FileInputStream(file(r.vehicleCrop))) { copy(in, z); }
+                    z.closeEntry();
+                    ex.vehicles++;
+                }
+                csvB.append(csvLine(r, img == null ? "" : img, veh));
+                html.append(htmlRow(r, img, veh));
             }
             put(z, name + "/results.csv", csvB.toString());
             put(z, name + "/results.html", sheet(html.toString(), rows.size()));
@@ -305,9 +351,11 @@ final class Records extends SQLiteOpenHelper {
         return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;");
     }
 
-    static String htmlRow(Row r, String img) {
+    static String htmlRow(Row r, String img, String veh) {
         Date d = new Date(r.ts);
         return "<tr" + (r.watch > 0 ? " class=hit" : "") + "><td>" + r.id + "</td><td>" +
+                (veh == null ? "<span class=none>no image</span>" : "<img class=veh src=\"" + esc(veh) + "\">") +
+                "<br><small>" + esc(r.vehicleType) + "</small></td><td>" +
                 (img == null ? "<span class=none>no image</span>" : "<img src=\"" + esc(img) + "\">") + "</td><td class=bn>" +
                 esc(r.text) + "</td><td class=mono>" + esc(r.english) + "</td><td><span class=\"st " + esc(r.status) + "\">" +
                 esc(statusWord(r.status)) + "</span>" + (r.watch > 0 ? "<b class=w>WATCHLIST</b>" : "") + "</td><td>" +
@@ -320,14 +368,14 @@ final class Records extends SQLiteOpenHelper {
                 "<title>BanglaLPR V3 results</title><style>body{font:14px/1.45 system-ui,sans-serif;color:#17201b;margin:20px}" +
                 "h1{font-size:20px;margin:0 0 4px}p{color:#5d6b63}table{border-collapse:collapse;width:100%}" +
                 "th,td{border-bottom:1px solid #dfe5df;padding:8px;text-align:left;vertical-align:middle}" +
-                "th{font-size:12px;text-transform:uppercase;color:#5d6b63;background:#f6f8f6}td img{height:56px;border-radius:4px;border:1px solid #ccd}" +
+                "th{font-size:12px;text-transform:uppercase;color:#5d6b63;background:#f6f8f6}td img{height:56px;border-radius:4px;border:1px solid #ccd}td img.veh{height:90px}" +
                 ".bn{font-size:19px;font-weight:700;white-space:nowrap}.mono{font-family:monospace;white-space:nowrap}small{color:#5d6b63}" +
                 ".st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef1ee;white-space:nowrap}" +
                 ".st.verified{background:#e3f1ec;color:#006a4e}.st.likely{background:#fff1da;color:#8a5200}.st.review{background:#fbe6e9;color:#b01c30}" +
                 "b.w{margin-left:6px;background:#d3243a;color:#fff;font-size:11px;padding:1px 6px;border-radius:4px}tr.hit td{background:#fbe6e9}.none{color:#999}" +
                 "</style></head><body><h1>BanglaLPR V3 results</h1><p>" + n + " plates &middot; exported " +
                 new SimpleDateFormat("d MMM yyyy, HH:mm", Locale.US).format(new Date()) +
-                " on the phone &middot; same rows as results.csv</p><table><thead><tr><th>No</th><th>Plate image</th><th>Plate (Bangla)</th>" +
+                " on the phone &middot; same rows as results.csv</p><table><thead><tr><th>No</th><th>Vehicle</th><th>Plate image</th><th>Plate (Bangla)</th>" +
                 "<th>English</th><th>Status</th><th>Date</th><th>Source</th></tr></thead><tbody>" + rows + "</tbody></table></body></html>";
     }
 }
