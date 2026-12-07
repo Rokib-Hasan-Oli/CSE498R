@@ -1,0 +1,118 @@
+{
+ "report_identical": true,
+ "vote_recomputed_exact": 89.01,
+ "plates": 268,
+ "vote_vs_single_per_plate": {
+  "chars_v8n": {
+   "diff_pts": 5.19,
+   "ci_lo": 2.89,
+   "ci_hi": 7.65
+  },
+  "chars_v10n": {
+   "diff_pts": 9.35,
+   "ci_lo": 6.45,
+   "ci_hi": 12.52
+  },
+  "lpnr_v12n": {
+   "diff_pts": 5.39,
+   "ci_lo": 3.13,
+   "ci_hi": 7.93
+  },
+  "crnn": {
+   "diff_pts": 36.99,
+   "ci_lo": 31.46,
+   "ci_hi": 42.51
+  },
+  "svtrv2_t_msr": {
+   "diff_pts": 14.45,
+   "ci_lo": 10.36,
+   "ci_hi": 18.68
+  },
+  "svtrv2_s_msr": {
+   "diff_pts": 11.14,
+   "ci_lo": 7.69,
+   "ci_hi": 14.82
+  }
+ },
+ "by_source": {
+  "bd-lpr": {
+   "chars_v8n": {
+    "crops": 536,
+    "exact": 86.19
+   },
+   "chars_v10n": {
+    "crops": 536,
+    "exact": 81.9
+   },
+   "lpnr_v12n": {
+    "crops": 536,
+    "exact": 87.69
+   },
+   "crnn": {
+    "crops": 536,
+    "exact": 62.31
+   },
+   "svtrv2_t_msr": {
+    "crops": 536,
+    "exact": 81.16
+   },
+   "svtrv2_s_msr": {
+    "crops": 536,
+    "exact": 83.58
+   },
+   "vote": {
+    "crops": 536,
+    "exact": 93.1
+   }
+  },
+  "blpd": {
+   "chars_v8n": {
+    "crops": 438,
+    "exact": 79.91
+   },
+   "chars_v10n": {
+    "crops": 438,
+    "exact": 76.94
+   },
+   "lpnr_v12n": {
+    "crops": 438,
+    "exact": 79.22
+   },
+   "crnn": {
+    "crops": 438,
+    "exact": 47.03
+   },
+   "svtrv2_t_msr": {
+    "crops": 438,
+    "exact": 67.58
+   },
+   "svtrv2_s_msr": {
+    "crops": 438,
+    "exact": 73.06
+   },
+   "vote": {
+    "crops": 438,
+    "exact": 84.02
+   }
+  }
+ },
+ "published_seen_vs_unseen_real": {
+  "seen": {
+   "crop_exact": 90.56,
+   "plate_exact": 91.4,
+   "crops": 233,
+   "plates": 191
+  },
+  "unseen": {
+   "crop_exact": 79.38,
+   "plate_exact": 79.37,
+   "crops": 325,
+   "plates": 303
+  },
+  "plate_diff_pts": 12.03,
+  "ci95": [
+   6.24,
+   17.97
+  ]
+ }
+}
