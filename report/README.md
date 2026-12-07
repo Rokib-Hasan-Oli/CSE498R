@@ -6,6 +6,7 @@
 | [Md.Yousuf](Md.Yousuf/) | `Paper03_Report.md`, `Paper20_Report.md`, `Paper26_Report.md`, `Paper27_Report.md`, `Paper28_Report.md` (full technical reports) |
 | Md.Rakibul.Hasan | none yet |
 | Tashfia.Adiba.Zaman.Nizhum | none yet |
+| [weekly](weekly/README.md) | the team's weekly update PDFs (27 Oct - 17 Nov 2026) and faculty talk notes |
 
 The **study report PDFs** sit next to the models, in `weights/paperNN/<Member>/PaperNN_Study_Report.pdf`, so one
 folder holds a paper's whole results package.
