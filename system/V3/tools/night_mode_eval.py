@@ -237,7 +237,7 @@ def part3(s, read_variant, det_conf):
     out = {}
     ok = {}
     for mode in (False, True):
-        res = [s.process(im, night=mode) for im in imgs]
+        res = [s.process(im, night=mode, vehicles=False) for im in imgs]
         top = [r['plates'][0]['text'] if r['plates'] else '' for r in res]
         ok[mode] = [right(t, r['text']) for t, r in zip(top, e2e)]
         stt = [r['plates'][0]['status'] if r['plates'] else 'none' for r in res]

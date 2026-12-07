@@ -1,0 +1,394 @@
+{
+ "kind": "nlpd",
+ "date": "2026-11-26 22:36",
+ "splits": "train,val,test",
+ "systems": [
+  "V3",
+  "V3+night"
+ ],
+ "labels": null,
+ "photos": 401,
+ "plates": 436,
+ "photos_without_plate": 10,
+ "match_iou": 0.3,
+ "found_iou": 0.5,
+ "detection": {
+  "V3": {
+   "all": {
+    "found_iou50": {
+     "n": 436,
+     "k": 392,
+     "pct": 89.91,
+     "ci95": [
+      86.7,
+      92.4
+     ]
+    },
+    "found_iou30": {
+     "n": 436,
+     "k": 393,
+     "pct": 90.14,
+     "ci95": [
+      87.0,
+      92.6
+     ]
+    }
+   },
+   "dark (grey < 60)": {
+    "found_iou50": {
+     "n": 246,
+     "k": 221,
+     "pct": 89.84,
+     "ci95": [
+      85.4,
+      93.0
+     ]
+    },
+    "found_iou30": {
+     "n": 246,
+     "k": 222,
+     "pct": 90.24,
+     "ci95": [
+      85.9,
+      93.4
+     ]
+    }
+   },
+   "lit (grey >= 60)": {
+    "found_iou50": {
+     "n": 190,
+     "k": 171,
+     "pct": 90.0,
+     "ci95": [
+      84.9,
+      93.5
+     ]
+    },
+    "found_iou30": {
+     "n": 190,
+     "k": 171,
+     "pct": 90.0,
+     "ci95": [
+      84.9,
+      93.5
+     ]
+    }
+   },
+   "small plate (< 100 px wide)": {
+    "found_iou50": {
+     "n": 43,
+     "k": 21,
+     "pct": 48.84,
+     "ci95": [
+      34.6,
+      63.2
+     ]
+    },
+    "found_iou30": {
+     "n": 43,
+     "k": 22,
+     "pct": 51.16,
+     "ci95": [
+      36.8,
+      65.4
+     ]
+    }
+   },
+   "plate >= 100 px wide": {
+    "found_iou50": {
+     "n": 393,
+     "k": 371,
+     "pct": 94.4,
+     "ci95": [
+      91.7,
+      96.3
+     ]
+    },
+    "found_iou30": {
+     "n": 393,
+     "k": 371,
+     "pct": 94.4,
+     "ci95": [
+      91.7,
+      96.3
+     ]
+    }
+   },
+   "split test": {
+    "found_iou50": {
+     "n": 70,
+     "k": 59,
+     "pct": 84.29,
+     "ci95": [
+      74.0,
+      91.0
+     ]
+    },
+    "found_iou30": {
+     "n": 70,
+     "k": 59,
+     "pct": 84.29,
+     "ci95": [
+      74.0,
+      91.0
+     ]
+    }
+   },
+   "split train": {
+    "found_iou50": {
+     "n": 303,
+     "k": 276,
+     "pct": 91.09,
+     "ci95": [
+      87.3,
+      93.8
+     ]
+    },
+    "found_iou30": {
+     "n": 303,
+     "k": 277,
+     "pct": 91.42,
+     "ci95": [
+      87.7,
+      94.1
+     ]
+    }
+   },
+   "split val": {
+    "found_iou50": {
+     "n": 63,
+     "k": 57,
+     "pct": 90.48,
+     "ci95": [
+      80.7,
+      95.6
+     ]
+    },
+    "found_iou30": {
+     "n": 63,
+     "k": 57,
+     "pct": 90.48,
+     "ci95": [
+      80.7,
+      95.6
+     ]
+    }
+   },
+   "extra_boxes": 21,
+   "extra_boxes_on_plate_free_photos": 10,
+   "photos_with_plates_where_nothing_found": 13,
+   "ms_per_photo_mean": 45.6,
+   "retry_used_photos": 16
+  },
+  "V3+night": {
+   "all": {
+    "found_iou50": {
+     "n": 436,
+     "k": 392,
+     "pct": 89.91,
+     "ci95": [
+      86.7,
+      92.4
+     ]
+    },
+    "found_iou30": {
+     "n": 436,
+     "k": 393,
+     "pct": 90.14,
+     "ci95": [
+      87.0,
+      92.6
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "dark (grey < 60)": {
+    "found_iou50": {
+     "n": 246,
+     "k": 221,
+     "pct": 89.84,
+     "ci95": [
+      85.4,
+      93.0
+     ]
+    },
+    "found_iou30": {
+     "n": 246,
+     "k": 222,
+     "pct": 90.24,
+     "ci95": [
+      85.9,
+      93.4
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "lit (grey >= 60)": {
+    "found_iou50": {
+     "n": 190,
+     "k": 171,
+     "pct": 90.0,
+     "ci95": [
+      84.9,
+      93.5
+     ]
+    },
+    "found_iou30": {
+     "n": 190,
+     "k": 171,
+     "pct": 90.0,
+     "ci95": [
+      84.9,
+      93.5
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "small plate (< 100 px wide)": {
+    "found_iou50": {
+     "n": 43,
+     "k": 21,
+     "pct": 48.84,
+     "ci95": [
+      34.6,
+      63.2
+     ]
+    },
+    "found_iou30": {
+     "n": 43,
+     "k": 22,
+     "pct": 51.16,
+     "ci95": [
+      36.8,
+      65.4
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "plate >= 100 px wide": {
+    "found_iou50": {
+     "n": 393,
+     "k": 371,
+     "pct": 94.4,
+     "ci95": [
+      91.7,
+      96.3
+     ]
+    },
+    "found_iou30": {
+     "n": 393,
+     "k": 371,
+     "pct": 94.4,
+     "ci95": [
+      91.7,
+      96.3
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "split test": {
+    "found_iou50": {
+     "n": 70,
+     "k": 59,
+     "pct": 84.29,
+     "ci95": [
+      74.0,
+      91.0
+     ]
+    },
+    "found_iou30": {
+     "n": 70,
+     "k": 59,
+     "pct": 84.29,
+     "ci95": [
+      74.0,
+      91.0
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "split train": {
+    "found_iou50": {
+     "n": 303,
+     "k": 276,
+     "pct": 91.09,
+     "ci95": [
+      87.3,
+      93.8
+     ]
+    },
+    "found_iou30": {
+     "n": 303,
+     "k": 277,
+     "pct": 91.42,
+     "ci95": [
+      87.7,
+      94.1
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "split val": {
+    "found_iou50": {
+     "n": 63,
+     "k": 57,
+     "pct": 90.48,
+     "ci95": [
+      80.7,
+      95.6
+     ]
+    },
+    "found_iou30": {
+     "n": 63,
+     "k": 57,
+     "pct": 90.48,
+     "ci95": [
+      80.7,
+      95.6
+     ]
+    },
+    "paired_found_iou50": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   },
+   "extra_boxes": 21,
+   "extra_boxes_on_plate_free_photos": 10,
+   "photos_with_plates_where_nothing_found": 13,
+   "ms_per_photo_mean": 121.8,
+   "retry_used_photos": 16
+  }
+ },
+ "reading": {},
+ "minutes": 1.3,
+ "command": "tools/night_test.py nlpd --systems V3,V3+night --name nlpd_before_detection_2026-11-26"
+}

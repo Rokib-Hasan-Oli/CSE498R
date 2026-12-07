@@ -1,0 +1,242 @@
+{
+ "kind": "crops",
+ "date": "2026-12-05 21:17",
+ "set": "D:/498R/Google YT Video/Night dataset collector\\training_set_v1",
+ "split": "test",
+ "systems": [
+  "V2",
+  "V3+night"
+ ],
+ "labels": "Claude eye-check labels of the collector (provisional)",
+ "crops": 171,
+ "scored": 171,
+ "reading": {
+  "all labelled crops": {
+   "V2": {
+    "n": 171,
+    "k": 142,
+    "pct": 83.04,
+    "ci95": [
+     76.7,
+     87.9
+    ]
+   },
+   "V3+night": {
+    "n": 171,
+    "k": 145,
+    "pct": 84.8,
+    "ci95": [
+     78.7,
+     89.4
+    ],
+    "vs_V2": {
+     "only_this_right": 3,
+     "only_baseline_right": 0,
+     "p_mcnemar": 0.25
+    }
+   }
+  },
+  "MAIN: checked on the sheets (not propagated)": {
+   "V2": {
+    "n": 158,
+    "k": 129,
+    "pct": 81.65,
+    "ci95": [
+     74.9,
+     86.9
+    ]
+   },
+   "V3+night": {
+    "n": 158,
+    "k": 132,
+    "pct": 83.54,
+    "ci95": [
+     77.0,
+     88.5
+    ],
+    "vs_V2": {
+     "only_this_right": 3,
+     "only_baseline_right": 0,
+     "p_mcnemar": 0.25
+    }
+   }
+  },
+  "cap4 (max 4 crops per car)": {
+   "V2": {
+    "n": 129,
+    "k": 110,
+    "pct": 85.27,
+    "ci95": [
+     78.1,
+     90.4
+    ]
+   },
+   "V3+night": {
+    "n": 129,
+    "k": 113,
+    "pct": 87.6,
+    "ci95": [
+     80.8,
+     92.2
+    ],
+    "vs_V2": {
+     "only_this_right": 3,
+     "only_baseline_right": 0,
+     "p_mcnemar": 0.25
+    }
+   }
+  },
+  "small crop (< 100 px wide)": {
+   "V2": {
+    "n": 3,
+    "k": 3,
+    "pct": 100.0,
+    "ci95": [
+     43.8,
+     100.0
+    ]
+   },
+   "V3+night": {
+    "n": 3,
+    "k": 3,
+    "pct": 100.0,
+    "ci95": [
+     43.8,
+     100.0
+    ],
+    "vs_V2": {
+     "only_this_right": 0,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   }
+  },
+  "crop >= 100 px wide": {
+   "V2": {
+    "n": 168,
+    "k": 139,
+    "pct": 82.74,
+    "ci95": [
+     76.3,
+     87.7
+    ]
+   },
+   "V3+night": {
+    "n": 168,
+    "k": 142,
+    "pct": 84.52,
+    "ci95": [
+     78.3,
+     89.2
+    ],
+    "vs_V2": {
+     "only_this_right": 3,
+     "only_baseline_right": 0,
+     "p_mcnemar": 0.25
+    }
+   }
+  },
+  "v05_gulshan1_mirpur12": {
+   "V2": {
+    "n": 81,
+    "k": 79,
+    "pct": 97.53,
+    "ci95": [
+     91.4,
+     99.3
+    ]
+   },
+   "V3+night": {
+    "n": 81,
+    "k": 80,
+    "pct": 98.77,
+    "ci95": [
+     93.3,
+     99.8
+    ],
+    "vs_V2": {
+     "only_this_right": 1,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   }
+  },
+  "v07_gulshan_evening": {
+   "V2": {
+    "n": 29,
+    "k": 20,
+    "pct": 68.97,
+    "ci95": [
+     50.8,
+     82.7
+    ]
+   },
+   "V3+night": {
+    "n": 29,
+    "k": 21,
+    "pct": 72.41,
+    "ci95": [
+     54.3,
+     85.3
+    ],
+    "vs_V2": {
+     "only_this_right": 1,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   }
+  },
+  "v08_gulshan_mirpur_dohs": {
+   "V2": {
+    "n": 61,
+    "k": 43,
+    "pct": 70.49,
+    "ci95": [
+     58.1,
+     80.4
+    ]
+   },
+   "V3+night": {
+    "n": 61,
+    "k": 44,
+    "pct": 72.13,
+    "ci95": [
+     59.8,
+     81.8
+    ],
+    "vs_V2": {
+     "only_this_right": 1,
+     "only_baseline_right": 0,
+     "p_mcnemar": 1.0
+    }
+   }
+  }
+ },
+ "per_car": {
+  "V2": {
+   "n": 53,
+   "k": 48,
+   "pct": 90.57,
+   "ci95": [
+    79.7,
+    95.9
+   ]
+  },
+  "V3+night": {
+   "n": 53,
+   "k": 48,
+   "pct": 90.57,
+   "ci95": [
+    79.7,
+    95.9
+   ],
+   "vs_V2": {
+    "only_this_right": 0,
+    "only_baseline_right": 0,
+    "p_mcnemar": 1.0
+   }
+  }
+ },
+ "minutes": 0.4,
+ "command": "tools/night_test.py crops --systems V2,V3+night --name T1_before_2026-12-05_claude_labels"
+}
