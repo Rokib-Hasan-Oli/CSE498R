@@ -1,0 +1,490 @@
+{
+ "date": "2026-12-07 14:00",
+ "made_by": "Claude (AI), at the user's request; not the team",
+ "frames": 150,
+ "boxes": 225,
+ "frames_no_plate": 39,
+ "per_video": {
+  "v05": {
+   "frames": 50,
+   "boxes": 70,
+   "frames_no_plate": 9
+  },
+  "v07": {
+   "frames": 50,
+   "boxes": 70,
+   "frames_no_plate": 19
+  },
+  "v08": {
+   "frames": 50,
+   "boxes": 85,
+   "frames_no_plate": 11
+  }
+ },
+ "from_candidates": 181,
+ "from_spots": 44,
+ "spot_boxes_skipped_as_duplicate": 1,
+ "spot_decisions": {
+  "R": 29,
+  "H": 13,
+  "C": 3,
+  "N": 149
+ },
+ "candidates_proposed": 538,
+ "box_width_px": {
+  "min": 12,
+  "median": 44,
+  "max": 528,
+  "under_32": 63,
+  "under_100": 176
+ },
+ "sources": {
+  "v05_t0011402": [
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0016343": [
+   "candidate c01 (p02+p21+p27+p35)"
+  ],
+  "v05_t0020800": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (p35)"
+  ],
+  "v05_t0026166": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0032076": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p21+p35)"
+  ],
+  "v05_t0033498": [
+   "candidate c02 (p35)",
+   "spot S005 re-detection r1 (p35)"
+  ],
+  "v05_t0040405": [
+   "candidate c01 (SF+p02+p21+p35)",
+   "spot S008 re-detection r1 (SF)"
+  ],
+  "v05_t0041715": [
+   "candidate c01 (SF+p02+p35)"
+  ],
+  "v05_t0048249": [
+   "candidate c01 (SF+p27+p35)"
+  ],
+  "v05_t0052354": [
+   "candidate c05 (SF+p21+p27+p35)",
+   "candidate c06 (SF+p21+p27)"
+  ],
+  "v05_t0056346": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0060861": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0064762": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p27+p35)",
+   "spot S016 candidate c03",
+   "spot S017 re-detection r3 (p35)"
+  ],
+  "v05_t0071000": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (p21+p35)",
+   "candidate c05 (p35)",
+   "spot S018 re-detection r1 (SF)"
+  ],
+  "v05_t0072676": [
+   "candidate c01 (SF+p35)",
+   "candidate c02 (p35)"
+  ],
+  "v05_t0080452": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0087615": [
+   "candidate c01 (SF+p21+p27+p35)",
+   "candidate c02 (p21+p35)",
+   "candidate c04 (SF+p35)"
+  ],
+  "v05_t0092033": [
+   "spot S025 re-detection r1 (SF)"
+  ],
+  "v05_t0094995": [
+   "spot S026 re-detection r1 (SF)",
+   "spot S026b hand box"
+  ],
+  "v05_t0099459": [
+   "candidate c01 (SF+p21+p35)"
+  ],
+  "v05_t0105250": [
+   "spot S029 re-detection r2 (p35)"
+  ],
+  "v05_t0107524": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0112534": [
+   "candidate c01 (SF+p35)"
+  ],
+  "v05_t0118451": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0128191": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0130753": [
+   "candidate c01 (p21+p27)",
+   "candidate c04 (SF)"
+  ],
+  "v05_t0145853": [
+   "candidate c02 (SF+p35)"
+  ],
+  "v05_t0149827": [
+   "candidate c03 (p27+p35)",
+   "spot S047 re-detection r2 (SF)"
+  ],
+  "v05_t0153069": [
+   "candidate c01 (SF+p02+p27+p35)",
+   "candidate c02 (p35)",
+   "candidate c05 (SF+p02+p35)"
+  ],
+  "v05_t0159410": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0160516": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0165548": [
+   "candidate c03 (SF+p02+p21+p27+p35)",
+   "candidate c05 (SF+p02+p35)",
+   "spot S055 hand box"
+  ],
+  "v05_t0173943": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0180748": [
+   "candidate c03 (p27)",
+   "spot S057 hand box"
+  ],
+  "v05_t0192754": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0197973": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v05_t0202600": [
+   "candidate c02 (SF+p02+p35)"
+  ],
+  "v05_t0205844": [
+   "candidate c01 (SF+p02+p35)"
+  ],
+  "v05_t0211701": [
+   "candidate c01 (SF+p02+p27+p35)",
+   "spot S063 re-detection r1 (p35)"
+  ],
+  "v05_t0215786": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "spot S064 hand box"
+  ],
+  "v05_t0218957": [
+   "spot S065 hand box"
+  ],
+  "v07_t0004508": [
+   "candidate c01 (p02+p21+p27+p35)",
+   "candidate c02 (p02+p21+p27+p35)",
+   "candidate c03 (SF+p35)"
+  ],
+  "v07_t0022332": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (p21+p27+p35)",
+   "spot S080 hand box"
+  ],
+  "v07_t0029951": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p21+p27)"
+  ],
+  "v07_t0040992": [
+   "candidate c02 (p02+p27+p35)"
+  ],
+  "v07_t0044660": [
+   "spot S091 re-detection r1 (SF)"
+  ],
+  "v07_t0049197": [
+   "candidate c01 (SF+p02)"
+  ],
+  "v07_t0054685": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p35)",
+   "candidate c03 (SF+p02+p27+p35)",
+   "candidate c04 (SF+p21+p35)"
+  ],
+  "v07_t0057667": [
+   "spot S100 hand box"
+  ],
+  "v07_t0058760": [
+   "candidate c02 (p02)",
+   "spot S102 re-detection r1 (SF)"
+  ],
+  "v07_t0061673": [
+   "candidate c01 (SF+p21+p27)",
+   "spot S103 re-detection r1 (p35)",
+   "spot S103b hand box"
+  ],
+  "v07_t0064609": [
+   "candidate c01 (SF+p02+p21+p35)",
+   "candidate c02 (p02+p35)",
+   "candidate c03 (SF+p35)"
+  ],
+  "v07_t0066738": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p35)"
+  ],
+  "v07_t0070474": [
+   "spot S106 re-detection r1 (p35)"
+  ],
+  "v07_t0071115": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v07_t0074028": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "spot S112 hand box"
+  ],
+  "v07_t0079615": [
+   "candidate c01 (SF+p02+p21+p35)"
+  ],
+  "v07_t0084569": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "spot S116 re-detection r2 (SF)"
+  ],
+  "v07_t0087015": [
+   "candidate c02 (SF+p02+p21)",
+   "spot S119 re-detection r1 (p35)"
+  ],
+  "v07_t0090245": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v07_t0095699": [
+   "spot S124 re-detection r2 (SF)",
+   "spot S126 re-detection r1 (SF)"
+  ],
+  "v07_t0097574": [
+   "candidate c02 (SF+p35)",
+   "candidate c03 (SF+p21+p35)"
+  ],
+  "v07_t0099681": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p21+p35)",
+   "candidate c03 (p02+p35)"
+  ],
+  "v07_t0102972": [
+   "candidate c01 (SF+p02+p35)"
+  ],
+  "v07_t0107370": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v07_t0109319": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (p27+p35)",
+   "spot S134 re-detection r3 (p02)"
+  ],
+  "v07_t0112341": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "spot S137 hand box",
+   "spot S138 hand box"
+  ],
+  "v07_t0114283": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (p27+p35)"
+  ],
+  "v07_t0116706": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p02+p21+p27+p35)",
+   "candidate c04 (p02+p21+p27+p35)",
+   "candidate c05 (p27+p35)"
+  ],
+  "v07_t0120122": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p02+p21+p27+p35)"
+  ],
+  "v07_t0120738": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF)",
+   "spot S145 re-detection r1 (p35)"
+  ],
+  "v07_t0123408": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p27+p35)",
+   "candidate c03 (SF+p02+p27+p35)",
+   "candidate c06 (p02+p27)"
+  ],
+  "v08_t0002875": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p21+p27+p35)",
+   "candidate c06 (SF)"
+  ],
+  "v08_t0021880": [
+   "spot S154 hand box"
+  ],
+  "v08_t0025807": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0026052": [
+   "spot S157 candidate c01",
+   "spot S158 candidate c03"
+  ],
+  "v08_t0030849": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c06 (SF)"
+  ],
+  "v08_t0033587": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p27+p35)",
+   "candidate c04 (SF+p35)",
+   "spot S160 re-detection r1 (SF)"
+  ],
+  "v08_t0039378": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0041653": [
+   "candidate c02 (SF+p02+p21+p35)"
+  ],
+  "v08_t0046308": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (p02+p21+p27+p35)"
+  ],
+  "v08_t0047279": [
+   "candidate c01 (SF+p02+p27+p35)",
+   "candidate c05 (p35)",
+   "candidate c08 (p21+p35)"
+  ],
+  "v08_t0050910": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p35)",
+   "candidate c03 (SF+p21+p27+p35)",
+   "candidate c04 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0055066": [
+   "candidate c02 (p35)"
+  ],
+  "v08_t0059719": [
+   "candidate c01 (SF+p21+p35)"
+  ],
+  "v08_t0062757": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "spot S170 re-detection r2 (p35)"
+  ],
+  "v08_t0065562": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p27+p35)",
+   "candidate c03 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0073388": [
+   "candidate c01 (SF+p02+p27+p35)"
+  ],
+  "v08_t0075973": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c04 (p35)"
+  ],
+  "v08_t0081198": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0083279": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0086364": [
+   "candidate c01 (p02+p21+p27+p35)",
+   "candidate c02 (p21+p27+p35)",
+   "candidate c04 (p27+p35)",
+   "spot S174 re-detection r1 (SF)"
+  ],
+  "v08_t0094957": [
+   "spot S175 re-detection r1 (p35)"
+  ],
+  "v08_t0097385": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p21+p27+p35)",
+   "candidate c06 (p27)",
+   "candidate c07 (p21)"
+  ],
+  "v08_t0102018": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0105648": [
+   "candidate c01 (SF)"
+  ],
+  "v08_t0106938": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0111371": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0115259": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p21+p27+p35)",
+   "spot S180 re-detection r1 (SF)"
+  ],
+  "v08_t0119102": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)",
+   "candidate c03 (SF+p02+p21+p27+p35)",
+   "candidate c04 (SF+p02+p21+p27+p35)",
+   "candidate c06 (SF+p21+p27+p35)",
+   "candidate c07 (SF+p02+p27+p35)"
+  ],
+  "v08_t0121227": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (p02+p27+p35)",
+   "spot S182 hand box"
+  ],
+  "v08_t0126497": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "spot S183 re-detection r2 (SF)"
+  ],
+  "v08_t0127207": [
+   "candidate c03 (SF+p35)"
+  ],
+  "v08_t0130631": [
+   "candidate c01 (SF)",
+   "spot S185 re-detection r1 (SF)",
+   "spot S186 re-detection r1 (p35)"
+  ],
+  "v08_t0134210": [
+   "spot S189 re-detection r1 (p35)"
+  ],
+  "v08_t0137211": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0152794": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p21+p27+p35)"
+  ],
+  "v08_t0155879": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c02 (SF+p02+p35)",
+   "candidate c03 (SF)",
+   "candidate c04 (SF)"
+  ],
+  "v08_t0158590": [
+   "candidate c01 (SF+p02+p21+p27+p35)",
+   "candidate c03 (p02+p27+p35)"
+  ],
+  "v08_t0165249": [
+   "candidate c01 (p21+p35)"
+  ],
+  "v08_t0175228": [
+   "candidate c01 (SF+p02+p21+p27+p35)"
+  ]
+ }
+}
