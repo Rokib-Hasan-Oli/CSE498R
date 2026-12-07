@@ -1,0 +1,26 @@
+  val: 100/956 photos, 18 s
+  val: 200/956 photos, 33 s
+  val: 300/956 photos, 49 s
+  val: 400/956 photos, 64 s
+  val: 500/956 photos, 80 s
+  val: 600/956 photos, 95 s
+  val: 700/956 photos, 111 s
+  val: 800/956 photos, 128 s
+  val: 900/956 photos, 144 s
+V3 val: night found 137/143, ours night 98.75 %, nlpd 92.06 % (small 66.67 %), extra ours 49
++zoom960|dark|0.25           night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  49  nlpd   6
++zoom960|dark|0.35           night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  49  nlpd   6
++zoom960|dark|0.5            night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  49  nlpd   6
++zoom1152|dark|0.25          night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  56  nlpd   8
++zoom1152|dark|0.35          night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  51  nlpd   8
++zoom1152|dark|0.5           night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  50  nlpd   6
++zoomgamma|dark|0.25         night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  51  nlpd   5
++zoomgamma|dark|0.35         night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  50  nlpd   5
++zoomgamma|dark|0.5          night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  50  nlpd   5
++zoom+gamma|dark|0.25        night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  49  nlpd   6
++zoom+gamma|dark|0.35        night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  49  nlpd   6
++zoom+gamma|dark|0.5         night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  49  nlpd   6
++tiles|dark|0.25             night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  56  nlpd  10
++tiles|dark|0.35             night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  55  nlpd   8
++tiles|dark|0.5              night  138  ours_night 100.00  night_dark  94.44  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  54  nlpd   8
+picked on val: +zoom960|dark|0.25

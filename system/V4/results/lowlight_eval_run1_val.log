@@ -1,0 +1,26 @@
+﻿  val: 100/956 photos, 22 s
+  val: 200/956 photos, 39 s
+  val: 300/956 photos, 56 s
+  val: 400/956 photos, 72 s
+  val: 500/956 photos, 89 s
+  val: 600/956 photos, 106 s
+  val: 700/956 photos, 123 s
+  val: 800/956 photos, 141 s
+  val: 900/956 photos, 159 s
+V3 val: dark found 137/143, ours dark 98.75 %, nlpd 92.06 % (small 66.67 %), extra ours 49
++zoom1152|dark|0.25          dark  139  ours_dark 100.00  nlpd  93.65  small  66.67  ours_all  97.29  extra ours  72  nlpd   9
++zoom1152|dark|0.35          dark  139  ours_dark 100.00  nlpd  93.65  small  66.67  ours_all  97.29  extra ours  64  nlpd   9
++zoom960|dark|0.25           dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  59  nlpd   8
++zoom960|dark|0.35           dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  59  nlpd   7
++zoom960|dark|0.5            dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  53  nlpd   7
++zoom1152|dark|0.5           dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  60  nlpd   7
++zoomgamma|dark|0.25         dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  62  nlpd   7
++zoomgamma|dark|0.35         dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  60  nlpd   6
++zoomgamma|dark|0.5          dark  138  ours_dark 100.00  nlpd  92.06  small  66.67  ours_all  97.29  extra ours  54  nlpd   6
+V3                           dark  137  ours_dark  98.75  nlpd  92.06  small  66.67  ours_all  97.18  extra ours  49  nlpd   5
++gamma|miss|0.25             dark  137  ours_dark  98.75  nlpd  92.06  small  66.67  ours_all  97.18  extra ours  49  nlpd   5
++gamma|miss|0.35             dark  137  ours_dark  98.75  nlpd  92.06  small  66.67  ours_all  97.18  extra ours  49  nlpd   5
++gamma|miss|0.5              dark  137  ours_dark  98.75  nlpd  92.06  small  66.67  ours_all  97.18  extra ours  49  nlpd   5
++gamma|darkmiss|0.25         dark  137  ours_dark  98.75  nlpd  92.06  small  66.67  ours_all  97.18  extra ours  49  nlpd   5
++gamma|darkmiss|0.35         dark  137  ours_dark  98.75  nlpd  92.06  small  66.67  ours_all  97.18  extra ours  49  nlpd   5
+picked on val: +zoom960|dark|0.5

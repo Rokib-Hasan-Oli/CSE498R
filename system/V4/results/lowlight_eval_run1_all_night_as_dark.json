@@ -1,0 +1,2422 @@
+{
+ "what": "V4 dark-photo plate finding: which extra step helps the model FIND plates in dark photos?",
+ "date": "2026-11-30",
+ "val_photos": {
+  "ours": 896,
+  "ours_dark": 83,
+  "nlpd": 60
+ },
+ "rule": "most plates found on dark val (ours dark + NightLPD-BD), at most 5 more extra boxes on our val photos than V3",
+ "picked_on_val": "+zoom960|dark|0.5",
+ "val": {
+  "V3": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 78,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 97.5
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 825,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.06
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 6,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 136,
+   "dark_val_plates": 143
+  },
+  "+gamma|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 78,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 97.5
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 825,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.06
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 136,
+   "dark_val_plates": 143
+  },
+  "+gamma|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 78,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 97.5
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 825,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.06
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 136,
+   "dark_val_plates": 143
+  },
+  "+gamma|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma2|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 78,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 97.5
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 825,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.06
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 6,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 136,
+   "dark_val_plates": 143
+  },
+  "+gamma2|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 78,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 97.5
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 825,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.06
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 6,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 136,
+   "dark_val_plates": 143
+  },
+  "+gamma2|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 78,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 97.5
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 825,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.06
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 6,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 136,
+   "dark_val_plates": 143
+  },
+  "+gamma2|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma2|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma2|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma2|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma2|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+gamma2|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom960|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 12,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 59,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 8,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoom960|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 12,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 59,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 7,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoom960|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 6,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 53,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 7,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoom960|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 61,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom960|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 55,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom960|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 53,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom960|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom960|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom960|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 25,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 72,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 59,
+    "extra": 9,
+    "photos": 60,
+    "found_%": 93.65
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 139,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 17,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 64,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 59,
+    "extra": 9,
+    "photos": 60,
+    "found_%": 93.65
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 139,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 13,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 60,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 7,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 78,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 68,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 61,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom1152|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 15,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 62,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 7,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 13,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 60,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 6,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 80,
+    "extra": 7,
+    "photos": 83,
+    "found_%": 100.0
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 54,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 6,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 138,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 62,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 55,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 53,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 3,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 50,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoomgamma|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 12,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 59,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 8,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 12,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 59,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 7,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 6,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 53,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 7,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 61,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 55,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 53,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+zoom+gamma|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 28,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 75,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 17,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 23,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 70,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 14,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 15,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 62,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 14,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 828,
+    "extra": 68,
+    "photos": 896,
+    "found_%": 97.41
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 828,
+    "extra": 55,
+    "photos": 896,
+    "found_%": 97.41
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 51,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tiles|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|dark|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 36,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 83,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 14,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|dark|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 24,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 71,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 14,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|dark|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 18,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 65,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 13,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|miss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 828,
+    "extra": 68,
+    "photos": 896,
+    "found_%": 97.41
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|miss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 828,
+    "extra": 55,
+    "photos": 896,
+    "found_%": 97.41
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|miss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 827,
+    "extra": 52,
+    "photos": 896,
+    "found_%": 97.29
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|darkmiss|0.25": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|darkmiss|0.35": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  },
+  "+tilesgamma|darkmiss|0.5": {
+   "ours_dark": {
+    "plates": 80,
+    "found": 79,
+    "extra": 2,
+    "photos": 83,
+    "found_%": 98.75
+   },
+   "ours_all": {
+    "plates": 850,
+    "found": 826,
+    "extra": 49,
+    "photos": 896,
+    "found_%": 97.18
+   },
+   "nlpd": {
+    "plates": 63,
+    "found": 58,
+    "extra": 5,
+    "photos": 60,
+    "found_%": 92.06
+   },
+   "nlpd_small": {
+    "plates": 3,
+    "found": 2,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 66.67
+   },
+   "dark_val_found": 137,
+   "dark_val_plates": 143
+  }
+ },
+ "test": {
+  "V3": {
+   "ours_dark": {
+    "plates": 71,
+    "found": 63,
+    "extra": 3,
+    "photos": 74,
+    "found_%": 88.73
+   },
+   "ours_all": {
+    "plates": 1011,
+    "found": 990,
+    "extra": 80,
+    "photos": 1153,
+    "found_%": 97.92
+   },
+   "nlpd": {
+    "plates": 70,
+    "found": 59,
+    "extra": 1,
+    "photos": 60,
+    "found_%": 84.29
+   },
+   "nlpd_small": {
+    "plates": 9,
+    "found": 1,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 11.11
+   },
+   "dark_val_found": 122,
+   "dark_val_plates": 141
+  },
+  "+zoom960|dark|0.5": {
+   "ours_dark": {
+    "plates": 71,
+    "found": 65,
+    "extra": 10,
+    "photos": 74,
+    "found_%": 91.55
+   },
+   "ours_all": {
+    "plates": 1011,
+    "found": 992,
+    "extra": 87,
+    "photos": 1153,
+    "found_%": 98.12
+   },
+   "nlpd": {
+    "plates": 70,
+    "found": 61,
+    "extra": 2,
+    "photos": 60,
+    "found_%": 87.14
+   },
+   "nlpd_small": {
+    "plates": 9,
+    "found": 3,
+    "extra": 0,
+    "photos": 0,
+    "found_%": 33.33
+   },
+   "dark_val_found": 126,
+   "dark_val_plates": 141
+  },
+  "paired_dark_test": {
+   "plates": 141,
+   "only_v4_found": 5,
+   "only_v3_found": 1,
+   "p_mcnemar": 0.2188
+  }
+ },
+ "test_date": "2026-11-30"
+}

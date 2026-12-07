@@ -1,0 +1,112 @@
+﻿  test: 100/1213 photos, 19 s
+  test: 200/1213 photos, 37 s
+  test: 300/1213 photos, 54 s
+  test: 400/1213 photos, 70 s
+  test: 500/1213 photos, 87 s
+  test: 600/1213 photos, 104 s
+  test: 700/1213 photos, 121 s
+  test: 800/1213 photos, 138 s
+  test: 900/1213 photos, 156 s
+  test: 1000/1213 photos, 172 s
+  test: 1100/1213 photos, 188 s
+  test: 1200/1213 photos, 205 s
+{
+ "V3": {
+  "ours_night": {
+   "plates": 71,
+   "found": 63,
+   "extra": 3,
+   "photos": 74,
+   "found_%": 88.73
+  },
+  "ours_all": {
+   "plates": 1011,
+   "found": 990,
+   "extra": 80,
+   "photos": 1153,
+   "found_%": 97.92
+  },
+  "nlpd": {
+   "plates": 70,
+   "found": 59,
+   "extra": 1,
+   "photos": 60,
+   "found_%": 84.29
+  },
+  "nlpd_small": {
+   "plates": 9,
+   "found": 1,
+   "extra": 0,
+   "photos": 0,
+   "found_%": 11.11
+  },
+  "night_dark": {
+   "plates": 55,
+   "found": 49,
+   "extra": 2,
+   "photos": 53,
+   "found_%": 89.09
+  },
+  "night_lit": {
+   "plates": 86,
+   "found": 73,
+   "extra": 2,
+   "photos": 81,
+   "found_%": 84.88
+  },
+  "night_found": 122,
+  "night_plates": 141
+ },
+ "+zoom960|dark|0.25": {
+  "ours_night": {
+   "plates": 71,
+   "found": 63,
+   "extra": 4,
+   "photos": 74,
+   "found_%": 88.73
+  },
+  "ours_all": {
+   "plates": 1011,
+   "found": 990,
+   "extra": 81,
+   "photos": 1153,
+   "found_%": 97.92
+  },
+  "nlpd": {
+   "plates": 70,
+   "found": 60,
+   "extra": 2,
+   "photos": 60,
+   "found_%": 85.71
+  },
+  "nlpd_small": {
+   "plates": 9,
+   "found": 2,
+   "extra": 0,
+   "photos": 0,
+   "found_%": 22.22
+  },
+  "night_dark": {
+   "plates": 55,
+   "found": 50,
+   "extra": 4,
+   "photos": 53,
+   "found_%": 90.91
+  },
+  "night_lit": {
+   "plates": 86,
+   "found": 73,
+   "extra": 2,
+   "photos": 81,
+   "found_%": 84.88
+  },
+  "night_found": 123,
+  "night_plates": 141
+ },
+ "paired_night_test": {
+  "plates": 141,
+  "only_v4_found": 1,
+  "only_v3_found": 0,
+  "p_mcnemar": 1.0
+ }
+}

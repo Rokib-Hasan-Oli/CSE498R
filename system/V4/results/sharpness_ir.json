@@ -1,0 +1,56 @@
+{
+ "date": "2026-12-01",
+ "rule": "largest threshold skipping at most 5 % of the val crops read right",
+ "ir_grey_val": {
+  "crops": 766,
+  "colour_right_%": 89.69,
+  "grey_right_%": 87.34,
+  "only_colour_right": 26,
+  "only_grey_right": 8,
+  "p_mcnemar": 0.0029
+ },
+ "ir_grey_test": {
+  "crops": 651,
+  "colour_right_%": 91.71,
+  "grey_right_%": 90.94,
+  "only_colour_right": 12,
+  "only_grey_right": 7,
+  "p_mcnemar": 0.3593
+ },
+ "threshold_picked_on_val": 641.7,
+ "sharpness_val_percentiles": {
+  "1": 248.7,
+  "5": 591.6,
+  "10": 881.1,
+  "25": 2205.6,
+  "50": 4943.1,
+  "75": 8179.4
+ },
+ "skip_val": {
+  "crops": 766,
+  "skipped": 43,
+  "skipped_%": 5.61,
+  "skipped_read_right_%": 79.07,
+  "kept_read_right_%": 90.32,
+  "all_read_right_%": 89.69,
+  "right_crops_skipped_%": 4.95
+ },
+ "skip_val_blur": {
+  "crops": 766,
+  "skipped": 102,
+  "skipped_%": 13.32,
+  "skipped_read_right_%": 68.63,
+  "kept_read_right_%": 79.97,
+  "all_read_right_%": 78.46,
+  "right_crops_skipped_%": 11.65
+ },
+ "skip_test": {
+  "crops": 651,
+  "skipped": 40,
+  "skipped_%": 6.14,
+  "skipped_read_right_%": 67.5,
+  "kept_read_right_%": 93.29,
+  "all_read_right_%": 91.71,
+  "right_crops_skipped_%": 4.52
+ }
+}
