@@ -1,0 +1,2 @@
+﻿photos 163 (dark zoom ran on 73): same zoom decision 163 (100.00 %), same boxes (count + IoU > 0.95 in order) 163 (100.00 %)
+boxes: python 166, java 166; java plate finding 84.9 ms per photo, 135.9 ms per dark photo (PC CPU)

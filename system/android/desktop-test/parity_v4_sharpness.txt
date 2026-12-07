@@ -1,0 +1,2 @@
+﻿skip decision differs: kuet_9ef7deb93cce.jpg python 641.68 java 641.75
+crops 766: same skip decision 765 (99.87 %), score within 1 % 766 (100.00 %), largest difference 0.05 %

@@ -1,0 +1,4 @@
+Vehicle parity, 27 Nov 2026: Android Vehicles.java (desktop ONNX Runtime 1.20, coco_yolov8s.onnx) vs V3/lpr/vehicles.py
+on val photos (60 NightLPD-BD val + first 200 of our detection val, plates = labelled boxes):
+plates 202: same vehicle type 202 (100.00 %), same type and box (IoU > 0.95) 202 (100.00 %)
+vehicle found: python 167, java 167; java detector 61.3 ms per photo (PC CPU, 193 photos)
