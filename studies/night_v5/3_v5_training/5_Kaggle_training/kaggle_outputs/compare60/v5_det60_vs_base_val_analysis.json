@@ -1,0 +1,244 @@
+{
+ "runs": {
+  "v5_det_base_s1": {
+   "night_val": {
+    "plates": 143,
+    "found": 126,
+    "found_%": 88.11
+   },
+   "day_val": {
+    "plates": 770,
+    "found": 732,
+    "found_%": 95.06
+   },
+   "nlpd_val": {
+    "plates": 63,
+    "found": 53,
+    "found_%": 84.13
+   },
+   "nlpd_val_small": {
+    "plates": 3,
+    "found": 2,
+    "found_%": 66.67
+   },
+   "main_val_night": {
+    "plates": 80,
+    "found": 73,
+    "found_%": 91.25
+   },
+   "night_val_small": {
+    "plates": 13,
+    "found": 10,
+    "found_%": 76.92
+   },
+   "false_nlpd_val": {
+    "photos": 60,
+    "false_boxes_per_photo": 0.083
+   },
+   "false_main_val_night": {
+    "photos": 83,
+    "false_boxes_per_photo": 0.048
+   },
+   "false_main_val_day": {
+    "photos": 813,
+    "false_boxes_per_photo": 0.058
+   },
+   "main_val_mAP50": 0.9655,
+   "nlpd_val_mAP50": 0.8779
+  },
+  "v5_det_base_s2": {
+   "night_val": {
+    "plates": 143,
+    "found": 132,
+    "found_%": 92.31
+   },
+   "day_val": {
+    "plates": 770,
+    "found": 737,
+    "found_%": 95.71
+   },
+   "nlpd_val": {
+    "plates": 63,
+    "found": 57,
+    "found_%": 90.48
+   },
+   "nlpd_val_small": {
+    "plates": 3,
+    "found": 2,
+    "found_%": 66.67
+   },
+   "main_val_night": {
+    "plates": 80,
+    "found": 75,
+    "found_%": 93.75
+   },
+   "night_val_small": {
+    "plates": 13,
+    "found": 12,
+    "found_%": 92.31
+   },
+   "false_nlpd_val": {
+    "photos": 60,
+    "false_boxes_per_photo": 0.083
+   },
+   "false_main_val_night": {
+    "photos": 83,
+    "false_boxes_per_photo": 0.084
+   },
+   "false_main_val_day": {
+    "photos": 813,
+    "false_boxes_per_photo": 0.087
+   },
+   "main_val_mAP50": 0.9618,
+   "nlpd_val_mAP50": 0.8901
+  },
+  "v5_det_v5_s1": {
+   "night_val": {
+    "plates": 143,
+    "found": 136,
+    "found_%": 95.1
+   },
+   "day_val": {
+    "plates": 770,
+    "found": 738,
+    "found_%": 95.84
+   },
+   "nlpd_val": {
+    "plates": 63,
+    "found": 59,
+    "found_%": 93.65
+   },
+   "nlpd_val_small": {
+    "plates": 3,
+    "found": 2,
+    "found_%": 66.67
+   },
+   "main_val_night": {
+    "plates": 80,
+    "found": 77,
+    "found_%": 96.25
+   },
+   "night_val_small": {
+    "plates": 13,
+    "found": 12,
+    "found_%": 92.31
+   },
+   "false_nlpd_val": {
+    "photos": 60,
+    "false_boxes_per_photo": 0.067
+   },
+   "false_main_val_night": {
+    "photos": 83,
+    "false_boxes_per_photo": 0.169
+   },
+   "false_main_val_day": {
+    "photos": 813,
+    "false_boxes_per_photo": 0.079
+   },
+   "main_val_mAP50": 0.9661,
+   "nlpd_val_mAP50": 0.9325
+  },
+  "v5_det_v5_s2": {
+   "night_val": {
+    "plates": 143,
+    "found": 135,
+    "found_%": 94.41
+   },
+   "day_val": {
+    "plates": 770,
+    "found": 736,
+    "found_%": 95.58
+   },
+   "nlpd_val": {
+    "plates": 63,
+    "found": 60,
+    "found_%": 95.24
+   },
+   "nlpd_val_small": {
+    "plates": 3,
+    "found": 2,
+    "found_%": 66.67
+   },
+   "main_val_night": {
+    "plates": 80,
+    "found": 75,
+    "found_%": 93.75
+   },
+   "night_val_small": {
+    "plates": 13,
+    "found": 12,
+    "found_%": 92.31
+   },
+   "false_nlpd_val": {
+    "photos": 60,
+    "false_boxes_per_photo": 0.083
+   },
+   "false_main_val_night": {
+    "photos": 83,
+    "false_boxes_per_photo": 0.193
+   },
+   "false_main_val_day": {
+    "photos": 813,
+    "false_boxes_per_photo": 0.075
+   },
+   "main_val_mAP50": 0.9618,
+   "nlpd_val_mAP50": 0.9323
+  }
+ },
+ "pairs": {
+  "v5|vs base|s1|night val": {
+   "n": 143,
+   "ref_%": 88.11,
+   "arm_%": 95.1,
+   "diff": 6.99,
+   "only_arm_right": 12,
+   "only_ref_right": 2,
+   "p": 0.012939453125
+  },
+  "v5|vs base|s1|day val": {
+   "n": 770,
+   "ref_%": 95.06,
+   "arm_%": 95.84,
+   "diff": 0.78,
+   "only_arm_right": 14,
+   "only_ref_right": 8,
+   "p": 0.28627872467041016
+  },
+  "v5|vs base|s2|night val": {
+   "n": 143,
+   "ref_%": 92.31,
+   "arm_%": 94.41,
+   "diff": 2.1,
+   "only_arm_right": 5,
+   "only_ref_right": 2,
+   "p": 0.453125
+  },
+  "v5|vs base|s2|day val": {
+   "n": 770,
+   "ref_%": 95.71,
+   "arm_%": 95.58,
+   "diff": -0.13,
+   "only_arm_right": 7,
+   "only_ref_right": 8,
+   "p": 1.0
+  }
+ },
+ "decision": {
+  "v5": {
+   "night_diff": {
+    "1": 6.99,
+    "2": 2.1
+   },
+   "day_diff": {
+    "1": 0.78,
+    "2": -0.13
+   },
+   "passes": true
+  },
+  "chosen_arm": "v5",
+  "seeds_by_night_val": [
+   1,
+   2
+  ]
+ }
+}

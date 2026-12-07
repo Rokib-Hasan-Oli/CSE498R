@@ -1,0 +1,97 @@
+{
+ "runs": {
+  "v5_det_v5_s1": {
+   "night_val": {
+    "plates": 143,
+    "found": 136,
+    "found_%": 95.1
+   },
+   "day_val": {
+    "plates": 770,
+    "found": 738,
+    "found_%": 95.84
+   },
+   "nlpd_val": {
+    "plates": 63,
+    "found": 59,
+    "found_%": 93.65
+   },
+   "nlpd_val_small": {
+    "plates": 3,
+    "found": 2,
+    "found_%": 66.67
+   },
+   "main_val_night": {
+    "plates": 80,
+    "found": 77,
+    "found_%": 96.25
+   },
+   "night_val_small": {
+    "plates": 13,
+    "found": 12,
+    "found_%": 92.31
+   },
+   "false_nlpd_val": {
+    "photos": 60,
+    "false_boxes_per_photo": 0.067
+   },
+   "false_main_val_night": {
+    "photos": 83,
+    "false_boxes_per_photo": 0.169
+   },
+   "false_main_val_day": {
+    "photos": 813,
+    "false_boxes_per_photo": 0.079
+   },
+   "main_val_mAP50": 0.9661,
+   "nlpd_val_mAP50": 0.9325
+  },
+  "v5_det_v5_s2": {
+   "night_val": {
+    "plates": 143,
+    "found": 135,
+    "found_%": 94.41
+   },
+   "day_val": {
+    "plates": 770,
+    "found": 736,
+    "found_%": 95.58
+   },
+   "nlpd_val": {
+    "plates": 63,
+    "found": 60,
+    "found_%": 95.24
+   },
+   "nlpd_val_small": {
+    "plates": 3,
+    "found": 2,
+    "found_%": 66.67
+   },
+   "main_val_night": {
+    "plates": 80,
+    "found": 75,
+    "found_%": 93.75
+   },
+   "night_val_small": {
+    "plates": 13,
+    "found": 12,
+    "found_%": 92.31
+   },
+   "false_nlpd_val": {
+    "photos": 60,
+    "false_boxes_per_photo": 0.083
+   },
+   "false_main_val_night": {
+    "photos": 83,
+    "false_boxes_per_photo": 0.193
+   },
+   "false_main_val_day": {
+    "photos": 813,
+    "false_boxes_per_photo": 0.075
+   },
+   "main_val_mAP50": 0.9618,
+   "nlpd_val_mAP50": 0.9323
+  }
+ },
+ "table_only": true
+}

@@ -1,0 +1,208 @@
+7.2s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.2s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.2s 3 0.00s - to python to disable frozen modules.
+7.2s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+7.7s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.7s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.7s 7 0.00s - to python to disable frozen modules.
+7.7s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+18.9s 9 torch 2.11.0+cu130 | GPUs: ['Tesla T4', 'Tesla T4']
+18.9s 10 ====================================================================================================
+18.9s 11 FULL RUN (FAST = False): planned about about 4-5 h. A training job that ends after a few minutes FAILED:
+18.9s 12 read the '----- ... failed' lines below the cell and logs/<run>.log.
+18.9s 13 ====================================================================================================
+19.0s 14 Writing /kaggle/working/lprkit/common.py
+19.0s 15 Writing /kaggle/working/lprkit/vocab.py
+19.0s 16 Writing /kaggle/working/lprkit/metrics.py
+19.1s 17 Writing /kaggle/working/lprkit/report.py
+19.1s 18 Writing /kaggle/working/lprkit/det.py
+19.1s 19 Writing /kaggle/working/lprkit/rec.py
+19.2s 20 Writing /kaggle/working/lprkit/seq.py
+19.2s 21 Writing /kaggle/working/lprkit/ved.py
+19.2s 22 Writing /kaggle/working/lprkit/p35_night.py
+19.3s 23 Writing /kaggle/working/lprkit/v5_night.py
+33.7s 24 dataset: /kaggle/input/datasets/rokibhasan642/498r-bangla-lpr-all-in-one/BanglaLPR_AllInOne_v1_1
+33.7s 25 det|test|human                           1153
+33.7s 26 det|train|auto                           4507
+33.7s 27 det|train|human                          4067
+33.7s 28 det|val|human                            896
+33.7s 29 e2e|test                                 204
+33.7s 30 extras_fog|test                          26
+33.7s 31 extras_fog|train                         267
+33.7s 32 extras_fog|val                           59
+33.7s 33 leaky_kuet|detection|fair_test           540
+33.7s 34 leaky_kuet|detection|fair_train          1758
+33.7s 35 leaky_kuet|detection|fair_val            311
+33.7s 36 leaky_kuet|detection|test|copy           27
+33.7s 37 leaky_kuet|detection|test|unique         526
+33.7s 38 leaky_kuet|detection|test_clean          474
+33.7s 39 leaky_kuet|detection|test_dup            79
+33.7s 40 leaky_kuet|detection|train|copy          3752
+33.7s 41 leaky_kuet|detection|train|unique        1868
+33.7s 42 leaky_kuet|detection|val|copy            26
+33.7s 43 leaky_kuet|detection|val|unique          251
+33.7s 44 leaky_kuet|recognition|fair_left_out_same_plate_as_test 315
+33.7s 45 leaky_kuet|recognition|fair_test         194
+33.7s 46 leaky_kuet|recognition|fair_train        660
+33.7s 47 leaky_kuet|recognition|fair_val          122
+33.7s 48 leaky_kuet|recognition|test|unique       194
+33.7s 49 leaky_kuet|recognition|test_clean        80
+33.7s 50 leaky_kuet|recognition|test_dup          114
+33.7s 51 leaky_kuet|recognition|train|copy        2613
+33.7s 52 leaky_kuet|recognition|train|unique      778
+33.7s 53 leaky_kuet|recognition|val|copy          1
+33.7s 54 leaky_kuet|recognition|val|unique        319
+33.7s 55 ocr|test|human                           651
+33.7s 56 ocr|train|auto                           2136
+33.7s 57 ocr|train|human                          3471
+33.7s 58 ocr|val|human                            766
+33.7s 59 rec|test|human                           467
+33.7s 60 rec|train|auto                           2136
+33.7s 61 rec|train|auto_verified                  930
+33.7s 62 rec|train|human                          2399
+33.7s 63 rec|val|human                            536
+34.0s 64 path: /kaggle/input/datasets/rokibhasan642/498r-bangla-lpr-all-in-one/BanglaLPR_AllInOne_v1_1/detection
+34.0s 65 train: images/train
+34.0s 66 val: images/val
+34.0s 67 test: images/test
+34.0s 68 nc: 1
+34.0s 69 names:
+34.0s 70 0: "plate"
+34.0s 71 
+34.1s 72 Creating new Ultralytics Settings v0.0.8 file ✅
+34.1s 73 View Ultralytics Settings with 'yolo settings' or at '/root/.config/Ultralytics/settings.json'
+34.1s 74 Update Settings with 'yolo settings key=value', i.e. 'yolo settings runs_dir=path/to/dir'. For help see https://docs.ultralytics.com/usage/settings.
+499.0s 75 V5 pack: /kaggle/input/datasets/rokibhasan642/v5-night-data/V5_night_data
+499.0s 76 pack check: every file has its MANIFEST md5 -> {"files": 2751, "by_source": {"youtube_train": 222, "youtube_train_charboxes": 434, "youtube_train_hard": 179, "youtube_train_hard_charboxes": 208, "youtube_val": 118, "youtube_val_charboxes": 210, "nlpd_train": 280, "nlpd_train_label": 280, "nlpd_val": 60, "nlpd_val_label": 60, "yt_train_frame": 350, "yt_train_frame_label": 350}}
+499.0s 77 arm base   : training list   5465 {}
+499.0s 78 arm night  : training list   5969 {"main night crops": {"images": 168, "times": 3, "in_list": 504}}
+499.0s 79 arm v5     : training list   6837 {"main night crops": {"images": 168, "times": 3, "in_list": 504}, "YouTube train crops": {"images": 217, "times": 4, "in_list": 868}}
+499.0s 80 arm v5hard : training list   7253 {"main night crops": {"images": 168, "times": 3, "in_list": 504}, "YouTube train crops": {"images": 217, "times": 4, "in_list": 868}, "YouTube hard crops": {"images": 104, "times": 4, "in_list": 416}}
+499.0s 81 {'part': 'rec', 'pack': '/kaggle/input/datasets/rokibhasan642/v5-night-data/V5_night_data', 'pack_check': {'files': 2751, 'by_source': {'youtube_train': 222, 'youtube_train_charboxes': 434, 'youtube_train_hard': 179, 'youtube_train_hard_charboxes': 208, 'youtube_val': 118, 'youtube_val_charboxes': 210, 'nlpd_train': 280, 'nlpd_train_label': 280, 'nlpd_val': 60, 'nlpd_val_label': 60, 'yt_train_frame': 350, 'yt_train_frame_label': 350}}, 'copies': 3, 'night_rule': 'mean grey < 60 or NightLPBD', 'made': '2026-12-06 07:05', 'main_train_crops': 5465, 'main_night_train_crops': 168, 'main_val_night_crops': 46, 'yt_val_crops': 118}
+499.0s 82 V5 READY /kaggle/working/yaml/v5_prep_rec.json
+499.0s 83 
+499.0s 84 [start] v5_rec_base_s1 on GPU 0: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm base --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/recognition_all.yaml --model yolov8n.pt --name v5_rec_base_s1 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 1 --no-test --note V5 night training: reader arm base, seed 1
+499.0s 85 [start] v5_rec_night_s1 on GPU 1: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm night --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_night.yaml --model yolov8n.pt --name v5_rec_night_s1 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 1 --no-test --note V5 night training: reader arm night, seed 1
+3269.2s 86 [done]  v5_rec_base_s1 code=0 after 46.2 min
+3269.2s 87 [start] v5_rec_v5_s1 on GPU 0: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm v5 --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_v5.yaml --model yolov8n.pt --name v5_rec_v5_s1 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 1 --no-test --note V5 night training: reader arm v5, seed 1
+4979.2s 88 [done]  v5_rec_night_s1 code=0 after 74.7 min
+4979.2s 89 [start] v5_rec_v5hard_s1 on GPU 1: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm v5hard --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_v5hard.yaml --model yolov8n.pt --name v5_rec_v5hard_s1 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 1 --no-test --note V5 night training: reader arm v5hard, seed 1
+8639.4s 90 [done]  v5_rec_v5_s1 code=0 after 89.5 min
+8639.4s 91 [start] v5_rec_night_s2 on GPU 0: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm night --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_night.yaml --model yolov8n.pt --name v5_rec_night_s2 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 2 --no-test --note V5 night training: reader arm night, seed 2
+10589.4s 92 [done]  v5_rec_v5hard_s1 code=0 after 93.5 min
+10589.4s 93 [start] v5_rec_base_s2 on GPU 1: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm base --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/recognition_all.yaml --model yolov8n.pt --name v5_rec_base_s2 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 2 --no-test --note V5 night training: reader arm base, seed 2
+13349.6s 94 [done]  v5_rec_night_s2 code=0 after 78.5 min
+13349.6s 95 [start] v5_rec_v5hard_s2 on GPU 0: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm v5hard --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_v5hard.yaml --model yolov8n.pt --name v5_rec_v5hard_s2 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 2 --no-test --note V5 night training: reader arm v5hard, seed 2
+13559.6s 96 [done]  v5_rec_base_s2 code=0 after 49.5 min
+13559.6s 97 [start] v5_rec_v5_s2 on GPU 1: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm v5 --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_v5.yaml --model yolov8n.pt --name v5_rec_v5_s2 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 2 --no-test --note V5 night training: reader arm v5, seed 2
+19229.8s 98 [done]  v5_rec_v5hard_s2 code=0 after 98.0 min
+19229.8s 99 [start] v5_rec_base_s3 on GPU 0: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm base --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/recognition_all.yaml --model yolov8n.pt --name v5_rec_base_s3 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 3 --no-test --note V5 night training: reader arm base, seed 3
+19419.8s 100 [done]  v5_rec_v5_s2 code=0 after 97.7 min
+19419.8s 101 [start] v5_rec_night_s3 on GPU 1: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm night --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_night.yaml --model yolov8n.pt --name v5_rec_night_s3 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 3 --no-test --note V5 night training: reader arm night, seed 3
+22269.9s 102 [done]  v5_rec_base_s3 code=0 after 50.7 min
+22269.9s 103 [start] v5_rec_v5_s3 on GPU 0: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm v5 --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_v5.yaml --model yolov8n.pt --name v5_rec_v5_s3 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 3 --no-test --note V5 night training: reader arm v5, seed 3
+24350.0s 104 [done]  v5_rec_night_s3 code=0 after 82.2 min
+24350.0s 105 [start] v5_rec_v5hard_s3 on GPU 1: /usr/bin/python3 /kaggle/working/lprkit/v5_night.py train --part rec --arm v5hard --prep /kaggle/working/yaml/v5_prep_rec.json --p 0.4 -- --data /kaggle/working/yaml/rec_v5hard.yaml --model yolov8n.pt --name v5_rec_v5hard_s3 --project /kaggle/working/runs --epochs 70 --imgsz 320 --batch 32 --fraction 1.0 --max-hours 1.6 --seed 3 --no-test --note V5 night training: reader arm v5hard, seed 3
+28110.1s 106 [done]  v5_rec_v5_s3 code=0 after 97.3 min
+29290.1s 107 [done]  v5_rec_v5hard_s3 code=0 after 82.3 min
+29290.1s 108 v5_rec_base_s1 | night val exact 71.95 | YouTube val 71.19 | day val exact 82.78
+29290.1s 109 v5_rec_base_s2 | night val exact 70.12 | YouTube val 70.34 | day val exact 79.72
+29290.1s 110 v5_rec_base_s3 | night val exact 73.78 | YouTube val 76.27 | day val exact 81.53
+29290.1s 111 v5_rec_night_s1 | night val exact 75.61 | YouTube val 78.81 | day val exact 85.0
+29290.1s 112 v5_rec_night_s2 | night val exact 78.05 | YouTube val 80.51 | day val exact 83.19
+29290.1s 113 v5_rec_night_s3 | night val exact 79.27 | YouTube val 81.36 | day val exact 81.94
+29290.1s 114 v5_rec_v5_s1 | night val exact 79.27 | YouTube val 84.75 | day val exact 81.94
+29290.1s 115 v5_rec_v5_s2 | night val exact 83.54 | YouTube val 86.44 | day val exact 81.11
+29290.1s 116 v5_rec_v5_s3 | night val exact 83.54 | YouTube val 88.14 | day val exact 84.31
+29290.1s 117 v5_rec_v5hard_s1 | night val exact 84.76 | YouTube val 88.98 | day val exact 85.69
+29290.1s 118 v5_rec_v5hard_s2 | night val exact 84.76 | YouTube val 89.83 | day val exact 83.33
+29290.1s 119 v5_rec_v5hard_s3 | night val exact 81.71 | YouTube val 84.75 | day val exact 83.19
+29290.6s 120 # V5 night training, character reader: arms compared on VALIDATION only
+29290.6s 121 
+29290.6s 122 Made 2026-12-06 15:10. No test set was scored (det.py / rec.py --no-test); the test sets are run once in step 5 of the V5 plan.
+29290.6s 123 
+29290.6s 124 Training lists:
+29290.6s 125 
+29290.6s 126 - `base`: 5465 images (main train)
+29290.6s 127 - `night`: 5969 images (main train + main night crops 168 x 3)
+29290.6s 128 - `v5`: 6837 images (main train + main night crops 168 x 3; YouTube train crops 217 x 4)
+29290.6s 129 - `v5hard`: 7253 images (main train + main night crops 168 x 3; YouTube train crops 217 x 4; YouTube hard crops 104 x 4)
+29290.6s 130 
+29290.6s 131 ## Every run (plate crops read exactly right)
+29290.6s 132 
+29290.6s 133 | Run | Epochs | Train min | Night val | YouTube val | Main val night | Day val | Night val char acc | Day val char acc |
+29290.6s 134 |---|---|---|---|---|---|---|---|---|
+29290.6s 135 | `v5_rec_base_s1` | 70/70 | 45.3 | 71.95 (n 164) | 71.19 (n 118) | 73.91 (n 46) | 82.78 (n 720) | 96.13 | 96.21 |
+29290.6s 136 | `v5_rec_base_s2` | 70/70 | 48.8 | 70.12 (n 164) | 70.34 (n 118) | 69.57 (n 46) | 79.72 (n 720) | 95.5 | 95.48 |
+29290.6s 137 | `v5_rec_base_s3` | 70/70 | 49.9 | 73.78 (n 164) | 76.27 (n 118) | 67.39 (n 46) | 81.53 (n 720) | 94.6 | 96.2 |
+29290.6s 138 | `v5_rec_night_s1` | 70/70 | 73.9 | 75.61 (n 164) | 78.81 (n 118) | 67.39 (n 46) | 85.0 (n 720) | 97.28 | 96.73 |
+29290.6s 139 | `v5_rec_night_s2` | 70/70 | 77.7 | 78.05 (n 164) | 80.51 (n 118) | 71.74 (n 46) | 83.19 (n 720) | 97.99 | 96.5 |
+29290.6s 140 | `v5_rec_night_s3` | 70/70 | 81.4 | 79.27 (n 164) | 81.36 (n 118) | 73.91 (n 46) | 81.94 (n 720) | 97.13 | 96.52 |
+29290.6s 141 | `v5_rec_v5_s1` | 70/70 | 88.8 | 79.27 (n 164) | 84.75 (n 118) | 65.22 (n 46) | 81.94 (n 720) | 97.32 | 95.72 |
+29290.6s 142 | `v5_rec_v5_s2` | 70/70 | 97.0 | 83.54 (n 164) | 86.44 (n 118) | 76.09 (n 46) | 81.11 (n 720) | 97.8 | 95.9 |
+29290.6s 143 | `v5_rec_v5_s3` | 70/70 | 96.6 | 83.54 (n 164) | 88.14 (n 118) | 71.74 (n 46) | 84.31 (n 720) | 97.54 | 96.8 |
+29290.6s 144 | `v5_rec_v5hard_s1` | 70/70 | 92.8 | 84.76 (n 164) | 88.98 (n 118) | 73.91 (n 46) | 85.69 (n 720) | 97.84 | 96.85 |
+29290.6s 145 | `v5_rec_v5hard_s2` | 66/70 | 97.2 | 84.76 (n 164) | 89.83 (n 118) | 71.74 (n 46) | 83.33 (n 720) | 98.14 | 96.76 |
+29290.6s 146 | `v5_rec_v5hard_s3` | 70/70 | 81.9 | 81.71 (n 164) | 84.75 (n 118) | 73.91 (n 46) | 83.19 (n 720) | 97.84 | 96.59 |
+29290.6s 147 
+29290.6s 148 ## Each arm against `base` of the same seed (same items; exact McNemar test)
+29290.6s 149 
+29290.6s 150 | Arm | Seed | Subset | Items | Base % | Arm % | Diff | Only arm right | Only base right | p |
+29290.6s 151 |---|---|---|---|---|---|---|---|---|---|
+29290.6s 152 | night | 1 | night val | 164 | 71.95 | 75.61 | +3.66 | 12 | 6 | p = 0.24 |
+29290.6s 153 | night | 1 | day val | 720 | 82.78 | 85.0 | +2.22 | 39 | 23 | p = 0.06 |
+29290.6s 154 | night | 2 | night val | 164 | 70.12 | 78.05 | +7.93 | 19 | 6 | p = 0.01 |
+29290.6s 155 | night | 2 | day val | 720 | 79.72 | 83.19 | +3.47 | 53 | 28 | p = 0.0073 |
+29290.6s 156 | night | 3 | night val | 164 | 73.78 | 79.27 | +5.49 | 14 | 5 | p = 0.06 |
+29290.6s 157 | night | 3 | day val | 720 | 81.53 | 81.94 | +0.42 | 41 | 38 | p = 0.82 |
+29290.6s 158 | v5 | 1 | night val | 164 | 71.95 | 79.27 | +7.32 | 20 | 8 | p = 0.04 |
+29290.6s 159 | v5 | 1 | day val | 720 | 82.78 | 81.94 | -0.83 | 31 | 37 | p = 0.54 |
+29290.6s 160 | v5 | 2 | night val | 164 | 70.12 | 83.54 | +13.41 | 24 | 2 | p < 0.0001 |
+29290.6s 161 | v5 | 2 | day val | 720 | 79.72 | 81.11 | +1.39 | 50 | 40 | p = 0.34 |
+29290.6s 162 | v5 | 3 | night val | 164 | 73.78 | 83.54 | +9.76 | 22 | 6 | p = 0.0037 |
+29290.6s 163 | v5 | 3 | day val | 720 | 81.53 | 84.31 | +2.78 | 49 | 29 | p = 0.03 |
+29290.6s 164 | v5hard | 1 | night val | 164 | 71.95 | 84.76 | +12.80 | 26 | 5 | p = 0.0002 |
+29290.6s 165 | v5hard | 1 | day val | 720 | 82.78 | 85.69 | +2.92 | 46 | 25 | p = 0.02 |
+29290.6s 166 | v5hard | 2 | night val | 164 | 70.12 | 84.76 | +14.63 | 27 | 3 | p < 0.0001 |
+29290.6s 167 | v5hard | 2 | day val | 720 | 79.72 | 83.33 | +3.61 | 57 | 31 | p = 0.0073 |
+29290.6s 168 | v5hard | 3 | night val | 164 | 73.78 | 81.71 | +7.93 | 20 | 7 | p = 0.02 |
+29290.6s 169 | v5hard | 3 | day val | 720 | 81.53 | 83.19 | +1.67 | 46 | 34 | p = 0.22 |
+29290.6s 170 
+29290.6s 171 ## Where a gain comes from: the new real night data (`v5`, `v5hard`) against `night` (same seed)
+29290.6s 172 
+29290.6s 173 | Arm | Subset | Diff per seed | Mean |
+29290.6s 174 |---|---|---|---|
+29290.6s 175 | v5 | day val | -3.06, -2.08, +2.36 | -0.93 |
+29290.6s 176 | v5 | night val | +3.66, +5.49, +4.27 | +4.47 |
+29290.6s 177 | v5hard | day val | +0.69, +0.14, +1.25 | +0.69 |
+29290.6s 178 | v5hard | night val | +9.15, +6.71, +2.44 | +6.10 |
+29290.6s 179 
+29290.6s 180 ## Decision (rule fixed before the runs)
+29290.6s 181 
+29290.6s 182 An arm passes when it gets more night val items right than `base` in **every** seed, and the day val result drops by at most 1.0 point (mean over seeds). Of the passing arms the largest mean night gain wins; a simpler arm within 1.0 point of it is taken instead.
+29290.6s 183 
+29290.6s 184 | Arm | Night diff per seed | Mean night diff | Mean day diff | Seeds | Passes |
+29290.6s 185 |---|---|---|---|---|---|
+29290.6s 186 | night | +3.66, +7.93, +5.49 | +5.69 | +2.04 | 3 | **yes** |
+29290.6s 187 | v5 | +7.32, +13.41, +9.76 | +10.16 | +1.11 | 3 | **yes** |
+29290.6s 188 | v5hard | +12.80, +14.63, +7.93 | +11.79 | +2.73 | 3 | **yes** |
+29290.6s 189 
+29290.6s 190 **Chosen arm: `v5hard`.** Its seeds ranked by night val (then day val): `v5_rec_v5hard_s1`, `v5_rec_v5hard_s2`, `v5_rec_v5hard_s3`. Step 4 of the V5 plan puts these weights into V5 (the reader: the best two seeds take the places of p11_chars_v8n and p27_chars_v8n) and tunes the thresholds on val.
+29290.6s 191 
+29290.6s 192 ## How to read it
+29290.6s 193 
+29290.6s 194 - Every number here is **validation**. The claim "V5 is better than V2 at night" is made only in step 5, on the test sets, run once.
+29290.6s 195 - The night val sets are small (detector: NightLPD-BD val 63 plates + the main val night plates; reader: YouTube val 118 crops + 46 main val night crops). One or two items are about 1 point: trust a gain only when every seed agrees.
+29290.6s 196 - Runs that stopped early (epochs run < planned) hit the time cap: their numbers are not comparable.
+29290.6s 197 
+29290.6s 198 
+29299.1s 199 packed /kaggle/working/v5rec_outputs.zip 163.1 MB
+29300.2s 200 packed /kaggle/working/v5rec_results.zip 12.5 MB (no weights: for GitHub weights/)
+29305.5s 201 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+29305.5s 202 cells[i][c] = re.sub('\\\\\|', '|', cell)
+29305.6s 203 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+29305.6s 204 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+29306.4s 205 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+29306.5s 206 [NbConvertApp] Writing 236779 bytes to __notebook__.ipynb
+29309.2s 207 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+29310.4s 208 [NbConvertApp] Writing 1312543 bytes to __results__.html
