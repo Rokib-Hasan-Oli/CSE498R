@@ -1,6 +1,9 @@
 # Made by the apps at run time or by the Android build on the author's PC: never commit these.
 webapp/data/
 V3/records/
+V4/records/
+V5/records/
+*/variants/
 android/.gradle/
 android/app/build/
 android/apk/
