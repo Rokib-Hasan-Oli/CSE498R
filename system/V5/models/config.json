@@ -1,0 +1,115 @@
+{
+ "name": "BanglaLPR V5 (V4 + night-trained readers and detector)",
+ "built_from_papers": [
+  27,
+  28,
+  21,
+  35,
+  23,
+  6,
+  19,
+  34
+ ],
+ "builds_on": "v4",
+ "detector": {
+  "file": "p18_v8n_576.pt",
+  "imgsz": 576,
+  "conf": 0.25,
+  "paper": 18,
+  "why": "kept from V1: on val it finds more plates (96.35 %) than any V2-paper detector alone (94.94-96.35 %)"
+ },
+ "retry": [
+  {
+   "file": "p06_det_v8s.pt",
+   "imgsz": 640,
+   "conf": 0.25,
+   "clahe": false,
+   "paper": 6
+  },
+  {
+   "file": "p06_det_v8s.pt",
+   "imgsz": 640,
+   "conf": 0.35,
+   "clahe": true,
+   "paper": 35
+  }
+ ],
+ "retry_why": "only when V1's detector finds nothing: the paper #6 YOLOv8s, then the same on a CLAHE-enhanced copy (paper #35 low-light study: enhance only on a miss); best of 14 detector strategies on val: 97.18 % plates found, 3 photos missed (V1: 96.35 %, 9)",
+ "readers": [
+  {
+   "name": "v5_chars_v8n_s1",
+   "kind": "charyolo",
+   "file": "v5_chars_v8n_s1.pt",
+   "imgsz": 320,
+   "paper": null,
+   "role": "primary (V5 night-trained, takes the place of p11_chars_v8n)"
+  },
+  {
+   "name": "v5_chars_v8n_s2",
+   "kind": "charyolo",
+   "file": "v5_chars_v8n_s2.pt",
+   "imgsz": 320,
+   "paper": null,
+   "role": "always-on second reader (V5 night-trained, takes the place of p27_chars_v8n)"
+  },
+  {
+   "name": "p02_lpnr_v12n",
+   "kind": "charyolo",
+   "file": "p02_lpnr_v12n.pt",
+   "imgsz": 640,
+   "paper": 2,
+   "role": "helper (from V1)"
+  },
+  {
+   "name": "p34_svtrv2_s",
+   "kind": "svtrv2",
+   "file": "p34_svtrv2_s.onnx",
+   "paper": 34,
+   "role": "helper"
+  },
+  {
+   "name": "p34_svtrv2_t",
+   "kind": "svtrv2",
+   "file": "p34_svtrv2_t.onnx",
+   "paper": 34,
+   "role": "helper"
+  }
+ ],
+ "rule": "verify",
+ "status_reader": null,
+ "char_verifiers": [],
+ "tiny_upscale": {
+  "min_h": 32,
+  "method": "bicubic"
+ },
+ "evaluation_protocol": "paper #23: leakage-free grouped split (no plate in two splits), every choice on val, test touched once; paper #19: status from reader agreement (beat the legibility classifier as a gate)",
+ "chosen_on": "OCR val (766 crops) over 2,000+ reader combinations x rules; detection val (896 photos) over 30 detector strategies; V5: detection val (896 + NightLPD-BD 60 photos) over 21 detection candidates, OCR val 766 + YouTube val 118 crops (tools/v5_val_check.py)",
+ "version": "v5",
+ "night_mode": {
+  "det_conf": 0.25,
+  "read": "vote10",
+  "why": "chosen on val by tools/night_mode_eval.py (22 Nov 2026): all five readers on the crop + on a CLAHE copy, MV-BM+format; status from the five crop readings only. Val night crops 82.61 -> 86.96 %, test night 84.62 -> 86.15 % (1 vs 0 plates, p = 1.0), whole night photos 83.33 -> 83.33 %; about 3x the reading time. Lower detector confidence found no more night plates on val (79/80 at 0.25/0.15/0.10).",
+  "switched_by": "the app: Auto (18:00-06:00 device clock) / On / Off; image brightness alone separates night poorly (results/NIGHT_MODE_RESULTS.md)"
+ },
+ "vehicle": {
+  "file": "coco_yolov8s.pt",
+  "imgsz": 640,
+  "conf": 0.15,
+  "min_inside": 0.6,
+  "why": "added 27 Nov 2026: Ultralytics COCO YOLOv8s (car, motorcycle, bus, truck, bicycle) finds the vehicle of each plate so its picture is saved with the plate; settings chosen on val photos (plates inside a vehicle box: our val day 90.3 %, our val night 81.2 %, NightLPD-BD val 69.8 %). No CNG / rickshaw class in COCO. Does not change plate finding or reading."
+ },
+ "v4_changes": "Same readers and weights as V2/V3 (no new training). V4 adds a low-light assist on the live camera (auto light, exposure boost, bright view, focus on the plate, tips) and, on dark photos only (mean grey < 60), a second look for plates at a bigger input size (dark zoom). Day photos are read exactly as in V3.",
+ "dark_zoom": {
+  "file": "v5_det60_v8n_576_s1.pt",
+  "imgsz": 576,
+  "conf": 0.5,
+  "dark_grey": 60,
+  "why": "V5 (chosen on val by tools/v5_val_check.py, rules fixed before the run; 6 Dec 2026, checked again 7 Dec 2026 with the fully trained detector): on a dark photo (mean grey < 60) the night-trained V5 detector (YOLOv8n 576, Kaggle arm v5, 60-epoch re-run of 7 Dec 2026, seed 1 = the best seed by the kit's rule) also runs and its boxes (conf >= 0.5) are added (NMS IoU 0.5); V4 ran p18 @960 here. Val: night plates found 138 -> 139 of 143 (+2 / -1), day plates 747 = 747 of 770, extra boxes on our 896 val photos 49 -> 50, NightLPD-BD val 58 -> 60 of 63. The V5 detector as the main detector found 138 night plates (= V4) and 733-740 day plates with 37-68 extra boxes (rule: at most 7 day plates lost and 5 extra boxes more), so day photos stay with p18. The 6 Dec file (v5_det_v8n_576_s2.pt, cut by the Kaggle 3 h time cap after 27 of 60 epochs) gave the same pick and the same val numbers; the fully trained file takes its place (rule written before the re-run: V5_Night_Work/5_Kaggle_training/STEP3B_60EP_GUIDE.md). Test numbers: step 5, not yet run."
+ },
+ "skip_blurry": {
+  "min_sharpness": 641.7,
+  "why": "V4 rule (1 Dec 2026, tools/sharpness_eval.py): variance of the Laplacian of the plate crop (grey, 64 px high); largest threshold that skips at most 5 percent of the val crops read right. Re-chosen for V5 on 6 Dec 2026 with the V5 readers (tools/v5_val_check.py): the same value, 641.7; it skips 44 of 766 val crops (35 of them read right), kept crops read right 90.03 percent. Used only when the user switches Skip blurry on (live camera)."
+ },
+ "v5_changes": "V5 = V4 + night-trained weights (Kaggle, 6 Dec 2026, the plate detector trained again for the full 60 epochs on 7 Dec 2026; night plate crops and boxed frames from YouTube night videos, NightLPD-BD train, synthetic night). The two always-on character readers are new (v5_chars_v8n_s1 / s2 in the places of p11 / p27); on dark photos the new plate detector is added as the second look (dark zoom). Day photos are found exactly as in V4. Chosen on validation only (results/V5_VAL_RESULTS.md); the test sets are run once in step 5.",
+ "readers_why": "V5 readers chosen on val (6 Dec 2026, tools/v5_val_check.py): each crop alone, normal reading, night val crops 87.20 -> 90.85 % (164 crops, +8 / -2, p 0.11), YouTube val 88.98 -> 94.92 %, day val 90.14 -> 90.00 % (720, +16 / -17). With the night reading (vote10) the night val is the same, 90.85 = 90.85 %, and the main val night crops 86.96 -> 80.43 % (46 crops, 0 / 3, p 0.25)."
+}
