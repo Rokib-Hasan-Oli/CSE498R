@@ -52,9 +52,11 @@ CSE498R/
 ├── notebooks/<Member>/  ← finished Kaggle notebooks: paperNN_run.ipynb (+ .log)
 ├── src/<Member>/        ← code to run a paper again: paperNN/START_HERE.md, paperNN/kaggle/paperNN_kaggle.ipynb
 ├── report/<Member>/     ← written reports, reading notes, report sources
+├── report/weekly/       ← weekly update PDFs and faculty talk notes
 ├── results/             ← team results table (ours vs. the papers, all members)
 ├── output/              ← full Kaggle output zips (Git LFS, 40–250 MB each)
-├── system/              ← BanglaLPR V1 / V2 / V3: our combined plate reader, web apps, Android app source
+├── system/              ← BanglaLPR V1-V5: our combined plate reader, web apps, Android app source
+├── studies/             ← night work for V4/V5 (code, Kaggle notebooks, results) and the new-dataset study
 └── requirements.txt     ← packages to load the models locally
 ```
 
@@ -123,7 +125,7 @@ versions or different test sets are not directly comparable.
 
 Full guide, with a README template and the upload steps: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
-## 🚗 BanglaLPR system: V1, V2, V3
+## 🚗 BanglaLPR system: V1 to V5
 
 Our working plate reader, built from the team's trained models (no new training; every choice made on the validation split, then scored once on the test split). Details: **[system/README.md](system/README.md)**.
 
@@ -131,9 +133,11 @@ Our working plate reader, built from the team's trained models (no new training;
 |---|---|---|---|---|
 | [V1](system/V1/README.md) (31 Oct 2026) | papers 3, 20, 18, 11, 2, 8, 10 | 90.02 % / 89.22 % | 94.74 % | 48.8 / 17.7 FPS |
 | [V2](system/V2/README.md) (31 Oct 2026) | V1 + papers 27, 28, 21, 35, 23, 6, 19, 34 | 91.71 % / 92.65 % | 96.79 % | 41.7 / 20.0 FPS |
-| [V3](system/V3/README.md) (13 + 22 Nov 2026) | the V2 engine + plate-picture records, export, night mode | same as V2 (night mode: night crops 84.62 → 86.15 %) | 96.79 % | as V2 |
+| [V3](system/V3/README.md) (13 Nov - 27 Nov 2026) | the V2 engine + plate-picture records, export, night mode, Live scan 3-frame vote, vehicle picture | same as V2 (night mode: night crops 84.62 → 86.15 %) | 96.79 % | as V2 |
+| [V4](system/V4/README.md) (30 Nov - 1 Dec 2026) | V3 + low-light assist (auto light, exposure, bright view, plate focus) + dark zoom | 91.71 % / 92.65 % | 96.79 % | 41.7 / 20.0 FPS |
+| [V5](system/V5/README.md) (6-7 Dec 2026) | V4 + night-trained readers and dark-zoom detector (Kaggle, [studies/night_v5](studies/night_v5/README.md)) | night test (7 Dec, [labels by Claude (AI)](studies/night_v5/4_test_labels_and_proof/README.md)): 4K night plates found 13.8 → 20.9 % vs V2 (p < 0.001, same as V4); night crops read 82.1 → 84.5 % (n.s.) | not yet | not yet |
 
-Offline Android apps `BanglaLPR_V1.apk`, `BanglaLPR_V2.apk`, `BanglaLPR_V3.apk`: [Releases page](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23).
+Offline Android apps: `BanglaLPR_V1.apk`, `BanglaLPR_V2.apk` on [Releases apps-2026-11-23](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23); `BanglaLPR_V3.apk` (27 Nov build), `BanglaLPR_V4.apk`, `BanglaLPR_V5.apk` on [Releases apps-2026-12-08](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-12-08). Not yet run on a physical phone.
 
 ## 📦 Where the big files are
 
@@ -142,7 +146,7 @@ Offline Android apps `BanglaLPR_V1.apk`, `BanglaLPR_V2.apk`, `BanglaLPR_V3.apk`:
 | Dataset v1.1 (zip) | Team Drive folder [All In One 1.1](https://drive.google.com/drive/folders/11psdzW5Cpr7tXwqzqNxNt3LA-qeDSOQl), or the Kaggle dataset `498r-bangla-lpr-all-in-one`. The notebooks download it by themselves |
 | Full run outputs (`paperNN_outputs.zip`, every `last.pt`) | Team Drive `498R / weights / paperNN /`; some are also in [output/](output/README.md) (Git LFS) |
 | Models over 100 MB | Team Drive |
-| Android apps (APK, 147-216 MB) | [Releases page](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23) |
+| Android apps (APK, 147-300 MB) | Releases [apps-2026-11-23](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23) (V1, V2) and [apps-2026-12-08](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-12-08) (V3, V4, V5) |
 
 ## 🧪 Using a trained model
 
