@@ -56,11 +56,31 @@ photo.
 |---|---|
 | every reader also reads a CLAHE (contrast-boosted) copy of the plate; all 10 readings vote; the status counts the 5 readings of the plate itself | night plate crops 84.62 → 86.15 % (1 plate, p = 1.0); whole night photos 83.33 → 83.33 %; about 3x the reading time |
 | live camera: switches the phone light on (Android app; Chrome on Android in the web app) | not measurable on photos |
+| Android Live scan (26 Nov): a plate is saved only when 3 frames read the same text (`core/FrameVote.java`) | PC test of the rule only (`android/desktop-test/src/FrameVoteTest.java`); not yet measured on a phone |
 | records: a **Night mode** column (on / off) in plates.csv and a tag on each card | |
 
 Honest summary: a small help, not a fix. Real night gains need night training data (Kaggle notebook
 `paper35night_kaggle.ipynb`) and light on the plate. Command line: `python predict.py photo.jpg --night`.
 Re-run the measurement: `python tools/night_mode_eval.py`.
+
+## Vehicle picture (added 27 Nov 2026)
+
+Every saved plate also saves the picture of **its vehicle**: `records/vehicle_images/<date>/<no>_<PLATE>.jpg`, with the
+type in the CSV (**Vehicle type**, **Vehicle image** columns), the database and the export zip (`vehicle_images/`,
+shown in `results.html`). The web app shows the vehicle next to the plate in the results and in Saved records.
+
+- Detector: Ultralytics COCO YOLOv8s (`models/weights/coco_yolov8s.pt`, config `"vehicle"`), classes car,
+  motorcycle, bus, truck, bicycle. A plate belongs to the smallest vehicle box that holds its centre and at least
+  60 % of its area. 640 px, confidence 0.15, chosen on val photos: plates inside a found vehicle on our val day
+  90.3 %, our val night 81.2 %, NightLPD-BD val night 69.8 % (YOLOv8n 0.25: 84.8 / 58.8 / 55.6 %; 960 px was worse).
+- COCO has **no CNG auto-rickshaw or rickshaw class**: these show up as car, truck, motorcycle or bicycle, or are
+  not found. When no vehicle holds the plate, the area around the plate is saved and the type is "not found".
+- It does not change plate finding or reading (it runs after them; `process(..., vehicles=False)` skips it, as
+  `evaluate.py` and the night tools do). About 8-30 ms more per photo on the GPU.
+- Video mode finds the vehicle on the frame where the plate was largest.
+- Android app (27 Nov): the same rule in Java (`android/app/src/main/java/bd/nsu/banglalpr/core/Vehicles.java`,
+  ONNX); on 202 val plates it gives the same type and box as this PC engine (`android/desktop-test/parity_vehicles.txt`).
+  Not yet run on a phone.
 
 ## Records folder
 
@@ -68,6 +88,7 @@ Re-run the measurement: `python tools/night_mode_eval.py`.
 records/
   plates.csv                               one row per plate (UTF-8 with BOM, so Excel shows Bangla)
   plate_images/<date>/<no>_<PLATE>.jpg     the cut-out plate of each row
+  vehicle_images/<date>/<no>_<PLATE>.jpg   the vehicle of that plate (or the area around it)
   photos/<date>/run<no>_<kind>.jpg         the whole photo with plate boxes
   videos/                                  annotated videos
   exports/export_<time>/ + .zip            results.csv + plate_images/ + results.html
@@ -81,7 +102,7 @@ the CSV and the app always agree.
 
 ## Android app: `BanglaLPR_V3.apk`
 
-Download it from the repo's [Releases page](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23) (216 MB, too big for a normal GitHub file). The `records/` folder is not in the repo: the app makes it on first use.
+Download it from the repo's [Releases page](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-12-08) (261 MB, too big for a normal GitHub file; the 22 Nov build without the vehicle picture is on [apps-2026-11-23](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23)). The `records/` folder is not in the repo: the app makes it on first use.
 
 The app works fully offline on Android 7 or newer (it has no internet permission). It installs next to V1 and V2
 (`bd.nsu.banglalpr.v3`). It has four tabs: **Photo**, **Live scan**, **Records** and **Help**.
