@@ -16,10 +16,12 @@ Recognition and Detection using Deep Learning"*. Built on 31 October 2026 from t
 |---|---|---|---|
 | V1 | [`V1/`](V1/README.md) | papers 3, 20, 18, 11, 2, 8, 10 (31 Oct 2026) | `BanglaLPR_V1.apk` |
 | V2 | [`V2/`](V2/README.md) | V1 + papers 27, 28, 21, 35, 23, 6, 19, 34 (31 Oct 2026) | `BanglaLPR_V2.apk` |
-| V3 | [`V3/`](V3/README.md) | the V2 engine and weights unchanged + plate-picture records, CSV/zip export, new app screens (13 Nov 2026), night mode (22 Nov 2026) | `BanglaLPR_V3.apk` |
+| V3 | [`V3/`](V3/README.md) | the V2 engine and weights unchanged + plate-picture records, CSV/zip export, new app screens (13 Nov 2026), night mode (22 Nov 2026), Live scan 3-frame vote (26 Nov 2026), vehicle picture with each plate (27 Nov 2026) | `BanglaLPR_V3.apk` |
+| V4 | [`V4/`](V4/README.md) | V3 + low-light assist: auto light, exposure boost, bright view, plate focus, and the dark zoom (p18 detector again at 960 px on photos with mean grey < 60) (30 Nov - 1 Dec 2026) | `BanglaLPR_V4.apk` |
+| V5 | [`V5/`](V5/README.md) | V4 + night-trained models from Kaggle: readers `v5_chars_v8n_s1`/`s2` and the dark-zoom detector `v5_det60_v8n_576_s1` (6-7 Dec 2026); chosen on validation only; night test (7 Dec, labels by Claude (AI)): 4K night plates found 13.8 → 20.9 % vs V2 (p < 0.001, as V4), reading not significantly different. 7 Dec: **YouTube / screen video mode** (web app tab *YouTube / screen*, Android tab *Screen*: plates in a playing video are boxed and read full screen like the live camera; nothing is downloaded) | `BanglaLPR_V5.apk` |
 
-- **APKs** (147-216 MB each, over GitHub's 100 MB file limit) are on the [Releases page](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23), not in the folders.
-- **Not uploaded on purpose:** the web apps' saved data (`webapp/data/`, `V3/records/`: photos and plates read with the camera), the Android build output and Gradle files made on the author's PC, and the ONNX copies inside the Android app (rebuild them with `tools/export_onnx_mobile.py`, see [`android/README.md`](android/README.md)).
+- **APKs** (147-300 MB each, over GitHub's 100 MB file limit) are on the Releases pages, not in the folders: V1 and V2 on [apps-2026-11-23](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23), V3 (27 Nov build), V4 and V5 on [apps-2026-12-08](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-12-08).
+- **Not uploaded on purpose:** the web apps' saved data (`webapp/data/`, `V3/records/`, `V4/records/`, `V5/records/`: photos and plates read with the camera), the Android build output and Gradle files made on the author's PC, and the ONNX copies inside the Android app (rebuild them with `tools/export_onnx_mobile.py`, see [`android/README.md`](android/README.md)).
 - **Paths:** the scripts read the 498R dataset from `D:/498R/dataset` (the author's PC). Elsewhere set `DATASET_ROOT` (or `--data` for `evaluate.py`) to your copy of the dataset v1.1, and use `python` instead of `D:/498R/_dataset_build/venv/Scripts/python.exe`.
 
 ## Results (measured on this PC)
