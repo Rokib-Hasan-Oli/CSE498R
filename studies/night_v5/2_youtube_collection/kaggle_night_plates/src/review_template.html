@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night plate review</title>
+<style>
+:root{--bg:#0f1218;--panel:#171c25;--panel2:#1e2430;--line:#2b3342;--text:#e8ecf3;--muted:#9aa5b8;--accent:#5aa9ff;
+--ok:#3fbf6a;--bad:#ef5b5b;--warn:#f0a83a;--grey:#8b95a7;--np:#b07cf2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Bengali","Nirmala UI",sans-serif}
+header{position:sticky;top:0;z-index:20;background:rgba(15,18,24,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 18px}
+@media (max-width:900px),(max-height:600px){header{position:static}}
+h1{font-size:18px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:12.5px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.stats{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.stat b{font-variant-numeric:tabular-nums}
+.progress{flex:1 1 160px;min-width:120px;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progress>i{display:block;height:100%;background:var(--accent);width:0}
+select,input,textarea,button{font:inherit;color:var(--text)}
+select,input[type=search],input[type=text],textarea{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:#1f4f86;border-color:#2e6fb8}
+.spacer{flex:1}
+main{padding:14px 18px 60px;max-width:1500px;margin:0 auto}
+.note-top{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 0 16px;overflow:hidden}
+.card-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.card-h .t{font-weight:600}
+.card-h .m{color:var(--muted);font-size:12.5px}
+.card-b{display:grid;grid-template-columns:minmax(280px,560px) 1fr;gap:0}
+@media (max-width:1000px){.card-b{grid-template-columns:1fr}}
+.frame{padding:10px;border-right:1px solid var(--line)}
+.frame img{width:100%;border-radius:8px;cursor:zoom-in;display:block;background:#000}
+.frame .hint{color:var(--muted);font-size:12px;margin-top:4px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);text-align:left;font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.prow{cursor:pointer}
+tr.prow.sel{outline:2px solid var(--accent);outline-offset:-2px}
+tr.prow.c-same{background:rgba(63,191,106,.08)}
+tr.prow.c-wrong{background:rgba(239,91,91,.10)}
+tr.prow.c-unreadable{background:rgba(139,149,167,.10)}
+tr.prow.c-notplate{background:rgba(176,124,242,.10)}
+.pk{font-weight:700;font-size:16px;width:28px;text-align:center}
+.crop{height:64px;max-width:220px;object-fit:contain;background:#000;border-radius:6px;border:1px solid var(--line);cursor:zoom-in}
+.bn{font-size:20px;font-weight:600;letter-spacing:.3px}
+.en{color:var(--muted);font-size:12.5px}
+.empty{color:var(--grey);font-style:italic}
+.chips{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:11.5px;border-radius:999px;padding:1px 8px;border:1px solid var(--line);color:var(--muted)}
+.st-verified{color:var(--ok);border-color:rgba(63,191,106,.5)}
+.st-likely{color:var(--warn);border-color:rgba(240,168,58,.5)}
+.st-review{color:var(--bad);border-color:rgba(239,91,91,.5)}
+.seen{cursor:pointer;color:var(--accent);border-color:rgba(90,169,255,.5)}
+.checks{display:flex;flex-wrap:wrap;gap:5px}
+.checks button{padding:4px 9px;font-size:13px}
+.checks button.on.same{background:var(--ok);border-color:var(--ok);color:#06210f}
+.checks button.on.wrong{background:var(--bad);border-color:var(--bad);color:#2a0606}
+.checks button.on.unreadable{background:var(--grey);border-color:var(--grey);color:#111}
+.checks button.on.notplate{background:var(--np);border-color:var(--np);color:#1d0b33}
+.fix input,.fix textarea{width:100%;margin-bottom:5px}
+.fix textarea{min-height:34px;resize:vertical}
+.pager{display:flex;gap:6px;align-items:center;justify-content:center;margin:6px 0 14px;flex-wrap:wrap}
+.pager .pg{color:var(--muted)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;align-items:center;justify-content:center;flex-direction:column;padding:16px}
+#lb.open{display:flex}
+#lb img{max-width:96vw;max-height:86vh;object-fit:contain;background:#000}
+#lb .cap{color:#ddd;margin-top:8px;font-size:13px;text-align:center}
+#lb .cap a{color:var(--accent)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#24324a;border:1px solid #3a5888;padding:8px 14px;border-radius:9px;display:none;z-index:60}
+.help{color:var(--muted);font-size:12px;margin-top:6px}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11.5px}
+.nothing{color:var(--muted);text-align:center;padding:40px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Night plate review</h1>
+  <div class="sub" id="metaline"></div>
+  <div class="bar">
+    <div class="stats" id="stats"></div>
+    <div class="progress" title="plates checked"><i id="prog"></i></div>
+  </div>
+  <div class="bar">
+    <select id="filter" title="Which plates to show">
+      <option value="all">All plates</option>
+      <option value="todo">Not checked yet</option>
+      <option value="wrong">Marked wrong</option>
+      <option value="same">Marked same (correct)</option>
+      <option value="unreadable">Marked unreadable</option>
+      <option value="notplate">Marked not a plate</option>
+      <option value="noted">Has a note or correct number</option>
+      <option value="m-review">Model unsure (review)</option>
+      <option value="m-verified">Model sure (verified)</option>
+      <option value="tile">Found by tile pass</option>
+      <option value="slice">Found by slice pass</option>
+    </select>
+    <input type="search" id="q" placeholder="Search number (Bangla or English) or frame" size="28">
+    <select id="psize" title="Frames per page"><option>10</option><option selected>20</option><option>50</option><option>100</option></select>
+    <span class="spacer"></span>
+    <button class="primary" id="saveHtml" title="Write your checks and notes into this HTML file">💾 Save notes into HTML</button>
+    <button id="csv" title="All plates with your checks, correct numbers and notes">⬇ Export CSV</button>
+    <button id="exp" title="Only your checks and notes (JSON)">⬇ Notes JSON</button>
+    <button id="imp" title="Load notes from a JSON file">⬆ Import notes</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+  <div class="help">Click a plate row, then <kbd>1</kbd> Same &nbsp;<kbd>2</kbd> Wrong &nbsp;<kbd>3</kbd> Unreadable &nbsp;<kbd>4</kbd> Not a plate &nbsp;<kbd>0</kbd> clear &nbsp;<kbd>↓</kbd>/<kbd>↑</kbd> next/previous plate. Notes save in this browser automatically; use <b>Save notes into HTML</b> to keep them in the file.</div>
+</header>
+<main>
+  <p class="note-top" id="notetop"></p>
+  <div class="pager" id="pagerTop"></div>
+  <div id="cards"></div>
+  <div class="pager" id="pagerBottom"></div>
+</main>
+<div id="lb"><img id="lbImg" alt=""><div class="cap" id="lbCap"></div></div>
+<div id="toast"></div>
+
+<script id="data" type="application/json">__DATA_JSON__</script>
+<script id="saved-notes" type="application/json">{}</script>
+<script>
+(function(){
+'use strict';
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const META = DATA.meta || {};
+const FRAMES = DATA.frames || [];
+const KEY = 'nightplates:' + (META.run_id || 'run');
+const CHECKS = [['same','✓ Same'],['wrong','✗ Wrong'],['unreadable','? Unreadable'],['notplate','⊘ Not a plate']];
+const LABEL = {same:'same', wrong:'wrong', unreadable:'unreadable', notplate:'not a plate'};
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------------------------------------------------------------- notes: {plateId: {check, fix, note, at}}
+let notes = {}, savedAt = 0, dirtyFile = false;
+(function load(){
+  let emb = {};
+  try { emb = JSON.parse(document.getElementById('saved-notes').textContent || '{}'); } catch(e) {}
+  let loc = null;
+  try { loc = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch(e) {}
+  const a = emb && emb.notes ? emb : {notes:{}, saved_at:0};
+  if (loc && loc.notes && (loc.saved_at || 0) > (a.saved_at || 0)) { notes = loc.notes; savedAt = loc.saved_at; dirtyFile = true; }
+  else { notes = a.notes; savedAt = a.saved_at || 0; }
+})();
+function persist(){
+  savedAt = Date.now(); dirtyFile = true;
+  try { localStorage.setItem(KEY, JSON.stringify({saved_at: savedAt, notes})); } catch(e) { toast('Browser storage is full or blocked: use Save notes into HTML'); }
+  stats();
+}
+function setNote(id, patch){
+  const n = Object.assign({check:'', fix:'', note:''}, notes[id] || {}, patch, {at: new Date().toISOString()});
+  if (!n.check && !n.fix && !n.note) delete notes[id]; else notes[id] = n;
+  persist();
+}
+
+// ---------------------------------------------------------------- plates index + "same reading" groups
+const PLATES = [];
+const normText = s => String(s || '').toLowerCase().replace(/[\s\-–._]/g, '');
+FRAMES.forEach(f => f.plates.forEach(p => PLATES.push({p, f})));
+const GROUPS = {};
+PLATES.forEach(({p, f}) => { if (p.valid && p.text_en) { const k = normText(p.text_en); (GROUPS[k] = GROUPS[k] || []).push(f.time + ' (frame ' + f.frame + ')'); } });
+
+// ---------------------------------------------------------------- header
+$('#title').textContent = 'Night plate review — ' + (META.video || 'video');
+$('#metaline').textContent = [
+  META.created ? 'Made ' + META.created : '',
+  META.every_s ? 'one frame every ' + META.every_s + ' s' : '',
+  META.frames_read != null ? META.frames_read + ' frames read' : '',
+  FRAMES.length + ' frames with plates', PLATES.length + ' plates found',
+  META.engine || ''].filter(Boolean).join(' · ');
+$('#notetop').textContent = 'Each card is one video frame with all the plates the model found in it (numbers on the frame = numbers in the table). ' +
+  'The readings are the model\'s guesses, not checked. Your marks are the truth: Same = the number matches the plate image, Wrong = it does not (type the correct number), ' +
+  'Unreadable = nobody could read it, Not a plate = the box is not a number plate.';
+
+function stats(){
+  const c = {same:0, wrong:0, unreadable:0, notplate:0};
+  let noted = 0;
+  PLATES.forEach(({p}) => { const n = notes[p.id]; if (n) { if (c[n.check] != null) c[n.check]++; if (n.fix || n.note) noted++; } });
+  const checked = c.same + c.wrong + c.unreadable + c.notplate;
+  const readable = c.same + c.wrong;
+  $('#stats').innerHTML =
+    `<span class="stat">Checked <b>${checked}</b> / ${PLATES.length}</span>` +
+    `<span class="stat" style="color:var(--ok)">Same <b>${c.same}</b></span>` +
+    `<span class="stat" style="color:var(--bad)">Wrong <b>${c.wrong}</b></span>` +
+    `<span class="stat">Unreadable <b>${c.unreadable}</b></span>` +
+    `<span class="stat" style="color:var(--np)">Not a plate <b>${c.notplate}</b></span>` +
+    `<span class="stat">With notes <b>${noted}</b></span>` +
+    (readable ? `<span class="stat" title="Same / (Same + Wrong)">Model right on <b>${c.same}/${readable}</b> = <b>${(100*c.same/readable).toFixed(1)} %</b> of checked readable plates</span>` : '') +
+    (dirtyFile ? `<span class="stat" style="color:var(--warn)" title="Your notes are in this browser; Save notes into HTML to put them in the file">not saved in file</span>` : `<span class="stat" style="color:var(--ok)">saved in file</span>`);
+  $('#prog').style.width = (PLATES.length ? 100 * checked / PLATES.length : 0) + '%';
+}
+
+// ---------------------------------------------------------------- filtering + pages
+let page = 0, selId = null;
+function plateMatches(p, f){
+  const flt = $('#filter').value, q = normText($('#q').value), n = notes[p.id] || {};
+  if (q) {
+    const hay = [p.text, p.text_en, n.fix, n.note, 'f' + f.frame, String(f.frame), f.time].map(normText).join('|');
+    if (!hay.includes(q)) return false;
+  }
+  switch (flt) {
+    case 'todo': return !n.check;
+    case 'wrong': case 'same': case 'unreadable': case 'notplate': return n.check === flt;
+    case 'noted': return !!(n.fix || n.note);
+    case 'm-review': return p.status === 'review';
+    case 'm-verified': return p.status === 'verified';
+    case 'tile': return p.found_by === 'tile pass';
+    case 'slice': return p.found_by === 'slice pass';
+    default: return true;
+  }
+}
+function visibleFrames(){ return FRAMES.filter(f => f.plates.some(p => plateMatches(p, f))); }
+
+function pager(total, size){
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (page >= pages) page = pages - 1;
+  const html = total ? `<button data-pg="0">« First</button><button data-pg="${page-1}">‹ Prev</button>` +
+    `<span class="pg">Page ${page+1} / ${pages} · ${total} frames</span>` +
+    `<button data-pg="${page+1}">Next ›</button><button data-pg="${pages-1}">Last »</button>` : '';
+  ['#pagerTop', '#pagerBottom'].forEach(s => $(s).innerHTML = html);
+}
+
+function plateRow(p, f){
+  const n = notes[p.id] || {};
+  const g = p.valid && p.text_en ? (GROUPS[normText(p.text_en)] || []) : [];
+  const others = g.length - 1;
+  const read = p.text ? `<div class="bn">${esc(p.text)}</div><div class="en">${esc(p.text_en)}</div>` : `<div class="empty">no reading</div>`;
+  return `<tr class="prow ${n.check ? 'c-' + n.check : ''} ${selId === p.id ? 'sel' : ''}" data-id="${esc(p.id)}">
+    <td class="pk">${p.k}</td>
+    <td><img class="crop" loading="lazy" src="${esc(p.img)}" alt="plate ${p.k}" data-zoom="${esc(p.img)}" data-cap="Plate ${p.k} · frame ${f.frame} · ${esc(f.time)} · ${p.w}×${p.h} px in the 4K frame"></td>
+    <td>${read}<div class="chips">
+      <span class="chip st-${esc(p.status)}" title="model's own confidence (reader agreement)">model: ${esc(p.status)}</span>
+      ${p.valid ? '' : '<span class="chip" title="not a complete BRTA plate layout">incomplete</span>'}
+      <span class="chip" title="plate width in the 4K frame">${p.w} px wide</span>
+      ${p.found_by === 'tile pass' ? '<span class="chip" title="found only by the extra 2x2 tile search">tile pass</span>' : ''}
+      ${p.found_by === 'slice pass' ? '<span class="chip" title="found only by the SAHI slice search (640 px slices)">slice pass</span>' : ''}
+      ${others > 0 ? `<span class="chip seen" data-q="${esc(p.text_en)}" title="${esc(g.join('\n'))}">same reading in ${others} other frame${others > 1 ? 's' : ''}</span>` : ''}
+    </div></td>
+    <td><div class="checks">${CHECKS.map(([k, l]) => `<button class="${k} ${n.check === k ? 'on' : ''}" data-check="${k}">${l}</button>`).join('')}</div></td>
+    <td class="fix"><input type="text" data-field="fix" placeholder="Correct number (if wrong)" value="${esc(n.fix || '')}">
+      <textarea data-field="note" placeholder="Note">${esc(n.note || '')}</textarea></td>
+  </tr>`;
+}
+
+function render(keepScroll){
+  const size = +$('#psize').value;
+  const vis = visibleFrames();
+  pager(vis.length, size);
+  const part = vis.slice(page * size, page * size + size);
+  $('#cards').innerHTML = part.length ? part.map(f => {
+    const shown = f.plates.filter(p => plateMatches(p, f));
+    return `<section class="card" id="f${f.frame}">
+      <div class="card-h"><span class="t">Frame ${f.frame}</span><span class="m">${esc(f.time)} in the video</span>
+        <span class="m">${f.plates.length} plate${f.plates.length > 1 ? 's' : ''}${shown.length < f.plates.length ? ' (' + shown.length + ' match the filter)' : ''}</span>
+        <span class="m" title="mean grey of the frame, 0-255; under 60 = dark">light ${f.light}</span>
+        ${f.dark_zoom ? '<span class="m">dark zoom used</span>' : ''}</div>
+      <div class="card-b">
+        <div class="frame"><img loading="lazy" src="${esc(f.marked)}" alt="frame ${f.frame}" data-zoom="${esc(f.marked)}" data-full="${esc(f.full || '')}" data-cap="Frame ${f.frame} · ${esc(f.time)}">
+          <div class="hint">Click to enlarge. Box colour = model status: green verified, orange likely, red review.</div></div>
+        <div><table><thead><tr><th>#</th><th>Plate image</th><th>Model reading</th><th>Reading matches plate?</th><th>Correct number / note</th></tr></thead>
+          <tbody>${f.plates.map(p => plateRow(p, f)).join('')}</tbody></table></div>
+      </div></section>`;
+  }).join('') : '<div class="nothing">No plates match this filter.</div>';
+  // plates not matching the filter stay in their frame group, dimmed
+  document.querySelectorAll('tr.prow').forEach(tr => {
+    const it = PLATES.find(x => x.p.id === tr.dataset.id);
+    if (it && !plateMatches(it.p, it.f)) tr.style.opacity = .45;
+  });
+  if (!keepScroll) window.scrollTo(0, 0);
+  stats();
+}
+
+// ---------------------------------------------------------------- events
+document.addEventListener('click', e => {
+  const pg = e.target.closest('[data-pg]');
+  if (pg) { page = Math.max(0, +pg.dataset.pg); render(); return; }
+  const z = e.target.closest('[data-zoom]');
+  if (z) { openLb(z); return; }
+  const seen = e.target.closest('.seen');
+  if (seen) { $('#q').value = seen.dataset.q; $('#filter').value = 'all'; page = 0; render(); return; }
+  const row = e.target.closest('tr.prow');
+  if (row) select(row.dataset.id, false);
+  const b = e.target.closest('[data-check]');
+  if (b && row) {
+    const id = row.dataset.id, cur = (notes[id] || {}).check;
+    const val = cur === b.dataset.check ? '' : b.dataset.check;
+    applyCheck(id, val);
+    if (val === 'wrong') { const inp = row.querySelector('[data-field=fix]'); if (inp) inp.focus(); }
+  }
+});
+document.addEventListener('input', e => {
+  const fld = e.target.dataset && e.target.dataset.field;
+  if (!fld) return;
+  const row = e.target.closest('tr.prow'), id = row.dataset.id;
+  const patch = {[fld]: e.target.value};
+  if (fld === 'fix' && e.target.value.trim() && !(notes[id] || {}).check) { patch.check = 'wrong'; paintRow(row, 'wrong'); }
+  setNote(id, patch);
+});
+function applyCheck(id, val){
+  setNote(id, {check: val});
+  const row = document.querySelector(`tr.prow[data-id="${CSS.escape(id)}"]`);
+  if (row) paintRow(row, val);
+}
+function paintRow(row, val){
+  row.classList.remove('c-same', 'c-wrong', 'c-unreadable', 'c-notplate');
+  if (val) row.classList.add('c-' + val);
+  row.querySelectorAll('[data-check]').forEach(b => b.classList.toggle('on', b.dataset.check === val));
+}
+function select(id, scroll){
+  selId = id;
+  document.querySelectorAll('tr.prow.sel').forEach(r => r.classList.remove('sel'));
+  const row = document.querySelector(`tr.prow[data-id="${CSS.escape(id)}"]`);
+  if (row) { row.classList.add('sel'); if (scroll) row.scrollIntoView({block: 'center', behavior: 'smooth'}); }
+}
+document.addEventListener('keydown', e => {
+  if ($('#lb').classList.contains('open')) { if (e.key === 'Escape') closeLb(); return; }
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (!selId) return;
+  const map = {'1':'same', '2':'wrong', '3':'unreadable', '4':'notplate', '0':''};
+  if (e.key in map) { e.preventDefault(); applyCheck(selId, map[e.key]);
+    if (map[e.key] === 'wrong') { const r = document.querySelector(`tr.prow[data-id="${CSS.escape(selId)}"] [data-field=fix]`); if (r) r.focus(); } else move(1); return; }
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); move(e.key === 'ArrowDown' ? 1 : -1); }
+});
+function move(d){
+  const rows = [...document.querySelectorAll('tr.prow')];
+  const i = rows.findIndex(r => r.dataset.id === selId);
+  const nx = rows[i + d];
+  if (nx) select(nx.dataset.id, true);
+}
+['#filter', '#psize'].forEach(s => $(s).addEventListener('change', () => { page = 0; render(); }));
+let qt; $('#q').addEventListener('input', () => { clearTimeout(qt); qt = setTimeout(() => { page = 0; render(); }, 250); });
+
+// lightbox
+function openLb(el){
+  $('#lbImg').src = el.dataset.zoom;
+  const full = el.dataset.full;
+  $('#lbCap').innerHTML = esc(el.dataset.cap || '') + (full ? ` · <a href="${esc(full)}" target="_blank" rel="noopener">open the 4K frame</a> (needs the full-frames zip unpacked in the same folder)` : '') + ' · <kbd>Esc</kbd> or click to close';
+  $('#lb').classList.add('open');
+}
+function closeLb(){ $('#lb').classList.remove('open'); $('#lbImg').src = ''; }
+$('#lb').addEventListener('click', e => { if (e.target.tagName !== 'A') closeLb(); });
+
+// ---------------------------------------------------------------- save / export / import
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 3500); }
+function download(name, text, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('#saveHtml').addEventListener('click', async () => {
+  const clone = document.documentElement.cloneNode(true);
+  ['#cards', '#pagerTop', '#pagerBottom', '#stats'].forEach(s => { const x = clone.querySelector(s); if (x) x.innerHTML = ''; });
+  const lb = clone.querySelector('#lb'); lb.classList.remove('open'); lb.querySelector('img').removeAttribute('src');
+  clone.querySelector('#toast').style.display = 'none';
+  clone.querySelector('#saved-notes').textContent = JSON.stringify({saved_at: savedAt || Date.now(), notes}).replace(/</g, '\\u003c');
+  const text = '<!DOCTYPE html>\n' + clone.outerHTML;
+  const name = decodeURIComponent((location.pathname.split('/').pop() || 'review.html')) || 'review.html';
+  if (window.showSaveFilePicker) {
+    try {
+      const h = await window.showSaveFilePicker({suggestedName: name, types: [{description: 'HTML page', accept: {'text/html': ['.html']}}]});
+      const w = await h.createWritable(); await w.write(text); await w.close();
+      dirtyFile = false; stats(); toast('Saved. Notes are now inside ' + h.name); return;
+    } catch (err) { if (err && err.name === 'AbortError') return; }
+  }
+  download(name, text, 'text/html');
+  dirtyFile = false; stats();
+  toast('Downloaded ' + name + ': move it into the night_plates folder (replace the old one) so the pictures still show');
+});
+function csvCell(v){ v = v == null ? '' : String(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+$('#csv').addEventListener('click', () => {
+  const head = ['plate_id','frame','time','plate_no','plate_image','frame_image','frame_4k','model_text_bangla','model_text_english','model_status','found_by','plate_w_px','check','correct_number','note','checked_at'];
+  const rows = [head];
+  PLATES.forEach(({p, f}) => { const n = notes[p.id] || {};
+    rows.push([p.id, f.frame, f.time, p.k, p.img, f.marked, f.full || '', p.text, p.text_en, p.status, p.found_by, p.w, LABEL[n.check] || '', n.fix || '', n.note || '', n.at || '']); });
+  download('plate_checks.csv', '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n'), 'text/csv');
+});
+$('#exp').addEventListener('click', () => download('plate_notes.json', JSON.stringify({run_id: META.run_id, saved_at: savedAt, notes}, null, 1), 'application/json'));
+$('#imp').addEventListener('click', () => $('#impFile').click());
+$('#impFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    const add = j.notes || j; let k = 0;
+    Object.keys(add).forEach(id => { if (PLATES.some(x => x.p.id === id)) { notes[id] = add[id]; k++; } });
+    persist(); render(true); toast('Imported notes for ' + k + ' plates');
+  } catch (err) { toast('Could not read that file: ' + err.message); }
+  e.target.value = '';
+});
+window.addEventListener('beforeunload', e => { if (dirtyFile && Object.keys(notes).length) { e.preventDefault(); e.returnValue = ''; } });
+
+render();
+})();
+</script>
+</body>
+</html>
