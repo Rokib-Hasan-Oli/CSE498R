@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night plate labelling</title>
+<style>
+  :root { --bg:#f4f5f7; --card:#fff; --ink:#1b1f24; --mute:#5b6470; --line:#d5dae1; --acc:#1f4fd8; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui, "Segoe UI", "Nirmala UI", sans-serif; background:var(--bg); color:var(--ink); font-size:15px; }
+  header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line); padding:8px 14px;
+           display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+  header .title { font-weight:600; }
+  header label { font-size:13px; color:var(--mute); display:flex; gap:6px; align-items:center; }
+  input, select, button { font:inherit; padding:6px 9px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  button { cursor:pointer; }
+  button:hover { border-color:#9aa4b2; }
+  button.main { background:var(--acc); color:#fff; border-color:var(--acc); }
+  button.on { background:var(--acc); color:#fff; border-color:var(--acc); }
+  #prog { font-size:13px; color:var(--mute); margin-left:auto; }
+  #help { background:#fff; border-bottom:1px solid var(--line); padding:10px 16px; font-size:14px; line-height:1.5; }
+  #help ul { margin:4px 0; padding-left:20px; }
+  main { display:flex; flex-wrap:wrap; gap:14px; padding:12px 14px; align-items:flex-start; }
+  #view { flex:1 1 520px; min-width:300px; }
+  #imgbox { background:#2a2d33; border-radius:8px; height:380px; overflow:auto; display:flex; align-items:center; justify-content:center; }
+  #imgbox.zoomed { display:block; }
+  #img { max-width:100%; max-height:100%; display:block; cursor:zoom-in; }
+  #imgbox.zoomed #img { max-width:none; max-height:none; cursor:zoom-out; }
+  .tools { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-top:6px; font-size:13px; color:var(--mute); }
+  .tools button { padding:3px 8px; font-size:13px; }
+  #itemName { font-family:Consolas, monospace; color:var(--ink); }
+  #form { flex:1 1 440px; min-width:300px; }
+  .plate { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:10px; }
+  .plate.active { border-color:var(--acc); box-shadow:0 0 0 2px rgba(31,79,216,.12); }
+  .ptitle { display:flex; justify-content:space-between; align-items:center; font-weight:600; margin-bottom:4px; }
+  .ptitle button { font-size:12px; padding:2px 8px; font-weight:400; }
+  .row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:6px 0; }
+  .lab { width:78px; font-size:13px; color:var(--mute); flex:none; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; flex:1; }
+  .chip { padding:4px 8px; font-size:16px; line-height:1.1; }
+  .chip small { display:block; font-size:10px; color:var(--mute); }
+  .chip.on small { color:#dfe6ff; }
+  .letters .chip { min-width:46px; text-align:center; }
+  input.digits { font-size:20px; width:170px; letter-spacing:1px; }
+  input.dsearch { width:210px; }
+  input.free { flex:1; min-width:200px; }
+  .preview { font-size:26px; text-align:center; padding:6px; margin:8px 0 4px; background:#f7f8fa; border-radius:6px; min-height:46px; }
+  .preview.warn { color:var(--warn); }
+  .rbtn.on[data-r="yes"] { background:var(--ok); border-color:var(--ok); }
+  .rbtn.on[data-r="partly"] { background:var(--warn); border-color:var(--warn); }
+  .rbtn.on[data-r="no"] { background:var(--bad); border-color:var(--bad); }
+  #photoOnly { margin:4px 0 8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; font-size:14px; }
+  .notes { display:flex; gap:8px; align-items:center; font-size:13px; color:var(--mute); }
+  .notes input { flex:1; }
+  .nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  #msg { margin-top:8px; min-height:22px; font-size:14px; }
+  #msg.bad { color:var(--bad); } #msg.ok { color:var(--ok); }
+  #hint { display:none; background:#fff8e1; border:1px solid #f0d48a; border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:15px; }
+  #hint .who { display:flex; gap:8px; align-items:center; margin:4px 0; }
+  #hint .who button { flex:none; }
+  #hint .txt { font-size:20px; }
+  #strip { display:flex; flex-wrap:wrap; gap:3px; padding:4px 14px 24px; }
+  #strip span { width:13px; height:13px; border-radius:2px; background:#d5dae1; cursor:pointer; }
+  #strip span.done { background:var(--ok); } #strip span.no { background:var(--warn); } #strip span.draft { background:#9db5f5; }
+  #strip span.cur { outline:2px solid var(--ink); outline-offset:1px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="title" id="title">Night plate labelling</span>
+  <label>Your name <input id="who" size="10" placeholder="e.g. Tashfia"></label>
+  <label>Set <select id="set"></select></label>
+  <button id="helpBtn">Help</button>
+  <button id="exp" class="main">Download my CSV</button>
+  <button id="impBtn" title="Load a CSV you downloaded before (to continue on another computer)">Load my CSV</button>
+  <input id="imp" type="file" accept=".csv,text/csv" hidden>
+  <button id="resBtn" title="Load to_resolve.csv from merge_labels.py (only the person who settles disagreements)">Load disagreements</button>
+  <input id="res" type="file" accept=".csv,text/csv" hidden>
+  <span id="prog"></span>
+</header>
+<div id="help" hidden>
+  <b>How to label.</b> Type exactly what the plate shows. <b>Never look at any model reading</b> while you label.
+  <ul>
+    <li><b>District:</b> press the word, or type it in the box (English or Bangla, e.g. <i>dhaka</i>) and pick it from the list.</li>
+    <li><b>মেট্রো:</b> tick only if the plate shows the word মেট্রো.</li>
+    <li><b>Letter:</b> press the letter (the series letter after the dash).</li>
+    <li><b>Number:</b> type the 6 digits (English digits are fine, e.g. <i>466787</i>). Use <b>?</b> for a digit you cannot see (only with "No").</li>
+    <li><b>Other plate:</b> only for a plate that is not the normal BRTA layout (army, old style, foreign): type the whole plate in Bangla.</li>
+    <li><b>Readable?</b> <b>Yes</b> = sure of every character. <b>Partly</b> = you typed your best guess but are not sure of 1-2 characters.
+        <b>No</b> = you cannot read it (you may still type what you see).</li>
+    <li><b>Brighter view</b> and zoom only change how the picture is shown. Click the picture to zoom.</li>
+    <li>Keys: <b>Enter</b> = save and next; <b>1 / 2 / 3</b> = Yes / Partly / No; <b>&larr; &rarr;</b> = back / forward (when you are not typing).</li>
+    <li>Photos (walk sets): label <b>every</b> plate a person can read in the photo (<b>+ Another plate</b>), or tick <b>No plate in this photo</b>.</li>
+    <li>Your work is saved in this browser under your name. Press <b>Download my CSV</b> when you finish (or at the end of each day) and send the file.
+        On another computer use <b>Load my CSV</b> to continue.</li>
+    <li>Sets marked "two people, blind" are labelled by two people <b>separately</b>: do not look at the other person's work.</li>
+  </ul>
+</div>
+<main>
+  <section id="view">
+    <div id="imgbox"><img id="img" alt="plate picture"></div>
+    <div class="tools">
+      <label>Brighter view <input id="bright" type="range" min="1" max="3.5" step="0.1" value="1"></label>
+      <span>Zoom <button data-z="0">Fit</button> <button data-z="2">2x</button> <button data-z="4">4x</button></span>
+      <span id="itemName"></span>
+    </div>
+  </section>
+  <section id="form">
+    <div id="hint"></div>
+    <div id="plates"></div>
+    <div id="photoOnly">
+      <button id="addPlate">+ Another plate in this photo</button>
+      <label><input type="checkbox" id="none"> No plate in this photo that a person can read</label>
+    </div>
+    <label class="notes">Notes <input id="notes" placeholder="optional, e.g. glare on the last digit"></label>
+    <div class="nav">
+      <button id="back">&larr; Back</button>
+      <button id="skip">Skip &rarr;</button>
+      <button id="next" class="main">Save and next (Enter)</button>
+      <button id="firstOpen">First not done</button>
+    </div>
+    <div id="msg"></div>
+  </section>
+</main>
+<div id="strip"></div>
+<datalist id="dlist"></datalist>
+<script src="items.js"></script>
+<script>
+'use strict';
+const V = {"districts": [["ঢাকা", "Dhaka"], ["গাজীপুর", "Gazipur"], ["নারায়ণগঞ্জ", "Narayanganj"], ["নরসিংদী", "Narsingdi"], ["মানিকগঞ্জ", "Manikganj"], ["মুন্সিগঞ্জ", "Munshiganj"], ["টাঙ্গাইল", "Tangail"], ["কিশোরগঞ্জ", "Kishoreganj"], ["ফরিদপুর", "Faridpur"], ["মাদারীপুর", "Madaripur"], ["গোপালগঞ্জ", "Gopalganj"], ["রাজবাড়ী", "Rajbari"], ["শরীয়তপুর", "Shariatpur"], ["চট্টগ্রাম", "Chattogram"], ["কক্সবাজার", "Cox's Bazar"], ["রাঙ্গামাটি", "Rangamati"], ["বান্দরবান", "Bandarban"], ["খাগড়াছড়ি", "Khagrachari"], ["ফেনী", "Feni"], ["নোয়াখালী", "Noakhali"], ["লক্ষ্মীপুর", "Lakshmipur"], ["কুমিল্লা", "Cumilla"], ["চাঁদপুর", "Chandpur"], ["ব্রাহ্মণবাড়িয়া", "Brahmanbaria"], ["রাজশাহী", "Rajshahi"], ["নাটোর", "Natore"], ["নওগাঁ", "Naogaon"], ["চাঁপাইনবাবগঞ্জ", "Chapainawabganj"], ["পাবনা", "Pabna"], ["সিরাজগঞ্জ", "Sirajganj"], ["বগুড়া", "Bagura"], ["জয়পুরহাট", "Joypurhat"], ["খুলনা", "Khulna"], ["বাগেরহাট", "Bagerhat"], ["সাতক্ষীরা", "Satkhira"], ["যশোর", "Jessore"], ["নড়াইল", "Narail"], ["মাগুরা", "Magura"], ["ঝিনাইদহ", "Jhenaidah"], ["কুষ্টিয়া", "Kustia"], ["চুয়াডাঙ্গা", "Chuadanga"], ["মেহেরপুর", "Meherpur"], ["বরিশাল", "Barisal"], ["ভোলা", "Bhola"], ["পটুয়াখালী", "Patuakhali"], ["বরগুনা", "Barguna"], ["ঝালকাঠি", "Jhalokati"], ["পিরোজপুর", "Pirojpur"], ["সিলেট", "Sylhet"], ["মৌলভীবাজার", "Moulvibazar"], ["হবিগঞ্জ", "Habiganj"], ["সুনামগঞ্জ", "Sunamganj"], ["রংপুর", "Rangpur"], ["দিনাজপুর", "Dinajpur"], ["ঠাকুরগাঁও", "Thakurgaon"], ["পঞ্চগড়", "Panchagarh"], ["নীলফামারী", "Nilphamari"], ["লালমনিরহাট", "Lalmonirhat"], ["কুড়িগ্রাম", "Kurigram"], ["গাইবান্ধা", "Gaibandha"], ["ময়মনসিংহ", "Mymensingh"], ["জামালপুর", "Jamalpur"], ["শেরপুর", "Sherpur"], ["নেত্রকোণা", "Netrokona"], ["চট্ট", "Chatto (Chattogram metro)"], ["রাজ", "Raj (Rajshahi metro)"], ["নবাবগঞ্জ", "Nawabganj (old)"]], "letters": [["অ", "A"], ["ই", "I"], ["উ", "U"], ["এ", "E"], ["ক", "Ka"], ["খ", "Kha"], ["গ", "Ga"], ["ঘ", "Gha"], ["ঙ", "Umo"], ["চ", "Cha"], ["ছ", "Chha"], ["জ", "Ja"], ["ঝ", "Jha"], ["ট", "Ta"], ["ঠ", "THA"], ["ড", "Da"], ["ঢ", "Dha"], ["ত", "Ta (dental)"], ["থ", "Tha"], ["দ", "DA"], ["ধ", "Dha (dental)"], ["ন", "Na"], ["প", "Pa"], ["ফ", "Pha"], ["ব", "Ba"], ["ভ", "Bha"], ["ম", "Ma"], ["য", "Ya"], ["র", "Ra"], ["ল", "La"], ["শ", "Sha"], ["স", "Sa"], ["হ", "Ha"]], "metro": "মেট্রো", "quick": ["ঢাকা", "চট্ট", "গাজীপুর", "নারায়ণগঞ্জ", "চট্টগ্রাম", "খুলনা", "যশোর", "রাজ"]};
+const METRO = V.metro, BN = '০১২৩৪৫৬৭৮৯';
+const DISTRICTS = new Map(V.districts.map(([b, e]) => [b.normalize('NFC'), e]));
+const LETTERS = new Map(V.letters.map(([b, e]) => [b.normalize('NFC'), e]));
+const $ = id => document.getElementById(id);
+const DATA = window.LABEL_DATA || { title: 'items.js not found next to this page', mode: 'crop', sets: {} };
+const MODE = DATA.mode === 'photo' ? 'photo' : 'crop';
+const PREFIX = 'nightlabel|' + DATA.title + '|';
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(PREFIX + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(PREFIX + k, JSON.stringify(v)); } catch (e) { say('Could not save in this browser: ' + e.message, 'bad'); } }
+};
+
+// ------------------------------------------------------------------ plate text
+function bnDigits(s) {
+  let o = '';
+  for (const ch of String(s || '')) {
+    if (ch >= '0' && ch <= '9') o += BN[+ch];
+    else if (BN.includes(ch) || ch === '?') o += ch;
+  }
+  return o;
+}
+function plateText(p) {
+  if (p.f && p.f.trim()) return p.f.trim().normalize('NFC');
+  const dg = bnDigits(p.n);
+  const num = dg.length === 6 ? dg.slice(0, 2) + '-' + dg.slice(2) : dg;
+  let top = p.d || '';
+  if (p.m) top = (top ? top + ' ' : '') + METRO;
+  if (p.l) top = (top ? top + '-' : '') + p.l;
+  return (top + ' ' + num).trim().normalize('NFC');
+}
+function complete(p) {
+  if (p.f && p.f.trim()) return true;
+  const dg = bnDigits(p.n);
+  return !!(p.d && p.l && dg.length === 6 && !dg.includes('?'));
+}
+function parseText(t) {                      // text -> form fields (used by Load my CSV and Use A / Use B)
+  t = String(t || '').normalize('NFC').trim();
+  const p = { d: '', m: false, l: '', n: '', f: '', r: '' };
+  if (!t) return p;
+  const m = t.match(/^(\S+?)( মেট্রো)?-(\S+) ([০-৯?]{2})-([০-৯?]{4})$/u);
+  if (m && DISTRICTS.has(m[1]) && LETTERS.has(m[3])) { p.d = m[1]; p.m = !!m[2]; p.l = m[3]; p.n = m[4] + m[5]; }
+  else p.f = t;
+  return p;
+}
+
+// ------------------------------------------------------------------ state
+let who = '', setName = '', items = [], answers = {}, drafts = {}, pos = 0, cur = null, active = 0, zoom = 0;
+function sets() {
+  const s = Object.assign({}, DATA.sets || {});
+  const r = store.get('resolve', null);
+  if (r && r.items && r.items.length) s.resolve = r;
+  return s;
+}
+const skey = () => 'set|' + setName + '|' + (who || 'noname');
+function loadSet() {
+  const all = sets();
+  if (!all[setName]) setName = Object.keys(all)[0] || '';
+  items = (all[setName] && all[setName].items) || [];
+  const s = store.get(skey(), {});
+  answers = s.answers || {}; drafts = s.drafts || {};
+  pos = Math.min(s.pos || 0, Math.max(0, items.length - 1));
+  show();
+}
+function keep() { store.set(skey(), { answers, drafts, pos }); progress(); strip(); }
+function say(t, cls) { const m = $('msg'); m.textContent = t || ''; m.className = cls || ''; }
+const blank = () => ({ d: '', m: false, l: '', n: '', f: '', r: '' });
+
+// ------------------------------------------------------------------ drawing
+function show() {
+  say('');
+  if (!items.length) {
+    $('plates').textContent = ''; $('img').removeAttribute('src');
+    $('itemName').textContent = '';
+    say(Object.keys(sets()).length ? 'This set is empty.' : 'No items: put items.js next to this page (make_label_pack.py writes it).', 'bad');
+    progress(); strip(); return;
+  }
+  const [id, img] = items[pos];
+  cur = JSON.parse(JSON.stringify(drafts[id] || answers[id] || { plates: [blank()], none: false, notes: '' }));
+  if (!cur.plates || !cur.plates.length) cur.plates = [blank()];
+  if (MODE === 'crop') cur.plates = cur.plates.slice(0, 1);
+  active = 0;
+  $('img').src = img;
+  setZoom(0);
+  $('itemName').textContent = id + '   (' + (pos + 1) + ' of ' + items.length + (answers[id] ? ', saved' : drafts[id] ? ', not saved yet' : '') + ')';
+  $('notes').value = cur.notes || '';
+  $('none').checked = !!cur.none;
+  $('photoOnly').style.display = MODE === 'photo' ? '' : 'none';
+  drawHint(id);
+  drawPlates();
+  progress(); strip();
+}
+function chip(label, small, on, click) {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'chip' + (on ? ' on' : '');
+  b.textContent = label;
+  if (small) { const s = document.createElement('small'); s.textContent = small; b.appendChild(s); }
+  b.onclick = click; return b;
+}
+function drawPlates() {
+  const box = $('plates'); box.textContent = '';
+  const hide = MODE === 'photo' && cur.none;
+  cur.plates.forEach((p, i) => {
+    const el = document.createElement('div'); el.className = 'plate' + (i === active ? ' active' : '');
+    el.style.display = hide ? 'none' : '';
+    el.addEventListener('focusin', () => setActive(i)); el.addEventListener('mousedown', () => setActive(i));
+    const t = document.createElement('div'); t.className = 'ptitle';
+    t.append(MODE === 'photo' ? 'Plate ' + (i + 1) : 'Plate');
+    if (MODE === 'photo' && cur.plates.length > 1) {
+      const del = document.createElement('button'); del.type = 'button'; del.textContent = 'remove this plate';
+      del.onclick = () => { cur.plates.splice(i, 1); active = 0; changed(true); }; t.appendChild(del);
+    }
+    el.appendChild(t);
+    // district
+    const r1 = document.createElement('div'); r1.className = 'row';
+    const l1 = document.createElement('span'); l1.className = 'lab'; l1.textContent = 'District';
+    const chips = document.createElement('div'); chips.className = 'chips';
+    const quick = V.quick.slice(); if (p.d && !quick.includes(p.d)) quick.push(p.d);
+    quick.forEach(d => chips.appendChild(chip(d, DISTRICTS.get(d).split(' (')[0], p.d === d, () => { p.d = p.d === d ? '' : d; changed(true); })));
+    const ds = document.createElement('input'); ds.className = 'dsearch'; ds.setAttribute('list', 'dlist');
+    ds.placeholder = 'other district: type, e.g. sylhet';
+    ds.onchange = () => { const d = findDistrict(ds.value); if (d) { p.d = d; changed(true); } else if (ds.value.trim()) say('Not a district name: ' + ds.value, 'bad'); };
+    ds.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); ds.onchange(); } };
+    chips.appendChild(ds);
+    r1.append(l1, chips); el.appendChild(r1);
+    // metro
+    const r2 = document.createElement('div'); r2.className = 'row';
+    const l2 = document.createElement('span'); l2.className = 'lab'; l2.textContent = '';
+    const mlab = document.createElement('label'); const mc = document.createElement('input'); mc.type = 'checkbox'; mc.checked = !!p.m;
+    mc.onchange = () => { p.m = mc.checked; changed(false); refresh(); };
+    mlab.append(mc, ' ' + METRO + ' (Metro) is on the plate'); r2.append(l2, mlab); el.appendChild(r2);
+    // letter
+    const r3 = document.createElement('div'); r3.className = 'row';
+    const l3 = document.createElement('span'); l3.className = 'lab'; l3.textContent = 'Letter';
+    const lets = document.createElement('div'); lets.className = 'chips letters';
+    V.letters.forEach(([l, e]) => lets.appendChild(chip(l, e.split(' ')[0] + (e.includes('dental') ? '*' : ''), p.l === l, () => { p.l = p.l === l ? '' : l; changed(true); })));
+    r3.append(l3, lets); el.appendChild(r3);
+    // digits
+    const r4 = document.createElement('div'); r4.className = 'row';
+    const l4 = document.createElement('span'); l4.className = 'lab'; l4.textContent = 'Number';
+    const dg = document.createElement('input'); dg.className = 'digits'; dg.inputMode = 'numeric'; dg.placeholder = '6 digits';
+    dg.value = bnDigits(p.n); dg.maxLength = 8;
+    dg.oninput = () => { const v = bnDigits(dg.value); if (dg.value !== v) dg.value = v; p.n = v; changed(false); refresh(); };
+    r4.append(l4, dg); el.appendChild(r4);
+    // free text
+    const r5 = document.createElement('div'); r5.className = 'row';
+    const l5 = document.createElement('span'); l5.className = 'lab'; l5.textContent = 'Other plate';
+    const fr = document.createElement('input'); fr.className = 'free'; fr.lang = 'bn'; fr.value = p.f || '';
+    fr.placeholder = 'only if not district-letter-number: whole plate in Bangla';
+    fr.oninput = () => { p.f = fr.value; changed(false); refresh(); };
+    r5.append(l5, fr); el.appendChild(r5);
+    // preview
+    const pv = document.createElement('div'); pv.className = 'preview'; el.appendChild(pv);
+    // readable
+    const r6 = document.createElement('div'); r6.className = 'row';
+    const l6 = document.createElement('span'); l6.className = 'lab'; l6.textContent = 'Readable?';
+    [['yes', 'Yes, sure (1)'], ['partly', 'Partly: best guess (2)'], ['no', 'No, cannot read (3)']].forEach(([v, name]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'rbtn' + (p.r === v ? ' on' : ''); b.dataset.r = v; b.textContent = name;
+      b.onclick = () => { p.r = v; changed(true); };
+      r6.appendChild(b);
+    });
+    r6.prepend(l6); el.appendChild(r6);
+    const refresh = () => {
+      const txt = plateText(p);
+      pv.textContent = txt || ' ';
+      pv.className = 'preview' + (txt && !complete(p) && p.r !== 'no' ? ' warn' : '');
+      pv.title = p.f && p.f.trim() ? 'typed as "Other plate"' : '';
+    };
+    refresh();
+    box.appendChild(el);
+  });
+}
+function setActive(i) { if (active === i) return; active = i; document.querySelectorAll('.plate').forEach((e, k) => e.classList.toggle('active', k === active)); }
+function findDistrict(v) {
+  v = String(v || '').normalize('NFC').trim(); if (!v) return '';
+  const b = v.split(' — ')[0].trim();
+  if (DISTRICTS.has(b)) return b;
+  const low = v.toLowerCase();
+  for (const [d, e] of DISTRICTS) if (e.toLowerCase() === low || e.toLowerCase().split(' (')[0] === low) return d;
+  const hits = [...DISTRICTS].filter(([d, e]) => d.startsWith(v) || e.toLowerCase().startsWith(low));
+  return hits.length === 1 ? hits[0][0] : '';
+}
+function changed(redraw) {
+  const id = items[pos][0];
+  drafts[id] = JSON.parse(JSON.stringify(cur));
+  if (redraw) { const keepFocus = document.activeElement && document.activeElement.className; drawPlates();
+    if (keepFocus === 'digits' || keepFocus === 'free') { const el = document.querySelectorAll('.plate')[active]; if (el) el.querySelector('.' + keepFocus).focus(); } }
+  keep();
+}
+function drawHint(id) {
+  const h = $('hint'), r = setName === 'resolve' ? (sets().resolve.hints || {})[id] : null;
+  h.textContent = ''; h.style.display = r ? 'block' : 'none';
+  if (!r) return;
+  const head = document.createElement('div'); head.innerHTML = '<b>The two people disagree.</b> Look at the picture and choose, or type the right text below.';
+  h.appendChild(head);
+  [['A', r.a], ['B', r.b]].forEach(([k, txt]) => {
+    const row = document.createElement('div'); row.className = 'who';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Use ' + k;
+    b.onclick = () => { cur.plates = parseAnswer(txt); if (!cur.plates.length) { cur.none = true; cur.plates = [blank()]; } else cur.none = false; active = 0; changed(true); $('none').checked = !!cur.none; };
+    const s = document.createElement('span'); s.className = 'txt'; s.textContent = 'Person ' + k + ': ' + (txt || '(nothing)');
+    row.append(b, s); h.appendChild(row);
+  });
+}
+function parseAnswer(txt) {                 // "ঢাকা মেট্রো-হ ৪৬-৬৭৮৭ [yes] | ... " -> plates
+  const out = [];
+  String(txt || '').split(' | ').forEach(part => {
+    const m = part.match(/^(.*?)\s*\[(yes|partly|no|none)\]\s*$/);
+    const text = m ? m[1] : part, r = m ? m[2] : '';
+    if (r === 'none') return;
+    if (!text.trim() && !r) return;
+    const p = parseText(text); p.r = r; out.push(p);
+  });
+  return out;
+}
+function progress() {
+  const done = items.filter(([id]) => answers[id]).length;
+  const no = items.filter(([id]) => answers[id] && answers[id].plates.some(p => p.r === 'no')).length;
+  const s = sets()[setName];
+  $('prog').textContent = (s ? s.label + ' · ' : '') + 'saved ' + done + ' of ' + items.length + (no ? ' · ' + no + ' with "cannot read"' : '');
+  $('title').textContent = DATA.title + (who ? ' · ' + who : '');
+}
+function strip() {
+  const st = $('strip'); st.textContent = '';
+  items.forEach(([id], i) => {
+    const s = document.createElement('span'), a = answers[id];
+    s.className = (a ? (a.plates.some(p => p.r === 'no') && !a.none ? 'no' : 'done') : drafts[id] ? 'draft' : '') + (i === pos ? ' cur' : '');
+    s.title = id + (a ? ' (saved)' : '');
+    s.onclick = () => go(i - pos);
+    st.appendChild(s);
+  });
+}
+
+// ------------------------------------------------------------------ actions
+function validate() {
+  if (MODE === 'photo' && cur.none) return '';
+  for (let i = 0; i < cur.plates.length; i++) {
+    const p = cur.plates[i], name = MODE === 'photo' ? 'plate ' + (i + 1) : 'the plate';
+    if (!p.r) return 'Choose Readable? (Yes / Partly / No) for ' + name + '.';
+    if (p.r !== 'no' && !complete(p)) return 'For ' + name + ': choose the district and the letter and type all 6 digits (or use "Other plate"). If you cannot read it, choose No.';
+    if (p.r !== 'no' && bnDigits(p.n).includes('?') && !(p.f && p.f.trim())) return 'Use ? only with "No". For "Partly", type your best guess.';
+  }
+  return '';
+}
+function save() {
+  if (!items.length) return;
+  cur.notes = $('notes').value; cur.none = MODE === 'photo' && $('none').checked;
+  const err = validate();
+  if (err) { say(err, 'bad'); return; }
+  const id = items[pos][0];
+  answers[id] = Object.assign(JSON.parse(JSON.stringify(cur)), { t: new Date().toISOString(), who });
+  delete drafts[id];
+  if (pos < items.length - 1) { pos++; keep(); show(); say('Saved ' + id + '.', 'ok'); }
+  else { keep(); show(); say('Saved. This was the last one. Press "First not done", or Download my CSV if all are saved.', 'ok'); }
+}
+function go(d) { if (!items.length) return; pos = Math.max(0, Math.min(items.length - 1, pos + d)); keep(); show(); }
+function firstOpen() { const i = items.findIndex(([id]) => !answers[id]); if (i < 0) { say('Every item in this set is saved. Press Download my CSV.', 'ok'); return; } pos = i; keep(); show(); }
+function q(s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; }
+function exportCsv() {
+  if (!who) { say('Type your name first (top left).', 'bad'); $('who').focus(); return; }
+  const lines = ['set,item_id,plate_no,text,readable,labelled_by,notes,saved_at'];
+  let n = 0;
+  items.forEach(([id]) => {
+    const a = answers[id]; if (!a) return; n++;
+    if (MODE === 'photo' && a.none) { lines.push([setName, id, 0, '', 'none', who, a.notes, a.t].map(q).join(',')); return; }
+    a.plates.forEach((p, i) => lines.push([setName, id, i + 1, plateText(p), p.r, who, i === 0 ? a.notes : '', a.t].map(q).join(',')));
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'labels_' + setName + '_' + who.replace(/[^\w-]+/g, '_') + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  say('Downloaded ' + n + ' saved items of ' + items.length + '. Send the file (it is in your Downloads folder).', 'ok');
+}
+function parseCsv(text) {
+  text = String(text).replace(/^﻿/, '');
+  const rows = []; let row = [], f = '', inq = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inq) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else inq = false; } else f += c; }
+    else if (c === '"') inq = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+    else f += c;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim());
+  return rows.filter(r => r.some(x => x !== '')).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] == null ? '' : r[i]])));
+}
+function readFile(input, then) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { then(r.result, f.name); input.value = ''; }; r.readAsText(f, 'utf-8');
+}
+function importCsv(text, name) {
+  const rows = parseCsv(text);
+  if (!rows.length || !('item_id' in rows[0])) { say(name + ' is not a labels CSV from this page.', 'bad'); return; }
+  const ids = new Set(items.map(([id]) => id)), got = {};
+  let skipped = 0;
+  rows.forEach(r => {
+    if (!ids.has(r.item_id)) { skipped++; return; }
+    const a = got[r.item_id] || (got[r.item_id] = { plates: [], none: false, notes: '', t: r.saved_at || new Date().toISOString(), who });
+    if (r.readable === 'none') { a.none = true; return; }
+    const p = parseText(r.text); p.r = r.readable || ''; a.plates.push(p);
+    if (r.notes) a.notes = r.notes;
+  });
+  Object.entries(got).forEach(([id, a]) => { if (!a.plates.length) a.plates = [blank()]; answers[id] = a; delete drafts[id]; });
+  keep(); show();
+  say('Loaded ' + Object.keys(got).length + ' items from ' + name + (skipped ? ' (' + skipped + ' rows were for another set: choose that set first)' : '') + '.', 'ok');
+}
+function loadResolve(text, name) {
+  const rows = parseCsv(text);
+  if (!rows.length || !('person_a' in rows[0])) { say(name + ' is not a to_resolve.csv from merge_labels.py.', 'bad'); return; }
+  const where = {};
+  Object.values(DATA.sets || {}).forEach(s => (s.items || []).forEach(([id, img]) => { where[id] = img; }));
+  const its = [], hints = {}, missing = [];
+  rows.forEach(r => { if (where[r.item_id]) { its.push([r.item_id, where[r.item_id]]); hints[r.item_id] = { a: r.person_a, b: r.person_b }; } else missing.push(r.item_id); });
+  store.set('resolve', { label: 'disagreements to settle (' + its.length + ')', items: its, hints });
+  fillSets(); setName = 'resolve'; $('set').value = 'resolve'; store.set('lastSet', setName); loadSet();
+  say('Loaded ' + its.length + ' disagreements' + (missing.length ? '; not found in items.js: ' + missing.slice(0, 5).join(', ') : '') + '.', missing.length ? 'bad' : 'ok');
+}
+function setZoom(z) {
+  zoom = z; const box = $('imgbox'), img = $('img');
+  if (!z) { box.classList.remove('zoomed'); img.style.width = ''; return; }
+  box.classList.remove('zoomed'); const fit = img.getBoundingClientRect().width || img.naturalWidth;
+  box.classList.add('zoomed'); img.style.width = Math.round(fit * z) + 'px';
+}
+$('img').addEventListener('click', e => {
+  const img = $('img'), box = $('imgbox');
+  if (zoom) { setZoom(0); return; }
+  const r = img.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  setZoom(3);
+  requestAnimationFrame(() => { box.scrollLeft = fx * img.offsetWidth - box.clientWidth / 2; box.scrollTop = fy * img.offsetHeight - box.clientHeight / 2; });
+});
+document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => setZoom(+b.dataset.z));
+$('bright').oninput = () => { const v = +$('bright').value; $('img').style.filter = v > 1 ? 'brightness(' + v + ') contrast(' + (1 + (v - 1) * 0.25).toFixed(2) + ')' : ''; };
+$('next').onclick = save;
+$('back').onclick = () => go(-1);
+$('skip').onclick = () => go(1);
+$('firstOpen').onclick = firstOpen;
+$('addPlate').onclick = () => { cur.plates.push(blank()); active = cur.plates.length - 1; cur.none = false; $('none').checked = false; changed(true); };
+$('none').onchange = () => { cur.none = $('none').checked; changed(true); };
+$('notes').oninput = () => { cur.notes = $('notes').value; drafts[items[pos][0]] = JSON.parse(JSON.stringify(cur)); keep(); };
+$('exp').onclick = exportCsv;
+$('impBtn').onclick = () => $('imp').click();
+$('imp').onchange = () => readFile($('imp'), importCsv);
+$('resBtn').onclick = () => $('res').click();
+$('res').onchange = () => readFile($('res'), loadResolve);
+$('helpBtn').onclick = () => { $('help').hidden = !$('help').hidden; };
+$('who').onchange = () => { who = $('who').value.trim(); store.set('who', who); loadSet(); };
+$('set').onchange = () => { setName = $('set').value; store.set('lastSet', setName); loadSet(); };
+document.addEventListener('keydown', e => {
+  const t = document.activeElement, typing = t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['checkbox', 'range', 'file'].includes(t.type)) || t.tagName === 'SELECT');
+  if (e.key === 'Enter' && !e.shiftKey && !(t && t.tagName === 'BUTTON')) { if (t && t.id === 'who') return; e.preventDefault(); save(); return; }
+  if (typing || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (e.key === '1' || e.key === '2' || e.key === '3') { const p = cur && cur.plates[active]; if (p) { p.r = ['yes', 'partly', 'no'][+e.key - 1]; changed(true); } }
+  else if (e.key === 'ArrowRight') go(1);
+  else if (e.key === 'ArrowLeft') go(-1);
+});
+function fillSets() {
+  const sel = $('set'); sel.textContent = '';
+  Object.entries(sets()).forEach(([k, s]) => { const o = document.createElement('option'); o.value = k; o.textContent = s.label || k; sel.appendChild(o); });
+}
+(function init() {
+  const dl = $('dlist'); V.districts.forEach(([b, e]) => { const o = document.createElement('option'); o.value = b + ' — ' + e; dl.appendChild(o); });
+  document.title = DATA.title + ' · labelling';
+  who = store.get('who', ''); $('who').value = who;
+  fillSets();
+  setName = store.get('lastSet', Object.keys(sets())[0] || '');
+  if (!sets()[setName]) setName = Object.keys(sets())[0] || '';
+  $('set').value = setName;
+  if (!who) $('help').hidden = false;
+  loadSet();
+})();
+</script>
+</body>
+</html>

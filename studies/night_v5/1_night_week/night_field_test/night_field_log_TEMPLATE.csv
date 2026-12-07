@@ -1,0 +1,3 @@
+﻿file (photo or video),date (dd-mm-yyyy),time (hh:mm),place (name),place type (main road / lane / parking / petrol pump / other),light (street lamp / shop light / headlights only / very dark / phone light on),pair id (light off/on photos of the same vehicle),"distance to plate (m, rough)",vehicle (car / motorbike / CNG / bus / truck / other),phone model,plates in view,app read on the spot (optional),taken by,notes
+bashundhara_26-11_rokib_001.jpg,26-11-2026,20:15,Bashundhara R/A road 8,lane,street lamp,P1,3,motorbike,Samsung A15,1,,Rokib,EXAMPLE ROW - delete
+bashundhara_26-11_rokib_002.jpg,26-11-2026,20:15,Bashundhara R/A road 8,lane,phone light on,P1,3,motorbike,Samsung A15,1,,Rokib,"EXAMPLE ROW - same bike, light on"
