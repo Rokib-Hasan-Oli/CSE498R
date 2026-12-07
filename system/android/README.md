@@ -1,4 +1,4 @@
-# BanglaLPR Android apps (V1, V2, V3): run fully on the phone, no internet
+# BanglaLPR Android apps (V1, V2, V3, V4, V5): run fully on the phone, no internet
 
 Three APKs from one code base. Each carries its own models and runs them **on the phone** with ONNX Runtime. The app
 has **no INTERNET permission**, so photos, plates and history never leave the phone.
@@ -8,16 +8,51 @@ has **no INTERNET permission**, so photos, plates and history never leave the ph
 | `BanglaLPR_V1.apk` | V1: Bangla cascade (papers 3, 20, 18, 11, 2, 8, 10) | YOLOv8n-576 detector, char-YOLOv8n + LPNR YOLO12n + slot OCR (fallback), CRNN second opinion, two character CNNs |
 | `BanglaLPR_V2.apk` | V2: V1 + papers 27, 28, 21, 35, 23, 6, 19, 34 | V1's detector + YOLOv8s retry (+ CLAHE), two char-YOLOv8n readers always, LPNR + SVTRv2-S/T when they disagree |
 | `BanglaLPR_V3.apk` | V3: the V2 engine and models unchanged | plus records (each plate saved as a picture + a row in plates.csv), export zip (CSV + pictures + results.html, copied to Download/BanglaLPR), new screens (`src/v3/`); since 22 Nov 2026 a night mode (Auto / On / Off switch, phone light on Live scan, night reading rule, Night mode CSV column: `V3/results/NIGHT_MODE_RESULTS.md`) |
+| `BanglaLPR_V4.apk` | V4: V3 + low-light assist (30 Nov 2026) | Live scan: Light Auto / On / Off (phone light on by itself after ~1 s of dark frames), exposure boost, Bright view (brighter preview, screen only), focus + exposure on the found plate and on a tap, one tip at a time; engine: dark zoom (p18 detector again at 960 on pictures with mean grey < 60). Code in `src/v4/` (`V4Activity.java`), `core/Pipeline.enableDarkZoom` (off in V1-V3). 1 Dec: Night shot uses the CameraX NIGHT extension (`androidx.camera:camera-extensions:1.3.4`, the phone maker's night mode) where offered, else averages 8 frames; Auto zoom, Skip blurry (`Img.sharpness`, `desktop-test/parity_v4_sharpness.txt`) and Correct plates switches. Results: `V4/results/LOWLIGHT_RESULTS.md` |
+| `BanglaLPR_V5.apk` | V5: V4 + night-trained models (6 Dec 2026) | the V4 app and screens (flavor `v5` builds `src/v4/` with `BuildConfig.MODEL = "v5"`: `V4Activity.V5`, title, CSV Model column and exports say V5); engine `Pipeline("v5")`: the two always-on char-YOLO readers are `v5_chars_v8n_s1` / `s2` (in the places of p11 / p27), and the dark zoom uses the night-trained `v5_det60_v8n_576_s1` at 576, conf 0.5 (`Pipeline.enableDarkZoom(file, ...)`; 60-epoch detector since 7 Dec 2026, the 6 Dec APK with the 27-epoch `v5_det_v8n_576_s2` is kept as `apk/BanglaLPR_V5_2026-12-06_det27ep.apk`). Models in `src/v5/assets/` (exported by `V5/tools/export_onnx_v5.py`). Phone engine vs PC engine on **val** (no test set): same text 883 / 884 crops normal, 162 / 164 night crops with the night reading (Java CLAHE), same dark-zoom boxes 163 / 163 photos, checked again 7 Dec (`desktop-test/parity_v5_read.txt`, `parity_v5_darkzoom.txt`; `src/ReadParity.java`). 300 MB (V2 p11 / p27 files are still inside, unused). Results: `V5/README.md`. Not run on a phone yet |
 
-All can be installed side by side (`bd.nsu.banglalpr.v1`, `.v2`, `.v3`).
+All can be installed side by side (`bd.nsu.banglalpr.v1`, `.v2`, `.v3`, `.v4`, `.v5`).
 
-> **In the GitHub repo:** the APKs are on the [Releases page](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23) (too big for normal files), and this folder holds the source only. Not uploaded: `apk/`, `onnx/`, `app/build/`, `.gradle/`, `local.properties` (it names the Android SDK folder of the author's PC) and the ONNX model copies in `app/src/v1/assets/` and `app/src/v2/assets/`. To rebuild: run `tools/export_onnx_mobile.py` (writes `android/onnx/`), then copy into `app/src/v1/assets/`: `p02_lpnr_v12n`, `p08_cnn28`, `p10_char_cnn32`, `p11_chars_v8n`, `p18_slot`, `p18_v8n_576`, `p20_crnn_hr` (.onnx), and into `app/src/v2/assets/`: `p02_lpnr_v12n`, `p06_det_v8s`, `p11_chars_v8n`, `p18_v8n_576`, `p27_chars_v8n`, `p34_svtrv2_s`, `p34_svtrv2_t` (.onnx); V3 uses the V2 folder. Create `local.properties` with `sdk.dir=<your Android SDK folder>`.
+**YouTube / screen video mode (V5 only, 7 Dec 2026):** a **Screen** tab reads the plates in a video that plays on the
+phone (YouTube or any app), the same way as Live scan. Tap *Start reading the screen*, allow the screen share (Android
+14+: *A single app* → YouTube), and play the video full screen: the boxes and readings are drawn over it, and a plate is
+saved when 3 frames agree (Source `screen` in `plates.csv`). Stop with the ■ chip at the top, the notification, or the
+Screen tab. Code: `src/v4/java/bd/nsu/banglalpr/app/ScreenCaptureService.java` (foreground service, type
+`mediaProjection`, the boxes window over other apps) and `V4Activity` (`buildScreen`, `screenTick`, `screenFrame`); each
+frame goes through `readFrame` + `saveConfirmed`, the same code Live scan now uses. The V5 flavor has its own manifest
+(`src/v5/AndroidManifest.xml` = V4's plus `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PROJECTION`,
+`SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS`, the service, and a `<queries>` entry to open YouTube); still **no INTERNET
+permission**, and nothing is downloaded. V4's manifest and screens are unchanged (the tab is shown only when
+`BuildConfig.MODEL` is `v5`). The boxes window hides for ~70 ms each time a frame is taken, so the app never reads its own
+boxes (they blink a little; *Boxes over the video: Off* avoids it). Reading pauses while this app fills the screen.
+Built and lint-checked; **not run on a phone or emulator yet**.
+How to use: `../V5/README.md`.
+
+> **In the GitHub repo:** the APKs are on the Releases pages (too big for normal files): V1 and V2 on [apps-2026-11-23](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-11-23), V3 (27 Nov build), V4 and V5 on [apps-2026-12-08](https://github.com/Rokib-Hasan-Oli/CSE498R/releases/tag/apps-2026-12-08). This folder holds the source only. Not uploaded: `apk/`, `onnx/`, `app/build/`, `.gradle/`, `local.properties` (it names the Android SDK folder of the author's PC) and the ONNX model copies in `app/src/*/assets/`. To rebuild: run `tools/export_onnx_mobile.py` (writes `android/onnx/`), then copy into `app/src/v1/assets/`: `p02_lpnr_v12n`, `p08_cnn28`, `p10_char_cnn32`, `p11_chars_v8n`, `p18_slot`, `p18_v8n_576`, `p20_crnn_hr` (.onnx), and into `app/src/v2/assets/`: `p02_lpnr_v12n`, `p06_det_v8s`, `p11_chars_v8n`, `p18_v8n_576`, `p27_chars_v8n`, `p34_svtrv2_s`, `p34_svtrv2_t` (.onnx). V3 and V4 also use `app/src/v3/assets/coco_yolov8s.onnx` (Ultralytics COCO YOLOv8s exported to ONNX at 640 px); V5 adds `app/src/v5/assets/`: `v5_chars_v8n_s1`, `v5_chars_v8n_s2`, `v5_det60_v8n_576_s1` (.onnx, written by `V5/tools/export_onnx_v5.py`). Create `local.properties` with `sdk.dir=<your Android SDK folder>`.
 
 **Night mode on the phone is slow:** on the PC CPU the night reading takes about 166 ms per plate against about 24 ms
 normally (`desktop-test/parity_v2_night.txt`: same text as the PC engine on 99.23 % of test crops and 99.51 % of
 photos; the few differences come from the Java CLAHE). On a phone expect about a second or more per photo at night.
 The V3 APK built on 22 Nov 2026 has not been run on a phone yet; the 13 Nov build is kept as
 `apk/BanglaLPR_V3_2026-11-13_before_night.apk`.
+
+**Live scan multi-frame vote (V3, 26 Nov 2026):** Live scan now saves a plate only when 3 camera frames of the same
+plate box read the same text (up to the last 8 readings; the box is followed by overlap; the label shows 1/3, 2/3, ✓).
+One noisy night frame can give a wrong plate that still looks valid; the vote stops it from being saved. Code:
+`app/src/main/java/bd/nsu/banglalpr/core/FrameVote.java` (plain Java) used in `src/v3/.../V3Activity.java`; PC test
+`desktop-test/src/FrameVoteTest.java` (13 scripted cases, all pass). Not measured on a phone or on real video yet: the
+night photo walks are the test. Photo mode and the V3 video mode are unchanged (video already votes per vehicle).
+The 22 Nov build is kept as `apk/BanglaLPR_V3_2026-11-22_before_framevote.apk`.
+
+**Vehicle picture (V3, 27 Nov 2026):** every saved plate also saves the picture of its vehicle and its type, in
+`records/vehicle_images/`, the CSV (Vehicle type / Vehicle image columns), the database (version 3) and the export
+zip; the Photo result and the Records list show it. Same rule as the PC (`V3/lpr/vehicles.py`): COCO YOLOv8s
+(`src/v3/assets/coco_yolov8s.onnx`, 42.6 MB, 640 px, conf 0.15), smallest vehicle box holding the plate; no CNG /
+rickshaw class; "not found" = area around the plate. Code `core/Vehicles.java`. PC check against Python on 202
+val plates: same type and box 100 % (`desktop-test/parity_vehicles.txt`, `src/VehicleParity.java`); 61 ms per photo
+on the PC CPU, so expect a few hundred ms on a phone. It runs once per photo with plates, and in Live scan only
+when a plate is saved. APK 261 MB (was 216). Not run on a phone yet. The 26 Nov build is kept as
+`apk/BanglaLPR_V3_2026-11-26_before_vehicles.apk`.
 
 ## Install on an Android phone (Android 7.0 or newer, ARM 32/64-bit)
 
@@ -71,6 +106,6 @@ D:/498R/_dataset_build/venv/Scripts/python.exe BanglaLPR_System/tools/export_onn
 # APKs (JDK 17 + Android SDK 34 + Gradle 8.7 in D:/498R/_android)
 set JAVA_HOME=D:\498R\_android\jdk17
 set GRADLE_USER_HOME=D:\498R\_android\gradle-home
-D:\498R\_android\gradle-8.7\bin\gradle.bat assembleV1Release assembleV2Release assembleV3Release
+D:\498R\_android\gradle-8.7\bin\gradle.bat assembleV1Release assembleV2Release assembleV3Release assembleV4Release assembleV5Release
 ```
-The APKs land in `app/build/outputs/apk/v1/release/` and `app/build/outputs/apk/v2/release/`.
+The APKs land in `app/build/outputs/apk/<flavor>/release/` (copied to `apk/BanglaLPR_V<n>.apk`). V5 models: `V5/tools/export_onnx_v5.py`, then copy the three `v5_*.onnx` files from `onnx/` to `app/src/v5/assets/`.
