@@ -49,6 +49,14 @@ android {
             resValue 'string', 'app_name', 'BanglaLPR V5'
             buildConfigField 'String', 'MODEL', '"v5"'
         }
+        streeteye {                            // Street Eye (9 Dec 2026): the V5 engine and models in a new, simpler app
+            dimension 'model'
+            applicationId 'bd.nsu.streeteye'
+            versionCode 1
+            versionName '1.0 (V5 engine)'
+            resValue 'string', 'app_name', 'Street Eye'
+            buildConfigField 'String', 'MODEL', '"v5"'
+        }
     }
     sourceSets {
         v3 { assets.srcDirs = ['src/v2/assets', 'src/v3/assets'] }   // V2's ONNX files (no copy) + the vehicle detector
@@ -58,6 +66,9 @@ android {
             res.srcDirs = ['src/v4/res']
             manifest.srcFile 'src/v5/AndroidManifest.xml'   // V4's + the screen video service (7 Dec 2026)
             assets.srcDirs = ['src/v2/assets', 'src/v3/assets', 'src/v5/assets']
+        }
+        streeteye {                            // own code, screens and manifest (src/streeteye); V2 + V5 model files, no vehicle model
+            assets.srcDirs = ['src/v2/assets', 'src/v5/assets']
         }
     }
     buildFeatures { buildConfig true }
@@ -71,6 +82,18 @@ android {
             minifyEnabled false
             signingConfig signingConfigs.debug      // installable side-loaded APK (student project, not Play Store)
         }
+    }
+}
+
+// Street Eye: a smaller APK with the same V5 models (V5 = 300 MB). Only for the streeteye flavor:
+//  - leave out p11 / p27 (in src/v2/assets, replaced by the V5 readers and never loaded by Pipeline("v5"));
+//  - store the .onnx files compressed (they are read into memory once at start-up anyway; SVTRv2 shrinks by ~40 %);
+//  - phones only (ARM 64 + 32 bit). gradle ... -PstreeteyeX86 keeps x86_64 for an emulator build.
+androidComponents {
+    onVariants(selector().withFlavor(new kotlin.Pair('model', 'streeteye'))) { v ->
+        v.androidResources.ignoreAssetsPatterns.addAll(['!p11_chars_v8n.onnx', '!p27_chars_v8n.onnx'])
+        v.androidResources.noCompress.set([])
+        if (!project.hasProperty('streeteyeX86')) v.packaging.jniLibs.excludes.add('lib/x86_64/**')
     }
 }
 
