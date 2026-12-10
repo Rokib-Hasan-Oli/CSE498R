@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/home_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="16dp">
+        <!-- header: logo, name, engine state, two counts -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_header"
+            android:orientation="vertical" android:paddingLeft="18dp" android:paddingRight="12dp" android:paddingTop="14dp" android:paddingBottom="22dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/se_logo_small" android:importantForAccessibility="no" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:layout_marginStart="10dp" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/se_brand"
+                        android:textColor="@android:color/white" android:textSize="22sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/se_tagline"
+                        android:textColor="@color/se_gold" android:textSize="13sp" />
+                </LinearLayout>
+                <ImageView android:id="@+id/home_info" style="@style/SE.TopIcon" android:src="@drawable/ic_info" android:contentDescription="@string/se_guide_desc" />
+            </LinearLayout>
+            <TextView android:id="@+id/home_engine" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:background="@drawable/pill_status" android:drawablePadding="6dp"
+                android:paddingLeft="12dp" android:paddingRight="12dp" android:paddingTop="5dp" android:paddingBottom="5dp"
+                android:text="@string/se_home_engine_loading" android:textColor="#FFE9B9" android:textSize="12.5sp" />
+            <LinearLayout android:id="@+id/home_stats" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:background="@drawable/stat_box" android:orientation="vertical" android:padding="12dp">
+                    <TextView android:id="@+id/home_today" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0" android:textColor="@color/se_gold" android:textSize="26sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/se_home_today"
+                        android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:layout_marginStart="10dp" android:layout_marginEnd="6dp" android:background="@drawable/stat_box"
+                    android:orientation="vertical" android:padding="12dp">
+                    <TextView android:id="@+id/home_total" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="0" android:textColor="@android:color/white" android:textSize="26sp" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/se_home_total"
+                        android:textColor="#CCFFFFFF" android:textSize="12.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/SE.Section" android:layout_marginTop="20dp" android:layout_marginStart="18dp" android:text="@string/se_home_read" />
+        <!-- the three ways in: real buttons (10 Dec 2026), tile style: title at the top, a big icon on a soft circle,
+             a round go button; ripple + press-down animation; same places as before -->
+        <FrameLayout android:id="@+id/home_live" style="@style/SE.Tile" android:layout_width="match_parent"
+            android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="10dp"
+            android:background="@drawable/tile_live" android:elevation="6dp" android:minHeight="150dp">
+            <View style="@style/SE.TileBlob" android:layout_width="150dp" android:layout_height="150dp"
+                android:translationX="-40dp" android:translationY="62dp" />
+            <ImageView style="@style/SE.TileIcon" android:layout_width="54dp" android:layout_height="54dp"
+                android:src="@drawable/ic_live" android:tint="@color/se_gold" />
+            <LinearLayout style="@style/SE.TileTexts" android:paddingBottom="84dp">
+                <TextView style="@style/SE.TileTitle" android:text="@string/se_live_camera" android:textSize="20sp" />
+                <TextView style="@style/SE.TileText" android:text="@string/se_home_live_text" android:textSize="13.5sp" />
+            </LinearLayout>
+            <ImageView style="@style/SE.TileGo" android:layout_width="52dp" android:layout_height="52dp"
+                android:background="@drawable/gold_circle" android:padding="14dp" android:tint="@color/se_navy_900" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginLeft="16dp"
+            android:layout_marginRight="16dp" android:layout_marginTop="12dp" android:orientation="horizontal">
+            <FrameLayout android:id="@+id/home_photo" style="@style/SE.Tile" android:layout_width="0dp" android:layout_weight="1"
+                android:background="@drawable/tile_photo">
+                <View style="@style/SE.TileBlob" />
+                <ImageView style="@style/SE.TileIcon" android:src="@drawable/ic_camera" />
+                <LinearLayout style="@style/SE.TileTexts">
+                    <TextView style="@style/SE.TileTitle" android:text="@string/se_take_photo" />
+                    <TextView style="@style/SE.TileText" android:text="@string/se_home_photo_text" />
+                </LinearLayout>
+                <ImageView style="@style/SE.TileGo" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/home_gallery" style="@style/SE.Tile" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_marginStart="12dp" android:background="@drawable/tile_gallery">
+                <View style="@style/SE.TileBlob" />
+                <ImageView style="@style/SE.TileIcon" android:src="@drawable/ic_gallery" />
+                <LinearLayout style="@style/SE.TileTexts">
+                    <TextView style="@style/SE.TileTitle" android:text="@string/se_from_gallery" />
+                    <TextView style="@style/SE.TileText" android:text="@string/se_home_gallery_text" />
+                </LinearLayout>
+                <ImageView style="@style/SE.TileGo" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp"
+            android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="18dp" android:paddingRight="10dp">
+            <TextView style="@style/SE.Section" android:layout_width="0dp" android:layout_weight="1" android:text="@string/se_home_recent" />
+            <TextView android:id="@+id/home_all" android:layout_width="wrap_content" android:layout_height="40dp" android:gravity="center"
+                android:paddingLeft="10dp" android:paddingRight="8dp" android:text="@string/se_home_see_all" android:textColor="@color/se_gold_text"
+                android:textSize="14sp" android:textStyle="bold" android:background="?android:attr/selectableItemBackground" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/home_recent" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:orientation="vertical" />
+        <TextView android:id="@+id/home_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:background="@drawable/card" android:gravity="center"
+            android:padding="20dp" android:text="@string/se_home_empty"
+            style="@style/SE.Body" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:gravity="center" android:paddingLeft="28dp" android:paddingRight="28dp"
+            android:text="@string/se_disclaimer" android:textColor="@color/se_muted" android:textSize="11.5sp" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the clean card with a navy accent bar on the left (supervisor card, 10 Dec 2026) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/card" />
+    <item android:gravity="left|fill_vertical" android:width="4dp" android:top="14dp" android:bottom="14dp">
+        <shape><solid android:color="@color/se_navy_900" /><corners android:radius="2dp" /></shape>
+    </item>
+</layer-list>

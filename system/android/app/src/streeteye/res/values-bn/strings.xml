@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye in Bangla (About > Language > বাংলা). Same names as res/values/strings.xml; English stays the default.
+     Plate numbers, the CSV file and file names are not translated. -->
+<resources>
+    <!-- general -->
+    <string name="se_tagline">বাংলা নম্বর প্লেট রিডার</string>
+    <string name="se_disclaimer">শিক্ষার্থীদের গবেষণা প্রোটোটাইপ (NSU CSE498R)</string>
+    <string name="se_logo_desc">Street Eye লোগো</string>
+    <string name="se_guide_desc">এই পাতার গাইড</string>
+    <string name="se_back">ফিরে যান</string>
+    <string name="se_skip">বাদ দিন</string>
+    <string name="se_next">পরবর্তী</string>
+    <string name="se_got_it">বুঝেছি</string>
+    <string name="se_step_of">%1$d / %2$d</string>
+    <string name="se_share">শেয়ার</string>
+    <string name="se_cancel">বাতিল</string>
+    <string name="se_done">ঠিক আছে</string>
+    <string name="se_save">সংরক্ষণ</string>
+    <string name="se_delete">মুছুন</string>
+    <string name="se_could_not_read">(পড়া যায়নি)</string>
+    <string name="se_plate_picture">প্লেটের ছবি</string>
+    <string name="se_original_picture">মূল ছবি</string>
+    <string name="se_live_camera">লাইভ ক্যামেরা</string>
+    <string name="se_take_photo">ছবি তুলুন</string>
+    <string name="se_from_gallery">গ্যালারি থেকে</string>
+    <string name="se_records">রেকর্ড</string>
+    <string name="se_open_records">রেকর্ড খুলুন</string>
+    <string name="se_night_reading">রাতের পড়া</string>
+    <string name="se_share_failed">শেয়ার করা যায়নি: %1$s</string>
+    <string name="se_copied">কপি হয়েছে: %1$s</string>
+    <string name="se_cam_perm_toast">প্লেট স্ক্যান করতে Android সেটিংসে ক্যামেরার অনুমতি দিন</string>
+    <string name="se_no_gallery">কোনো গ্যালারি অ্যাপ পাওয়া যায়নি: %1$s</string>
+    <string name="se_engine_preparing">পড়ার ইঞ্জিন চালু হচ্ছে…</string>
+    <string name="se_engine_failed">পড়ার ইঞ্জিন চালু হয়নি: %1$s</string>
+
+    <!-- bottom bar -->
+    <string name="se_nav_home">হোম</string>
+    <string name="se_nav_about">পরিচিতি</string>
+
+    <!-- status and source of a plate -->
+    <string name="se_status_verified">নিশ্চিত</string>
+    <string name="se_status_likely">সম্ভাব্য</string>
+    <string name="se_status_review">নিজে মিলিয়ে দেখুন</string>
+    <string name="se_src_live">লাইভ ক্যামেরা</string>
+    <string name="se_src_photo">ক্যামেরার ছবি</string>
+    <string name="se_src_gallery">গ্যালারির ছবি</string>
+    <string name="se_src_video">গ্যালারির ভিডিও</string>
+    <string name="se_src_shared">অ্যাপে শেয়ার করা</string>
+
+    <!-- Home -->
+    <string name="se_home_engine_ready">"●  ইঞ্জিন প্রস্তুত  ·  ইন্টারনেট ছাড়াই চলে"</string>
+    <string name="se_home_engine_loading">"●  পড়ার ইঞ্জিন চালু হচ্ছে…"</string>
+    <string name="se_home_today">আজকের প্লেট</string>
+    <string name="se_home_total">সংরক্ষিত প্লেট</string>
+    <string name="se_home_read">প্লেট পড়ুন</string>
+    <string name="se_home_live_text">গাড়ির দিকে ধরুন। প্লেট নিজে থেকেই পড়া ও সংরক্ষণ হয়।</string>
+    <string name="se_home_photo_text">একটি ছবি, সাথে সাথে পড়া</string>
+    <string name="se_home_gallery_text">ছবি বা ভিডিও</string>
+    <string name="se_home_recent">সাম্প্রতিক প্লেট</string>
+    <string name="se_home_see_all">সব দেখুন</string>
+    <string name="se_home_empty">এখনো কোনো প্লেট নেই। লাইভ ক্যামেরা দিয়ে শুরু করুন, বা একটি ছবি পড়ুন।</string>
+    <string name="se_g_home_live">ফোনটি গাড়ির দিকে ধরুন। প্রতিটি প্লেট ফোনেই পড়া হয়, আর ২টি নিশ্চিত ফ্রেম (বা ৩টি ফ্রেম) একমত হলে নিজে থেকেই সংরক্ষণ হয়।</string>
+    <string name="se_g_home_photo">একটি ছবি তুলুন। ছবির সব প্লেট সাথে সাথে পড়া ও সংরক্ষণ হয়।</string>
+    <string name="se_g_home_gallery">আগে থেকে থাকা কোনো ছবি বা ভিডিও বেছে নিন। ভিডিও ফ্রেম ধরে ধরে পড়া হয়।</string>
+    <string name="se_g_home_offline_t">ইন্টারনেট ছাড়াই চলে</string>
+    <string name="se_g_home_offline">পড়ার ইঞ্জিনটি এই ফোনেই চলে। অ্যাপ খোলার কয়েক সেকেন্ড পরেই এটি প্রস্তুত হয়।</string>
+    <string name="se_g_home_recent">আপনার শেষ সংরক্ষিত প্লেটগুলো। কোনোটিতে চাপ দিলে তার ছবি দেখতে, শেয়ার বা এক্সপোর্ট করতে পারবেন।</string>
+    <string name="se_g_home_records">সব সংরক্ষিত প্লেট, সাথে খোঁজা, CSV এক্সপোর্ট আর ইমেজ কার্ড।</string>
+    <string name="se_g_home_help_t">সাহায্য লাগবে?</string>
+    <string name="se_g_home_help">যেকোনো পাতায় “i” বোতামে চাপ দিলে সেই পাতার গাইড আবার দেখতে পাবেন।</string>
+
+    <!-- welcome pages -->
+    <string name="se_ob_t1">Street Eye-তে স্বাগতম</string>
+    <string name="se_ob_t2">প্লেট পড়ার তিনটি উপায়</string>
+    <string name="se_ob_t3">প্রতিটি প্লেট সংরক্ষিত থাকে</string>
+    <string name="se_ob_t4">শেয়ার বা এক্সপোর্ট</string>
+    <string name="se_ob_x1">ফোন দিয়ে বাংলাদেশের নম্বর প্লেট পড়ুন। সব কাজ এই ফোনেই হয়, ইন্টারনেট লাগে না।</string>
+    <string name="se_ob_x2">“লাইভ ক্যামেরা” ফোন ধরে রাখার সময়ই প্লেট পড়ে। “ছবি তুলুন” একটি ছবি পড়ে। “গ্যালারি থেকে” আগে থাকা ছবি বা ভিডিও পড়ে।</string>
+    <string name="se_ob_x3">প্রতিটি প্লেটের সাথে মূল ছবি, প্লেটের ছবি, প্লেট নম্বর আর তারিখ ও সময় রাখা হয়। সবগুলো পাবেন “রেকর্ড”-এ।</string>
+    <string name="se_ob_x4">একটি প্লেট ইমেজ কার্ড হিসেবে পাঠান, অথবা সব প্লেট ছবিসহ CSV ফাইলে এক্সপোর্ট করুন। যেকোনো পাতায় “i” বোতামে চাপ দিলে সেই পাতার ছোট গাইড দেখবেন।</string>
+    <string name="se_ob_start">শুরু করুন</string>
+    <string name="se_ob_lang">English</string>
+
+    <!-- About -->
+    <string name="se_about_title">পরিচিতি ও ব্যবহার নির্দেশিকা</string>
+    <string name="se_version">সংস্করণ %1$s</string>
+    <string name="se_about_what">এটি কী করে</string>
+    <string name="se_about_what_text">Street Eye ফোনের ক্যামেরা, তোলা ছবি, অথবা গ্যালারির ছবি বা ভিডিও থেকে বাংলাদেশের নম্বর প্লেট (বাংলা লেখা) পড়ে। পড়া প্রতিটি প্লেট ফোনে সংরক্ষণ হয়, সাথে থাকে মূল ছবি, প্লেটের ছবি, প্লেট নম্বর আর তারিখ ও সময়। একটি প্লেট ইমেজ কার্ড হিসেবে শেয়ার করতে পারেন, অথবা সব প্লেট ছবিসহ CSV ফাইলে এক্সপোর্ট করতে পারেন।\n\nসব কাজ এই ফোনেই হয়। অ্যাপটির ইন্টারনেটের অনুমতি নেই, তাই আপনি শেয়ার না করলে ছবি ও প্লেট কখনো ফোনের বাইরে যায় না।</string>
+    <string name="se_about_how">কীভাবে ব্যবহার করবেন</string>
+    <string name="se_man_t1">১. লাইভ ক্যামেরা</string>
+    <string name="se_man_x1">হোমে “লাইভ ক্যামেরা”-তে চাপ দিয়ে পেছনের ক্যামেরা গাড়ির দিকে ধরুন। প্রতিটি প্লেটের চারপাশে নম্বরসহ একটি বাক্স দেখায়। ২টি পরিষ্কার ফ্রেম প্লেটটি নিশ্চিত পড়লে (১/২, তারপর টিক চিহ্ন), অথবা ৩টি পরিষ্কার ফ্রেম একই লেখা পড়লে (১/৩, ২/৩) প্লেট সংরক্ষণ হয় আর ফোন কাঁপে। শুধু ঝাপসা ফ্রেমে দেখা প্লেট ২টি নিশ্চিত পড়ার পর “ঝাপসা” চিহ্নসহ সংরক্ষণ হয়, আর ২ মিনিটের মধ্যে একই প্লেটের পরিষ্কার নিশ্চিত পড়া এলে সেটি ঝাপসা রেকর্ডের জায়গা নেয়। একই প্লেট ১০ সেকেন্ডে সর্বোচ্চ একবার সংরক্ষণ হয়। নিচের বোতাম স্ক্যান থামায়। পাশের ক্যামেরা বোতাম লাইভ চালু রেখেই ছবি তোলে: ছবিটি “ছবি তুলুন”-এর মতো পড়া হয় আর এর প্লেটগুলো ছবিসহ সংরক্ষিত হয়।</string>
+    <string name="se_man_t2">২. ছবি তুলুন</string>
+    <string name="se_man_x2">“ছবি তুলুন”-এ চাপ দিন (বা ক্যামেরায় “ছবি” বেছে নিন), তারপর গোল বোতামে চাপ দিন। ছবির সব প্লেট পড়া ও সংরক্ষণ হয়, আর প্লেটগুলো চিহ্নিত করা ছবিটি দেখতে পাবেন।</string>
+    <string name="se_man_t3">৩. গ্যালারি থেকে</string>
+    <string name="se_man_x3">একটি ছবি বা ভিডিও বেছে নিন। ছবি ক্যামেরার ছবির মতোই পড়া হয়। ভিডিওর প্রতি সেকেন্ডে ৪টি ফ্রেম পড়া হয়; ৩টি ফ্রেম একমত হলে প্লেট সংরক্ষণ হয়। যেকোনো সময় থামাতে পারেন। অন্য অ্যাপ থেকেও Street Eye-তে ছবি শেয়ার করতে পারেন।</string>
+    <string name="se_man_t4">৪. রেকর্ড</string>
+    <string name="se_man_x4">প্রতিটি সংরক্ষিত প্লেট, সাথে প্লেটের ছবি, নম্বর, তারিখ ও সময়। নম্বর দিয়ে খুঁজুন। কোনো প্লেট খুলে মূল ছবি দেখুন, ভুল নম্বর ঠিক করুন, বা মুছে ফেলুন।</string>
+    <string name="se_man_t5">৫. শেয়ার ও এক্সপোর্ট</string>
+    <string name="se_man_x5">একটি প্লেটে: “শেয়ার” যেকোনো অ্যাপে একটি ইমেজ কার্ড (মূল ছবি, প্লেটের ছবি, নম্বর, তারিখ ও সময়) পাঠায়; “ইমেজ কার্ড সংরক্ষণ” সেটি গ্যালারিতে রাখে। রেকর্ডে: “এক্সপোর্ট” plates.csv, একটি results.html পাতা (ব্রাউজারে খুলুন) আর সব ছবি দিয়ে একটি zip বানায়, যা Download/StreetEye-তে সংরক্ষণ বা শেয়ার করা যায়।</string>
+    <string name="se_man_t6">৬. পাতার গাইড</string>
+    <string name="se_man_x6">যেকোনো পাতার ওপরে “i” বোতামে চাপ দিলে সেই পাতার প্রতিটি অংশ কী করে তা দেখতে পাবেন।</string>
+    <string name="se_man_t7">৭. ভাষা</string>
+    <string name="se_man_x7">এই পাতার “ভাষা” অংশে English বা বাংলা বেছে নিন। শুরুতে English থাকে; অ্যাপ আপনার পছন্দ মনে রাখে। প্লেট নম্বর আর CSV ফাইল দুই ভাষাতেই একই থাকে।</string>
+    <string name="se_about_tips">ভালো ফলের জন্য পরামর্শ</string>
+    <string name="se_about_tips_text">• প্লেট থেকে ২ থেকে ৪ মিটার দূরে দাঁড়িয়ে ফোনটি কিছুক্ষণ স্থির রাখুন।\n• ছবিতে প্লেট যেন পরিষ্কার হয় আর খুব ছোট না হয়। দূরের প্লেটে লাইভ ক্যামেরা নিজে থেকেই জুম করে।\n• রাতে অন্ধকার দৃশ্যে লাইভ ক্যামেরা নিজে থেকেই ফোনের লাইট জ্বালায়। লাইট বোতামে চাপ দিয়েও জ্বালাতে পারেন।\n• কোনো জায়গায় ফোকাস করতে লাইভ ক্যামেরার ছবিতে চাপ দিন।\n• প্রতিটি প্লেটের একটি অবস্থা থাকে: নিশ্চিত (রিডারগুলো একমত), সম্ভাব্য (জরুরি হলে মিলিয়ে দেখুন), বা নিজে মিলিয়ে দেখুন (প্লেটের ছবি দেখুন)। ভুল পড়া ঠিক করতে রেকর্ডে “নম্বর ঠিক করুন” ব্যবহার করুন।</string>
+    <string name="se_about_files">আপনার ফাইল কোথায়</string>
+    <string name="se_files_saved">সংরক্ষিত প্লেট: %1$s\n(plates.csv, plate_images/, original_images/; শুধু এই অ্যাপের জন্য: অন্য অ্যাপ বা USB কেবল এটি খুলতে পারে না। ফোনের বাইরে নিতে এক্সপোর্ট করুন)</string>
+    <string name="se_files_new">এক্সপোর্ট: Download/StreetEye\nইমেজ কার্ড: Pictures/StreetEye</string>
+    <string name="se_files_old">এক্সপোর্ট: Android/data/bd.nsu.streeteye/files/exports\nইমেজ কার্ড: Android/data/bd.nsu.streeteye/files/image_cards</string>
+    <string name="se_save_failed">প্লেট সংরক্ষণ করা যায়নি: ফোনের স্টোরেজ সম্ভবত পূর্ণ।</string>
+    <string name="se_not_media">এটি এমন ছবি বা ভিডিও নয় যা অ্যাপটি খুলতে পারে।</string>
+    <string name="se_files_note">অ্যাপ মুছে ফেললে সংরক্ষিত প্লেটও মুছে যায়। দরকার হলে আগে এক্সপোর্ট করে নিন।</string>
+    <string name="se_about_supervised">গবেষণা তত্ত্বাবধায়ক</string>
+    <string name="se_faculty_title">সহকারী অধ্যাপক, ইসিই বিভাগ</string>
+    <string name="se_faculty_sub">নর্থ সাউথ ইউনিভার্সিটি</string>
+    <string name="se_about_dev">তৈরি করেছেন</string>
+    <string name="se_about_nsu">CSE498R, নর্থ সাউথ ইউনিভার্সিটি, ঢাকা</string>
+    <string name="se_about_engine">পড়ার ইঞ্জিন</string>
+    <string name="se_about_engine_text">BanglaLPR V5, দলের গবেষণা সিস্টেম, কোনো পরিবর্তন ছাড়াই: একটি YOLOv8n প্লেট ডিটেক্টর (কিছু না পেলে একটি বড় YOLOv8s আবার খোঁজে, আর অন্ধকার ছবিতে রাতের ছবিতে প্রশিক্ষিত একটি ডিটেক্টর আবার খোঁজে), রাতের ছবিতে প্রশিক্ষিত দুটি অক্ষর রিডার, এবং এ দুটি একমত না হলে তিনটি সহায়ক রিডার (LPNR YOLO12n, SVTRv2-S ও -T)। পড়া ভুল হতে পারে: জরুরি প্লেট নিজের চোখে মিলিয়ে দেখুন।</string>
+    <string name="se_about_replay">স্বাগত গাইড আবার দেখুন</string>
+    <string name="se_email_to">%1$s-কে ইমেইল</string>
+    <string name="se_g_about_t">Street Eye সম্পর্কে</string>
+    <string name="se_g_about">শিক্ষার্থীদের একটি গবেষণা প্রোটোটাইপ (NSU CSE498R)।</string>
+    <string name="se_g_lang">English বা বাংলা। শুরুতে English থাকে, আর অ্যাপ আপনার পছন্দ মনে রাখে।</string>
+    <string name="se_g_manual_t">ব্যবহার নির্দেশিকা</string>
+    <string name="se_g_manual">নিচে স্ক্রল করে দেখুন অ্যাপের প্রতিটি অংশ কীভাবে ব্যবহার করবেন, পরামর্শ, আর আপনার ফাইল কোথায়।</string>
+    <string name="se_g_replay_t">স্বাগত গাইড</string>
+    <string name="se_g_replay">স্বাগত পাতাগুলো আর প্রতিটি পাতার গাইড আবার দেখায়।</string>
+
+    <!-- Live camera / Photo -->
+    <string name="se_cam_light_desc">ফোনের লাইট</string>
+    <string name="se_cam_tip_point">নম্বর প্লেটের দিকে ধরে স্থির রাখুন</string>
+    <string name="se_cam_none_saved">এখনো কোনো প্লেট সংরক্ষণ হয়নি</string>
+    <string name="se_cam_zero">০টি সংরক্ষিত</string>
+    <plurals name="se_cam_saved">
+        <item quantity="one">%1$dটি সংরক্ষিত</item>
+        <item quantity="other">%1$dটি সংরক্ষিত</item>
+    </plurals>
+    <string name="se_cam_rule">২টি নিশ্চিত ফ্রেম (বা ৩টি ফ্রেম) একমত হলে সংরক্ষণ</string>
+    <string name="se_cam_live_scan">লাইভ স্ক্যান</string>
+    <string name="se_cam_photo">ছবি</string>
+    <string name="se_cam_shutter_desc">ছবি তুলুন বা থামান</string>
+    <string name="se_cam_reading_photo">ছবিটি পড়া হচ্ছে…</string>
+    <string name="se_cam_resume">আবার স্ক্যান করুন</string>
+    <string name="se_cam_pause">স্ক্যান থামান</string>
+    <string name="se_cam_no_perm">এই অ্যাপের ক্যামেরা বন্ধ। Android সেটিংস &gt; Apps &gt; Street Eye &gt; Permissions-এ গিয়ে অনুমতি দিন।</string>
+    <string name="se_cam_tip_loading">পড়ার ইঞ্জিন চালু হচ্ছে… (প্রথমবার কয়েক সেকেন্ড লাগে)</string>
+    <string name="se_cam_tip_photo">গাড়িটি ছবির মধ্যে রেখে বোতামে চাপ দিন</string>
+    <string name="se_cam_tip_paused">থামানো আছে। আবার স্ক্যান করতে বোতামে চাপ দিন</string>
+    <string name="se_cam_error">এই ডিভাইসে ক্যামেরা চালু হয়নি। “গ্যালারি থেকে” দিয়ে এখনো ছবি ও ভিডিও পড়তে পারবেন।</string>
+    <string name="se_cam_blurry">ঝাপসা</string>
+    <string name="se_cam_tap_open">খুলতে চাপ দিন</string>
+    <string name="se_cam_dark_toast">অন্ধকার দৃশ্য: ফোনের লাইট জ্বালানো হলো</string>
+    <string name="se_cam_snap">ছবি</string>
+    <string name="se_cam_snap_desc">লাইভ না ছেড়ে ছবি তুলুন</string>
+    <string name="se_cam_snap_none">ছবিতে কোনো প্লেট পাওয়া যায়নি।</string>
+    <plurals name="se_cam_snap_saved">
+        <item quantity="one">ছবি পড়া হয়েছে: %1$dটি প্লেট সংরক্ষিত</item>
+        <item quantity="other">ছবি পড়া হয়েছে: %1$dটি প্লেট সংরক্ষিত</item>
+    </plurals>
+    <string name="se_g_cam_snap_t">ছবি তুলুন</string>
+    <string name="se_g_cam_snap">লাইভ পড়া চালু রেখেই একটি ছবি তোলে। ছবিটি “ছবি তুলুন”-এর মতো পড়া হয়, আর এর প্রতিটি প্লেট ছবিসহ সংরক্ষিত হয়।</string>
+    <string name="se_cam_wait_engine">পড়ার ইঞ্জিন এখনো চালু হচ্ছে, একটু অপেক্ষা করুন</string>
+    <string name="se_cam_photo_failed">ছবি তোলা যায়নি: %1$s</string>
+    <string name="se_cam_tip_dark_nolight">খুব অন্ধকার আর এই ফোনে লাইট নেই: কাছে যান বা রাস্তার আলো ব্যবহার করুন</string>
+    <string name="se_cam_tip_dark">এখনো খুব অন্ধকার: কাছে যান (২ থেকে ৪ মিটার) আর প্লেটে আলো রাখুন</string>
+    <string name="se_cam_tip_far">প্লেট দূরে: জুম করা হচ্ছে। স্থির রাখুন</string>
+    <string name="se_cam_tip_blur">ঝাপসা: ফোন স্থির রাখুন</string>
+    <string name="se_cam_tip_review">স্থির রাখুন: রিডারগুলো এখনো একমত নয়</string>
+    <string name="se_cam_tip_found">প্লেট পাওয়া গেছে। স্থির রাখুন</string>
+    <string name="se_cam_ms">প্রতি ফ্রেমে %1$.0f ms</string>
+    <string name="se_cam_dark_zoom">অন্ধকারে জুম</string>
+    <string name="se_cam_zoom">জুম %1$.1fx</string>
+    <string name="se_cam_taking">ছবি তোলা হচ্ছে…</string>
+    <string name="se_g_cam_tips_t">পরামর্শ এখানে দেখাবে</string>
+    <string name="se_g_cam_tips">একবারে একটি ছোট পরামর্শ: স্থির রাখুন, কাছে যান, খুব অন্ধকার। অন্ধকারে ফোনের লাইট নিজে থেকেই জ্বলে।</string>
+    <string name="se_g_cam_point_t">প্লেটের দিকে ধরুন</string>
+    <string name="se_g_cam_point">প্রতিটি প্লেটে একটি বাক্স আর একটি গণনা দেখায়: নিশ্চিত পড়ায় ১/২ (২টি ফ্রেমে সংরক্ষণ), নইলে ১/৩, ২/৩ (৩টি ফ্রেম)। সংরক্ষণ হলে ফোন কাঁপে। শুধু ঝাপসা ফ্রেমে দেখা প্লেট “ঝাপসা” চিহ্নসহ সংরক্ষণ হয়; পরে পরিষ্কার নিশ্চিত পড়া এলে সেটি ঝাপসা রেকর্ডের জায়গা নেয়। সবুজ = নিশ্চিত, হলুদ = সম্ভাব্য, লাল = নিজে মিলিয়ে দেখুন। ফোকাস করতে চাপ দিন।</string>
+    <string name="se_g_cam_last_t">শেষ সংরক্ষিত প্লেট</string>
+    <string name="se_g_cam_last">এবার সবশেষে সংরক্ষিত প্লেট। রেকর্ড খুলতে এতে চাপ দিন।</string>
+    <string name="se_g_cam_pause_t">থামান</string>
+    <string name="se_g_cam_pause">ক্যামেরা না ছেড়েই কিছুক্ষণের জন্য পড়া থামায়।</string>
+    <string name="se_g_cam_modes_t">লাইভ স্ক্যান বা ছবি</string>
+    <string name="se_g_cam_modes_live">একটি ছবি পুরো খুঁটিনাটিসহ পড়তে “ছবি”-তে যান।</string>
+    <string name="se_g_cam_light">নিজে লাইট জ্বালান বা নেভান।</string>
+    <string name="se_g_cam_shoot_t">ছবি তুলুন</string>
+    <string name="se_g_cam_shoot">ছবি তুলতে চাপ দিন। ছবির সব প্লেট ফোনেই পড়া ও সংরক্ষণ হয়।</string>
+    <string name="se_g_cam_gallery">অথবা আগে থেকে থাকা কোনো ছবি বা ভিডিও বেছে নিন।</string>
+    <string name="se_g_cam_modes_photo">লাইভ স্ক্যান ফোন ধরে রাখার সময়ই প্লেট পড়ে।</string>
+
+    <!-- Result (one picture) -->
+    <string name="se_res_title">ফলাফল</string>
+    <string name="se_res_title_photo">তোলা ছবির ফলাফল</string>
+    <string name="se_res_title_picture">ছবির ফলাফল</string>
+    <string name="se_res_image_desc">প্লেট চিহ্নিত করা ছবি</string>
+    <string name="se_res_reading">এই ফোনে পড়া হচ্ছে…</string>
+    <string name="se_res_again">আরেকটি ছবি পড়ুন</string>
+    <string name="se_res_again_photo">আরেকটি ছবি তুলুন</string>
+    <string name="se_res_again_picture">আরেকটি ছবি বেছে নিন</string>
+    <string name="se_res_wait_engine">পড়ার ইঞ্জিন চালু হচ্ছে… প্রস্তুত হলেই ছবিটি পড়া হবে।</string>
+    <string name="se_res_failed">এই ছবিটি পড়া যায়নি: %1$s</string>
+    <string name="se_res_none">কোনো প্লেট পাওয়া যায়নি (%1$.1f সেকেন্ডে পড়া)</string>
+    <string name="se_res_hint_dark">ছবিটি অন্ধকার। ফ্ল্যাশ বা ফোনের লাইট জ্বেলে, প্লেট থেকে ২ থেকে ৪ মিটার দূর থেকে আবার তুলুন, অথবা লাইভ ক্যামেরা ব্যবহার করুন: সেটি নিজে থেকেই লাইট জ্বালায়।</string>
+    <string name="se_res_hint">কাছে যান যাতে ছবিতে প্লেট বড় দেখায়, আর ছবি পরিষ্কার রাখুন। প্লেট বাংলাদেশি (বাংলা লেখা) হতে হবে।</string>
+    <plurals name="se_res_found">
+        <item quantity="one">%2$.1f সেকেন্ডে %1$dটি প্লেট পাওয়া গেছে · রেকর্ডে সংরক্ষিত</item>
+        <item quantity="other">%2$.1f সেকেন্ডে %1$dটি প্লেট পাওয়া গেছে · রেকর্ডে সংরক্ষিত</item>
+    </plurals>
+    <string name="se_open_record">রেকর্ড খুলুন</string>
+    <string name="se_saved_as">✓ রেকর্ড %1$d হিসেবে সংরক্ষিত</string>
+    <string name="se_g_res_pic_t">আপনার ছবি</string>
+    <string name="se_g_res_pic">পাওয়া প্রতিটি প্লেট তার নম্বরসহ চিহ্নিত। সবুজ = নিশ্চিত, হলুদ = সম্ভাব্য, লাল = নিজে মিলিয়ে দেখুন।</string>
+    <string name="se_g_res_plate_t">প্লেট ও নম্বর</string>
+    <string name="se_g_res_plate">প্লেটের ছবি আর ফোন যা পড়েছে। এটি এরই মধ্যে রেকর্ডে সংরক্ষিত।</string>
+    <string name="se_g_res_share">যেকোনো অ্যাপে একটি ইমেজ কার্ড (মূল ছবি, প্লেটের ছবি, নম্বর, তারিখ ও সময়) পাঠায়।</string>
+    <string name="se_g_res_next_t">পরের ছবি</string>
+    <string name="se_g_res_next">আরেকটি পড়ুন।</string>
+
+    <!-- Video -->
+    <string name="se_vid_title">ভিডিও</string>
+    <string name="se_vid_frame_desc">যে ভিডিও ফ্রেমটি পড়া হচ্ছে</string>
+    <string name="se_vid_opening">ভিডিও খোলা হচ্ছে…</string>
+    <string name="se_vid_rule">প্রতি সেকেন্ডে ৪টি ফ্রেম পড়া হয়। ৩টি ফ্রেম একমত হলে প্লেট সংরক্ষণ হয়।</string>
+    <string name="se_vid_stop">থামান</string>
+    <string name="se_vid_found">পাওয়া প্লেট</string>
+    <string name="se_vid_reading">%1$s পড়া হচ্ছে</string>
+    <string name="se_vid_open_failed">এই ভিডিওটি খোলা যায়নি: %1$s</string>
+    <string name="se_vid_progress">%3$d:%4$02d-এর মধ্যে %1$d:%2$02d পড়া হচ্ছে</string>
+    <plurals name="se_vid_saved">
+        <item quantity="one">%1$dটি প্লেট সংরক্ষিত</item>
+        <item quantity="other">%1$dটি প্লেট সংরক্ষিত</item>
+    </plurals>
+    <string name="se_vid_left">আনুমানিক %1$d সেকেন্ড বাকি</string>
+    <string name="se_vid_done">শেষ</string>
+    <string name="se_vid_stopped">থামানো হয়েছে</string>
+    <string name="se_vid_none">কোনো প্লেট নিশ্চিত হয়নি। ভিডিওতে প্লেট যথেষ্ট বড় ও পরিষ্কার হতে হবে, আর ৩টি ফ্রেমে দেখা যেতে হবে।</string>
+    <string name="se_vid_kept">ভিডিও ফ্রেমসহ রেকর্ডে সংরক্ষিত।</string>
+    <string name="se_vid_try_other">অন্য একটি ভিডিও চেষ্টা করুন (MP4 সবচেয়ে ভালো চলে)।</string>
+    <string name="se_g_vid_frame_t">ভিডিও ফ্রেম</string>
+    <string name="se_g_vid_frame">এই ফোনে প্রতি সেকেন্ডে ৪টি ফ্রেম পড়া হয়। বাক্সগুলো ফ্রেমের প্লেট দেখায়।</string>
+    <string name="se_g_vid_progress_t">অগ্রগতি</string>
+    <string name="se_g_vid_progress">৩টি ফ্রেম একমত হলে প্লেট সংরক্ষণ হয়, ভিডিওর প্রতি ১০ সেকেন্ডে একবার। যেকোনো সময় থামাতে পারেন: যা পাওয়া গেছে তা সংরক্ষিত থাকে।</string>
+
+    <!-- Records -->
+    <string name="se_rec_search_hint">প্লেট খুঁজুন (বাংলা বা ইংরেজিতে)</string>
+    <string name="se_rec_export">এক্সপোর্ট</string>
+    <string name="se_rec_empty">এখনো কোনো প্লেট সংরক্ষণ হয়নি।\nআপনার পড়া প্লেট ছবিসহ এখানে থাকে।</string>
+    <string name="se_rec_empty_q">“%1$s”-এর সাথে কোনো সংরক্ষিত প্লেট মেলেনি।</string>
+    <plurals name="se_rec_count">
+        <item quantity="one">%1$dটি সংরক্ষিত প্লেট</item>
+        <item quantity="other">%1$dটি সংরক্ষিত প্লেট</item>
+    </plurals>
+    <string name="se_rec_match">%2$dটির মধ্যে %1$dটি প্লেট “%3$s”-এর সাথে মেলে</string>
+    <string name="se_rec_delete_all_btn">সব রেকর্ড মুছুন</string>
+    <string name="se_rec_nothing">এক্সপোর্ট করার মতো এখনো কিছু নেই</string>
+    <string name="se_rec_what_all">সব %1$dটি প্লেট</string>
+    <string name="se_rec_what_q">“%2$s”-এর সাথে মেলা %1$dটি প্লেট</string>
+    <string name="se_rec_export_t">CSV হিসেবে এক্সপোর্ট</string>
+    <string name="se_rec_export_msg">plates.csv, results.html আর ছবিসহ একটি zip (%1$s)। প্রতিটি সারিতে থাকে প্লেট নম্বর, তারিখ, সময়, আর zip-এর ভেতরে তার প্লেটের ছবি ও মূল ছবির নাম। zip খুলে results.html ব্রাউজারে খুললে ছবিসহ সব প্লেট দেখা যাবে।</string>
+    <string name="se_rec_share_dots">শেয়ার…</string>
+    <string name="se_rec_save_phone">ফোনে সংরক্ষণ</string>
+    <string name="se_rec_exporting">এক্সপোর্ট হচ্ছে…</string>
+    <string name="se_rec_export_text">Street Eye এক্সপোর্ট: %1$dটি প্লেট (CSV + ছবি)।</string>
+    <string name="se_rec_share_export">এক্সপোর্ট শেয়ার করুন</string>
+    <string name="se_rec_saved_files">Files অ্যাপে সংরক্ষিত:\n%1$s</string>
+    <string name="se_rec_saved_app">এই ফোনে অ্যাপের ফোল্ডারে সংরক্ষিত (ফাইল ম্যানেজার বা USB কেবল দিয়ে খোলা যায়):\n%1$s</string>
+    <string name="se_rec_ready">এক্সপোর্ট প্রস্তুত</string>
+    <string name="se_rec_ready_msg">%1$dটি প্লেট, %2$dটি প্লেটের ছবি আর %3$dটি মূল ছবি।\n\n%4$s</string>
+    <string name="se_rec_export_failed">এক্সপোর্ট করা যায়নি: %1$s</string>
+    <string name="se_rec_del_t">সব রেকর্ড মুছবেন?</string>
+    <string name="se_rec_del_msg">সব %1$dটি সংরক্ষিত প্লেট আর তাদের ছবি এই ফোন থেকে মুছে যাবে। এটি আর ফেরানো যাবে না। দরকার হলে আগে এক্সপোর্ট করুন।</string>
+    <string name="se_rec_del_btn">সব মুছুন</string>
+    <string name="se_rec_deleted">সব রেকর্ড মুছে ফেলা হয়েছে</string>
+    <string name="se_g_rec_search_t">খুঁজুন</string>
+    <string name="se_g_rec_search">প্লেট নম্বরের কিছু অংশ লিখুন, বাংলা বা ইংরেজি অক্ষরে।</string>
+    <string name="se_g_rec_export">plates.csv, একটি results.html পাতা আর সব ছবি দিয়ে একটি zip বানায়। ফোনে সংরক্ষণ করুন বা শেয়ার করুন।</string>
+    <string name="se_g_rec_row_t">একটি সংরক্ষিত প্লেট</string>
+    <string name="se_g_rec_row">প্লেটের ছবি, নম্বর, তারিখ, সময় আর কোথা থেকে এসেছে। বিন্দুটি অবস্থা দেখায়: সবুজ নিশ্চিত, হলুদ সম্ভাব্য, লাল নিজে মিলিয়ে দেখুন। খুলতে চাপ দিন।</string>
+    <string name="se_g_rec_empty_t">আপনার প্লেট</string>
+    <string name="se_g_rec_empty">ক্যামেরা বা গ্যালারি থেকে পড়া প্লেট এখানে দেখাবে।</string>
+
+    <!-- one record -->
+    <string name="se_rd_title">প্লেট রেকর্ড</string>
+    <string name="se_rd_title_n">প্লেট রেকর্ড %1$d</string>
+    <string name="se_rd_edited">আপনি ঠিক করেছেন</string>
+    <string name="se_rd_save_card">ইমেজ কার্ড সংরক্ষণ</string>
+    <string name="se_rd_copy">নম্বর কপি</string>
+    <string name="se_rd_edit">নম্বর ঠিক করুন</string>
+    <string name="se_rd_gone">এই রেকর্ডটি মুছে ফেলা হয়েছে</string>
+    <string name="se_rd_date">তারিখ</string>
+    <string name="se_rd_time">সময়</string>
+    <string name="se_rd_source">উৎস</string>
+    <string name="se_rd_file">ফাইল</string>
+    <string name="se_rd_reading">পড়া</string>
+    <string name="se_rd_night">রাতের পড়া (১৮:০০ থেকে ০৬:০০)</string>
+    <string name="se_rd_engine_read">ইঞ্জিন পড়েছে</string>
+    <string name="se_rd_making">ইমেজ কার্ড তৈরি হচ্ছে…</string>
+    <string name="se_rd_share_plate">প্লেট %1$s শেয়ার করুন</string>
+    <string name="se_rd_card_failed">কার্ড তৈরি করা যায়নি: %1$s</string>
+    <string name="se_rd_card_saved">ইমেজ কার্ড সংরক্ষিত</string>
+    <string name="se_rd_card_saved_msg">%1$s-এ সংরক্ষিত।\nএতে আছে মূল ছবি, প্লেটের ছবি, নম্বর আর তারিখ ও সময়।</string>
+    <string name="se_rd_share_card">ইমেজ কার্ড শেয়ার করুন</string>
+    <string name="se_rd_save_failed">কার্ড সংরক্ষণ করা যায়নি: %1$s</string>
+    <string name="se_rd_edit_t">প্লেট নম্বর ঠিক করুন</string>
+    <string name="se_rd_edit_msg">প্লেটে যেমন লেখা তেমন নম্বরটি (বাংলায়) লিখুন, যেমন ঢাকা মেট্রো-গ ১২-৩৪৫৬। ইঞ্জিনের পড়া CSV-তে রাখা থাকে।</string>
+    <string name="se_rd_del_t">এই প্লেটটি মুছবেন?</string>
+    <string name="se_rd_del_msg">প্লেট %1$s আর তার প্লেটের ছবি এই ফোন থেকে মুছে যাবে (অন্য কোনো প্লেট ব্যবহার না করলে মূল ছবিও)। এটি আর ফেরানো যাবে না।</string>
+    <string name="se_rd_picture">ছবি</string>
+    <string name="se_rd_blurry_val">ঝাপসা (ঝাপসা ফ্রেম থেকে সংরক্ষিত)</string>
+    <string name="se_cam_replaced">ঝাপসাটির বদলে সংরক্ষিত</string>
+    <string name="se_rd_deleted">মুছে ফেলা হয়েছে</string>
+    <string name="se_g_rd_orig">যে পুরো ছবি থেকে প্লেটটি পড়া হয়েছে, প্লেটটি সোনালি রঙে চিহ্নিত।</string>
+    <string name="se_g_rd_plate_t">প্লেট, নম্বর, তারিখ ও সময়</string>
+    <string name="se_g_rd_plate">অবস্থা: নিশ্চিত (রিডারগুলো একমত), সম্ভাব্য, বা নিজে মিলিয়ে দেখুন (প্লেটের ছবি দেখুন)।</string>
+    <string name="se_g_rd_share">মূল ছবি, প্লেটের ছবি, নম্বর, তারিখ ও সময়সহ একটি ইমেজ কার্ড পাঠায়।</string>
+    <string name="se_g_rd_card">একই কার্ড ফোনের গ্যালারিতে (Pictures/StreetEye) সংরক্ষণ করে।</string>
+    <string name="se_g_rd_edit">ভুল পড়া ঠিক করুন। ইঞ্জিনের প্রথম পড়া CSV-তে রাখা থাকে।</string>
+
+    <!-- the image card -->
+    <string name="se_card_sub">নম্বর প্লেট রেকর্ড</string>
+    <string name="se_card_no">নং %1$06d</string>
+    <string name="se_card_plate">প্লেট নম্বর</string>
+    <string name="se_card_edited">ব্যবহারকারী ঠিক করেছেন</string>
+    <string name="se_card_date">তারিখ</string>
+    <string name="se_card_time">সময়</string>
+    <string name="se_card_source">উৎস</string>
+    <string name="se_card_footer">Street Eye (BanglaLPR V5 ইঞ্জিন) দিয়ে ফোনে পড়া। পড়া ভুল হতে পারে।</string>
+    <string name="se_card_share_text">প্লেট %1$s (%2$s), %3$s, %4$s। Street Eye দিয়ে পড়া, শিক্ষার্থীদের গবেষণা প্রোটোটাইপ (NSU CSE498R)।</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye: navy + gold, from the logo (shield navy, banner gold #FFCC4D, eye cyan) -->
+<resources>
+    <color name="se_navy_950">#051428</color>
+    <color name="se_navy_900">#0B1F3F</color>
+    <color name="se_navy_800">#12305E</color>
+    <color name="se_navy_700">#1C4382</color>
+    <color name="se_navy_100">#E4EAF5</color>
+    <color name="se_gold">#FFCC4D</color>
+    <color name="se_gold_dark">#E0A526</color>
+    <color name="se_gold_text">#8A5D00</color>
+    <color name="se_gold_soft">#FFF4D6</color>
+    <color name="se_cyan">#3DD6F5</color>
+    <color name="se_bg">#F2F4F9</color>
+    <color name="se_card">#FFFFFF</color>
+    <color name="se_ink">#0E1A33</color>
+    <color name="se_muted">#5A6A86</color>
+    <color name="se_line">#DCE2ED</color>
+    <color name="se_ok">#1E9E62</color>
+    <color name="se_ok_soft">#E1F4EA</color>
+    <color name="se_warn">#B7790A</color>
+    <color name="se_warn_soft">#FFF1D4</color>
+    <color name="se_bad">#D23B4A</color>
+    <color name="se_bad_soft">#FBE4E7</color>
+    <color name="se_scrim">#B3051428</color>
+</resources>

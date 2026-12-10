@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="StreetEye" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/se_navy_900</item>
+        <item name="android:colorPrimaryDark">@color/se_navy_950</item>
+        <item name="android:colorAccent">@color/se_gold_dark</item>
+        <item name="android:colorControlActivated">@color/se_navy_800</item>
+        <item name="android:statusBarColor">@color/se_navy_950</item>
+        <item name="android:navigationBarColor">@color/se_navy_950</item>
+        <item name="android:windowBackground">@color/se_bg</item>
+        <item name="android:textColorPrimary">@color/se_ink</item>
+        <item name="android:textColorSecondary">@color/se_muted</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+    <!-- shown by Android before any app code runs: the navy screen with the logo, so the start feels instant -->
+    <style name="StreetEye.Launch">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="SE" />
+    <style name="SE.Title">
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/se_ink</item>
+    </style>
+    <style name="SE.Body">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/se_muted</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+    </style>
+    <style name="SE.Button">
+        <item name="android:layout_height">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textColor">@color/se_navy_950</item>
+        <item name="android:background">@drawable/btn_gold</item>
+        <item name="android:paddingLeft">20dp</item>
+        <item name="android:paddingRight">20dp</item>
+    </style>
+    <style name="SE.Button.Navy">
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:background">@drawable/btn_navy</item>
+    </style>
+    <style name="SE.Button.Outline">
+        <item name="android:textColor">@color/se_navy_800</item>
+        <item name="android:background">@drawable/btn_outline</item>
+    </style>
+    <style name="SE.Card">
+        <item name="android:background">@drawable/card</item>
+        <item name="android:elevation">1dp</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="SE.Nav">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+    </style>
+    <style name="SE.NavIcon">
+        <item name="android:layout_width">56dp</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:tint">@color/se_muted</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="SE.NavText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/se_muted</item>
+    </style>
+    <!-- navy top bar of inner pages -->
+    <style name="SE.TopBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">60dp</item>
+        <item name="android:background">@drawable/bg_topbar</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:elevation">4dp</item>
+    </style>
+    <style name="SE.TopIcon">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:tint">@android:color/white</item>
+        <item name="android:background">@drawable/ripple_round</item>
+    </style>
+    <style name="SE.TopTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="SE.Section">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/se_muted</item>
+    </style>
+    <style name="SE.Chip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingLeft">10dp</item>
+        <item name="android:paddingRight">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <!-- Home buttons (10 Dec 2026): Live camera, Take photo, From gallery. Wrap-content height: the texts keep a fixed
+         number of lines, so the two small tiles are always the same height. -->
+    <style name="SE.Tile">
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">170dp</item>
+        <item name="android:elevation">4dp</item>
+        <item name="android:foreground">@drawable/tile_ripple</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+    </style>
+    <style name="SE.TileBlob">
+        <item name="android:layout_width">130dp</item>
+        <item name="android:layout_height">130dp</item>
+        <item name="android:layout_gravity">bottom|start</item>
+        <item name="android:translationX">-36dp</item>
+        <item name="android:translationY">50dp</item>
+        <item name="android:background">@drawable/tile_blob</item>
+    </style>
+    <style name="SE.TileIcon">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_gravity">bottom|start</item>
+        <item name="android:layout_marginStart">18dp</item>
+        <item name="android:layout_marginBottom">16dp</item>
+        <item name="android:tint">#F2FFFFFF</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="SE.TileTexts">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:paddingTop">15dp</item>
+        <item name="android:paddingBottom">78dp</item>
+    </style>
+    <style name="SE.TileTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="SE.TileText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:textSize">12.5sp</item>
+        <item name="android:textColor">#D9FFFFFF</item>
+        <item name="android:minLines">2</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+    <style name="SE.TileGo">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_gravity">bottom|end</item>
+        <item name="android:layout_margin">14dp</item>
+        <item name="android:background">@drawable/tile_round</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:src">@drawable/ic_arrow_right</item>
+        <item name="android:tint">@color/se_gold</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:duplicateParentState">true</item>
+    </style>
+    <style name="SE.Mode">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minWidth">96dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@android:color/white</item>
+    </style>
+</resources>

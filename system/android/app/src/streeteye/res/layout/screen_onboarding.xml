@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_navy_gradient">
+    <LinearLayout android:id="@+id/ob_art" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_marginBottom="300dp" android:gravity="center" android:orientation="vertical">
+        <FrameLayout android:layout_width="230dp" android:layout_height="230dp" android:background="@drawable/soft_circle">
+            <ImageView android:id="@+id/ob_logo" android:layout_width="200dp" android:layout_height="200dp"
+                android:layout_gravity="center" android:src="@drawable/se_logo" android:importantForAccessibility="no" />
+            <ImageView android:id="@+id/ob_icon" android:layout_width="120dp" android:layout_height="120dp"
+                android:layout_gravity="center" android:background="@drawable/gold_circle" android:padding="28dp"
+                android:tint="@color/se_navy_900" android:visibility="gone" android:importantForAccessibility="no" />
+        </FrameLayout>
+    </LinearLayout>
+    <!-- the other language (English <-> Bangla); English is the default -->
+    <TextView android:id="@+id/ob_lang" android:layout_width="wrap_content" android:layout_height="40dp"
+        android:layout_gravity="start|top" android:layout_marginTop="12dp" android:layout_marginStart="14dp" android:gravity="center"
+        android:drawableStart="@drawable/ic_language_small" android:drawablePadding="6dp"
+        android:paddingLeft="12dp" android:paddingRight="14dp" android:text="@string/se_ob_lang" android:textColor="#E6FFFFFF"
+        android:textSize="14.5sp" android:textStyle="bold" android:background="@drawable/pill_status" />
+    <TextView android:id="@+id/ob_skip" android:layout_width="wrap_content" android:layout_height="48dp"
+        android:layout_gravity="end|top" android:layout_marginTop="8dp" android:layout_marginEnd="8dp" android:gravity="center"
+        android:paddingLeft="16dp" android:paddingRight="16dp" android:text="@string/se_skip" android:textColor="#E6FFFFFF"
+        android:textSize="15sp" android:textStyle="bold" android:background="@drawable/ripple_round" />
+    <LinearLayout android:id="@+id/ob_sheet" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:background="@drawable/sheet_top" android:minHeight="300dp"
+        android:orientation="vertical" android:paddingLeft="24dp" android:paddingRight="24dp" android:paddingTop="26dp" android:paddingBottom="24dp">
+        <LinearLayout android:id="@+id/ob_dots" android:layout_width="wrap_content" android:layout_height="8dp"
+            android:orientation="horizontal" />
+        <TextView android:id="@+id/ob_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:textColor="@color/se_ink" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:id="@+id/ob_text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:layout_marginTop="10dp" android:minHeight="96dp" android:textSize="15.5sp" style="@style/SE.Body" />
+        <TextView android:id="@+id/ob_note" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:background="@drawable/note_gold" android:padding="10dp"
+            android:text="@string/se_disclaimer" android:textColor="@color/se_gold_text" android:textSize="12.5sp" />
+        <Button android:id="@+id/ob_next" style="@style/SE.Button" android:layout_width="match_parent" android:layout_marginTop="16dp" android:text="@string/se_next" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/se_bg">
+    <FrameLayout android:id="@+id/container" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:id="@+id/nav" android:layout_width="match_parent" android:layout_height="64dp"
+        android:background="@android:color/white" android:elevation="10dp" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/nav_home" style="@style/SE.Nav">
+            <ImageView android:id="@+id/nav_home_icon" style="@style/SE.NavIcon" android:src="@drawable/ic_home" />
+            <TextView android:id="@+id/nav_home_text" style="@style/SE.NavText" android:text="@string/se_nav_home" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_records" style="@style/SE.Nav">
+            <ImageView android:id="@+id/nav_records_icon" style="@style/SE.NavIcon" android:src="@drawable/ic_records" />
+            <TextView android:id="@+id/nav_records_text" style="@style/SE.NavText" android:text="@string/se_records" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/nav_about" style="@style/SE.Nav">
+            <ImageView android:id="@+id/nav_about_icon" style="@style/SE.NavIcon" android:src="@drawable/ic_book" />
+            <TextView android:id="@+id/nav_about_text" style="@style/SE.NavText" android:text="@string/se_nav_about" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- light ripple drawn over a Home button while it is pressed -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#38FFFFFF">
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="26dp" />
+        </shape>
+    </item>
+</ripple>

@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 splash icon box is 240 dp, masked to a 160 dp circle: keep the badge inside it -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:drawable="@drawable/se_logo" android:inset="44dp" />

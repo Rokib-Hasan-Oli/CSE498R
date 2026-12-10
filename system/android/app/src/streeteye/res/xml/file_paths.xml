@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FileProvider folders (the provider is not exported; another app gets one file only when the user shares it):
+     share/ = image cards and export zips for the share sheet; image_cards/ = copies the user saved on Android 9 or
+     older; StreetEye/ = the app-private records folder (files/StreetEye), for sharing one plate picture. -->
+<paths>
+    <cache-path name="share" path="share/" />
+    <external-files-path name="copies" path="image_cards/" />
+    <files-path name="records_int" path="StreetEye/" />
+</paths>

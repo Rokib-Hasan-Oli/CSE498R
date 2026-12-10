@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout style="@style/SE.TopBar">
+        <ImageView android:id="@+id/rd_back" style="@style/SE.TopIcon" android:src="@drawable/ic_back" android:contentDescription="@string/se_back" />
+        <TextView android:id="@+id/rd_title" style="@style/SE.TopTitle" android:text="@string/se_rd_title" />
+        <ImageView android:id="@+id/rd_info" style="@style/SE.TopIcon" android:src="@drawable/ic_info" android:contentDescription="@string/se_guide_desc" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <ImageView android:id="@+id/rd_original" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:adjustViewBounds="true" android:background="@drawable/img_frame" android:maxHeight="360dp" android:minHeight="160dp"
+                android:padding="4dp" android:scaleType="fitCenter" android:contentDescription="@string/se_original_picture" />
+            <LinearLayout android:id="@+id/rd_plate_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="16dp">
+                <ImageView android:id="@+id/rd_crop" android:layout_width="match_parent" android:layout_height="92dp"
+                    android:background="@drawable/img_frame" android:padding="6dp" android:scaleType="fitCenter" android:contentDescription="@string/se_plate_picture" />
+                <TextView android:id="@+id/rd_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:textColor="@color/se_ink" android:textSize="26sp" android:textStyle="bold" android:textIsSelectable="true" />
+                <TextView android:id="@+id/rd_en" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:fontFamily="monospace" android:textColor="@color/se_muted" android:textSize="14sp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                    <TextView android:id="@+id/rd_status" style="@style/SE.Chip" />
+                    <TextView android:id="@+id/rd_edited" style="@style/SE.Chip" android:layout_marginStart="6dp" android:background="@drawable/gold_pill"
+                        android:text="@string/se_rd_edited" android:textColor="@color/se_navy_950" android:visibility="gone" />
+                </LinearLayout>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/se_line" />
+                <LinearLayout android:id="@+id/rd_facts" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+            <LinearLayout android:id="@+id/rd_actions" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="14dp" android:orientation="vertical">
+                <Button android:id="@+id/rd_share" style="@style/SE.Button" android:layout_width="match_parent" android:text="@string/se_share" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                    <Button android:id="@+id/rd_card" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_weight="1" android:text="@string/se_rd_save_card" android:textSize="14.5sp" />
+                    <Button android:id="@+id/rd_copy" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_marginStart="10dp" android:text="@string/se_rd_copy" android:textSize="14.5sp" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal">
+                    <Button android:id="@+id/rd_edit" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_weight="1" android:text="@string/se_rd_edit" android:textSize="14.5sp" />
+                    <Button android:id="@+id/rd_delete" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_marginStart="10dp" android:text="@string/se_delete" android:textColor="@color/se_bad" android:textSize="14.5sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

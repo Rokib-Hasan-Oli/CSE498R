@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- same navy and logo position as launch_background, so the start looks like one screen -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_navy_gradient">
+    <ImageView android:id="@+id/splash_logo" android:layout_width="220dp" android:layout_height="220dp"
+        android:layout_gravity="center" android:src="@drawable/se_logo" android:contentDescription="@string/se_logo_desc" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center"
+        android:layout_marginTop="190dp" android:gravity="center_horizontal" android:orientation="vertical">
+        <TextView android:id="@+id/splash_tag" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/se_tagline" android:textColor="@color/se_gold" android:textSize="15sp" android:letterSpacing="0.04" />
+        <ProgressBar android:id="@+id/splash_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="140dp" android:layout_height="4dp" android:layout_marginTop="18dp"
+            android:indeterminate="true" android:indeterminateTint="@color/se_gold" />
+    </LinearLayout>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+        android:layout_marginBottom="28dp" android:gravity="center" android:paddingLeft="32dp" android:paddingRight="32dp"
+        android:text="@string/se_disclaimer" android:textColor="#B3FFFFFF" android:textSize="12sp" />
+</FrameLayout>

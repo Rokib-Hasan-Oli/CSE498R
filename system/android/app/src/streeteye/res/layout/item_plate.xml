@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- one plate in a result (photo / gallery / video) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+    android:background="@drawable/card" android:elevation="1dp" android:orientation="vertical" android:padding="14dp">
+    <ImageView android:id="@+id/pl_crop" android:layout_width="match_parent" android:layout_height="86dp"
+        android:background="@drawable/img_frame" android:padding="6dp" android:scaleType="fitCenter" android:contentDescription="@string/se_plate_picture" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/pl_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textColor="@color/se_ink" android:textSize="23sp" android:textStyle="bold" android:textIsSelectable="true" />
+            <TextView android:id="@+id/pl_en" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:fontFamily="monospace" android:textColor="@color/se_muted" android:textSize="13sp" />
+        </LinearLayout>
+        <TextView android:id="@+id/pl_status" style="@style/SE.Chip" android:layout_marginStart="8dp" />
+    </LinearLayout>
+    <TextView android:id="@+id/pl_saved" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:textColor="@color/se_ok" android:textSize="12.5sp" android:textStyle="bold" />
+    <LinearLayout android:id="@+id/pl_actions" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:orientation="horizontal">
+        <Button android:id="@+id/pl_share" style="@style/SE.Button" android:layout_width="0dp" android:layout_height="46dp"
+            android:layout_weight="1" android:drawableStart="@drawable/ic_share_navy" android:text="@string/se_share" android:textSize="14.5sp" />
+        <Button android:id="@+id/pl_open" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_height="46dp"
+            android:layout_marginStart="10dp" android:layout_weight="1" android:text="@string/se_open_record" android:textSize="14.5sp" />
+    </LinearLayout>
+</LinearLayout>

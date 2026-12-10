@@ -1,0 +1,337 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye: every text on screen. English is the default; values-bn/strings.xml holds the Bangla (About > Language).
+     Plate numbers, the CSV file and file names are not translated. -->
+<resources>
+    <!-- the same in both languages -->
+    <string name="se_brand" translatable="false">Street Eye</string>
+    <string name="se_lang_title" translatable="false">Language · ভাষা</string>
+    <string name="se_lang_en" translatable="false">English</string>
+    <string name="se_lang_bn" translatable="false">বাংলা</string>
+    <string name="se_faculty" translatable="false">Dr. Md. Mansur ul Mulk (MSLK)</string>
+
+    <!-- general -->
+    <string name="se_tagline">Bangla number plate reader</string>
+    <string name="se_disclaimer">Student research prototype (NSU CSE498R)</string>
+    <string name="se_logo_desc">Street Eye logo</string>
+    <string name="se_guide_desc">Guide for this page</string>
+    <string name="se_back">Back</string>
+    <string name="se_skip">Skip</string>
+    <string name="se_next">Next</string>
+    <string name="se_got_it">Got it</string>
+    <string name="se_step_of">%1$d of %2$d</string>
+    <string name="se_share">Share</string>
+    <string name="se_cancel">Cancel</string>
+    <string name="se_done">Done</string>
+    <string name="se_save">Save</string>
+    <string name="se_delete">Delete</string>
+    <string name="se_could_not_read">(could not read)</string>
+    <string name="se_plate_picture">Plate picture</string>
+    <string name="se_original_picture">Original picture</string>
+    <string name="se_live_camera">Live camera</string>
+    <string name="se_take_photo">Take photo</string>
+    <string name="se_from_gallery">From gallery</string>
+    <string name="se_records">Records</string>
+    <string name="se_open_records">Open Records</string>
+    <string name="se_night_reading">night reading</string>
+    <string name="se_share_failed">Share failed: %1$s</string>
+    <string name="se_copied">Copied: %1$s</string>
+    <string name="se_cam_perm_toast">Allow the camera in Android settings to scan plates</string>
+    <string name="se_no_gallery">No gallery app found: %1$s</string>
+    <string name="se_engine_preparing">Preparing the reading engine…</string>
+    <string name="se_engine_failed">The reading engine failed to load: %1$s</string>
+
+    <!-- bottom bar -->
+    <string name="se_nav_home">Home</string>
+    <string name="se_nav_about">About</string>
+
+    <!-- status and source of a plate (the CSV keeps its own English words) -->
+    <string name="se_status_verified">Verified</string>
+    <string name="se_status_likely">Likely</string>
+    <string name="se_status_review">Check manually</string>
+    <string name="se_src_live">Live camera</string>
+    <string name="se_src_photo">Camera photo</string>
+    <string name="se_src_gallery">Gallery photo</string>
+    <string name="se_src_video">Gallery video</string>
+    <string name="se_src_shared">Shared to the app</string>
+
+    <!-- Home -->
+    <string name="se_home_engine_ready">"●  Engine ready  ·  works offline"</string>
+    <string name="se_home_engine_loading">"●  Preparing the reading engine…"</string>
+    <string name="se_home_today">Plates today</string>
+    <string name="se_home_total">Saved plates</string>
+    <string name="se_home_read">Read a plate</string>
+    <string name="se_home_live_text">Point at vehicles. Plates are read and saved by themselves.</string>
+    <string name="se_home_photo_text">One picture, read at once</string>
+    <string name="se_home_gallery_text">A photo or a video</string>
+    <string name="se_home_recent">Recent plates</string>
+    <string name="se_home_see_all">See all</string>
+    <string name="se_home_empty">No plates yet. Start with Live camera, or read a photo.</string>
+    <string name="se_g_home_live">Point the phone at vehicles. Each plate is read on the phone and saved by itself once 2 Verified frames (or 3 frames) agree.</string>
+    <string name="se_g_home_photo">Take one picture. Every plate in it is read and saved at once.</string>
+    <string name="se_g_home_gallery">Pick a photo or a video you already have. Videos are read frame by frame.</string>
+    <string name="se_g_home_offline_t">Works offline</string>
+    <string name="se_g_home_offline">The reading engine runs on this phone. It is ready a few seconds after the app opens.</string>
+    <string name="se_g_home_recent">Your last saved plates. Tap one to see its pictures, share it or export it.</string>
+    <string name="se_g_home_records">All saved plates, with search, CSV export and image cards.</string>
+    <string name="se_g_home_help_t">Need help?</string>
+    <string name="se_g_home_help">Tap the i button on any page to see its guide again.</string>
+
+    <!-- welcome pages -->
+    <string name="se_ob_t1">Welcome to Street Eye</string>
+    <string name="se_ob_t2">Three ways to read a plate</string>
+    <string name="se_ob_t3">Every plate is saved</string>
+    <string name="se_ob_t4">Share or export</string>
+    <string name="se_ob_x1">Read Bangladeshi number plates with your phone. Everything runs on this phone, with no internet.</string>
+    <string name="se_ob_x2">Live camera reads plates while you point the phone. Take photo reads one picture. From gallery reads a photo or a video you already have.</string>
+    <string name="se_ob_x3">Each plate is kept with the original picture, the plate picture, the plate number, and the date and time. Find them all in Records.</string>
+    <string name="se_ob_x4">Send one plate as an image card, or export all plates as a CSV file with their pictures. Tap the i button on any page for a short guide to that page.</string>
+    <string name="se_ob_start">Get started</string>
+    <!-- the welcome page's language button shows the other language -->
+    <string name="se_ob_lang">বাংলা</string>
+
+    <!-- About -->
+    <string name="se_about_title">About and user manual</string>
+    <string name="se_version">Version %1$s</string>
+    <string name="se_about_what">What it does</string>
+    <string name="se_about_what_text">Street Eye reads Bangladeshi number plates (Bangla script) with the phone camera, from a photo, or from a photo or video in the gallery. Each plate it reads is saved on the phone with the original picture, the plate picture, the plate number and the date and time. You can share one plate as an image card, or export all plates as a CSV file with their pictures.\n\nEverything runs on this phone. The app has no internet permission, so pictures and plates never leave the phone unless you share them.</string>
+    <string name="se_about_how">How to use</string>
+    <string name="se_man_t1">1. Live camera</string>
+    <string name="se_man_x1">On Home tap Live camera and point the back camera at a vehicle. Each plate gets a box with its number. A plate is saved when 2 sharp frames read it as Verified (1/2, then a tick), or when 3 sharp frames read the same text (1/3, 2/3); the phone vibrates. A plate seen only in blurry frames is saved marked blurry after 2 Verified readings, and a sharp Verified reading of the same plate within 2 minutes replaces that blurry record. The same plate is saved at most once every 10 seconds. The button at the bottom pauses scanning. The camera button on the side takes a photo while Live goes on: the photo is read like Take photo and its plates are saved with it.</string>
+    <string name="se_man_t2">2. Take photo</string>
+    <string name="se_man_x2">Tap Take photo (or switch the camera to Photo) and tap the round button. Every plate in the picture is read and saved, and you see the picture with the plates marked.</string>
+    <string name="se_man_t3">3. From gallery</string>
+    <string name="se_man_x3">Pick a photo or a video. A photo is read like a camera photo. A video is read 4 frames a second; a plate is saved when 3 frames agree. You can stop at any time. You can also share a picture from another app to Street Eye.</string>
+    <string name="se_man_t4">4. Records</string>
+    <string name="se_man_x4">Every saved plate with its plate picture, number, date and time. Search by number. Open a plate to see the original picture, edit a wrong number, or delete it.</string>
+    <string name="se_man_t5">5. Share and export</string>
+    <string name="se_man_x5">On a plate: Share sends one image card (original picture, plate picture, number, date and time) with any app; Save image card puts it in the gallery. On Records: Export makes one zip with plates.csv, a results.html page (open it in a browser) and all pictures, saved to Download/StreetEye or shared.</string>
+    <string name="se_man_t6">6. Page guides</string>
+    <string name="se_man_x6">Tap the i button at the top of any page to see what each part of that page does.</string>
+    <string name="se_man_t7">7. Language</string>
+    <string name="se_man_x7">Choose English or বাংলা under Language on this page. English is the default; the app keeps your choice. Plate numbers and the CSV file are the same in both.</string>
+    <string name="se_about_tips">Tips for good results</string>
+    <string name="se_about_tips_text">• Stand 2 to 4 m from the plate and hold the phone still for a moment.\n• The plate should be sharp and not too small in the picture. Live camera zooms in by itself on far plates.\n• At night, Live camera turns the phone light on by itself in a dark scene. You can also tap the light button.\n• Tap the picture on Live camera to focus on a spot.\n• Each plate gets a status: Verified (the readers agree), Likely (check it if it matters), or Check manually (look at the plate picture). Use Edit number on the record to fix a wrong reading.</string>
+    <string name="se_about_files">Where your files are</string>
+    <string name="se_files_saved">Saved plates: %1$s\n(plates.csv, plate_images/, original_images/; private to the app: other apps and a USB cable cannot open it. Use Export to take the plates off the phone)</string>
+    <string name="se_files_new">Exports: Download/StreetEye\nImage cards: Pictures/StreetEye</string>
+    <string name="se_files_old">Exports: Android/data/bd.nsu.streeteye/files/exports\nImage cards: Android/data/bd.nsu.streeteye/files/image_cards</string>
+    <string name="se_save_failed">Could not save the plate: the phone storage may be full.</string>
+    <string name="se_not_media">This is not a picture or a video the app can open.</string>
+    <string name="se_files_note">Deleting the app deletes the saved plates. Export them first if you need them.</string>
+    <string name="se_about_supervised">Research supervised by</string>
+    <string name="se_faculty_title">Assistant Professor, Dept. of ECE</string>
+    <string name="se_faculty_sub">North South University</string>
+    <string name="se_about_dev">Developed by</string>
+    <string name="se_about_nsu">CSE498R, North South University, Dhaka</string>
+    <string name="se_about_engine">Reading engine</string>
+    <string name="se_about_engine_text">BanglaLPR V5, the team\'s research system, unchanged: a YOLOv8n plate detector (a bigger YOLOv8s looks again when nothing is found, and a night-trained detector looks again on dark pictures), two night-trained character readers, and three helper readers (LPNR YOLO12n, SVTRv2-S and -T) when the two do not agree. Readings can be wrong: check important plates by eye.</string>
+    <string name="se_about_replay">Show the welcome guide again</string>
+    <string name="se_email_to">Email %1$s</string>
+    <string name="se_g_about_t">About Street Eye</string>
+    <string name="se_g_about">A student research prototype (NSU CSE498R).</string>
+    <string name="se_g_lang">English or বাংলা. English is the default, and the app keeps your choice.</string>
+    <string name="se_g_manual_t">User manual</string>
+    <string name="se_g_manual">Scroll down for how to use each part of the app, tips, and where your files are.</string>
+    <string name="se_g_replay_t">Welcome guide</string>
+    <string name="se_g_replay">Shows the welcome pages and every page guide again.</string>
+
+    <!-- Live camera / Photo -->
+    <string name="se_cam_light_desc">Phone light</string>
+    <string name="se_cam_tip_point">Point at a number plate and hold still</string>
+    <string name="se_cam_none_saved">No plate saved yet</string>
+    <string name="se_cam_zero">0 saved</string>
+    <plurals name="se_cam_saved">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
+    <string name="se_cam_rule">Saved when 2 Verified frames (or 3 frames) agree</string>
+    <string name="se_cam_live_scan">Live scan</string>
+    <string name="se_cam_photo">Photo</string>
+    <string name="se_cam_shutter_desc">Take photo or pause</string>
+    <string name="se_cam_reading_photo">Reading the photo…</string>
+    <string name="se_cam_resume">Resume scanning</string>
+    <string name="se_cam_pause">Pause scanning</string>
+    <string name="se_cam_no_perm">The camera is off for this app. Allow it in Android settings &gt; Apps &gt; Street Eye &gt; Permissions.</string>
+    <string name="se_cam_tip_loading">Preparing the reading engine… (a few seconds on the first start)</string>
+    <string name="se_cam_tip_photo">Fit the vehicle in the picture, then tap the button</string>
+    <string name="se_cam_tip_paused">Paused. Tap the button to go on scanning</string>
+    <string name="se_cam_error">The camera could not start on this device. You can still read photos and videos From gallery.</string>
+    <string name="se_cam_blurry">blurry</string>
+    <string name="se_cam_tap_open">tap to open</string>
+    <string name="se_cam_dark_toast">Dark scene: phone light on</string>
+    <string name="se_cam_snap">Photo</string>
+    <string name="se_cam_snap_desc">Take a photo without leaving Live</string>
+    <string name="se_cam_snap_none">No plate found in the photo.</string>
+    <plurals name="se_cam_snap_saved">
+        <item quantity="one">Photo read: %1$d plate saved</item>
+        <item quantity="other">Photo read: %1$d plates saved</item>
+    </plurals>
+    <string name="se_g_cam_snap_t">Take a photo</string>
+    <string name="se_g_cam_snap">Takes a photo while Live keeps reading. The photo is read like Take photo, and each plate in it is saved with the photo.</string>
+    <string name="se_cam_wait_engine">The reading engine is still loading, one moment</string>
+    <string name="se_cam_photo_failed">Photo failed: %1$s</string>
+    <string name="se_cam_tip_dark_nolight">Too dark and this phone has no light: move closer or use a street light</string>
+    <string name="se_cam_tip_dark">Still too dark: move closer (2 to 4 m) and keep the light on the plate</string>
+    <string name="se_cam_tip_far">The plate is far away: zooming in. Hold still</string>
+    <string name="se_cam_tip_blur">Blurry: hold the phone still</string>
+    <string name="se_cam_tip_review">Hold still: the readers do not agree yet</string>
+    <string name="se_cam_tip_found">Plate found. Hold still</string>
+    <string name="se_cam_ms">%1$.0f ms per frame</string>
+    <string name="se_cam_dark_zoom">dark zoom</string>
+    <string name="se_cam_zoom">zoom %1$.1fx</string>
+    <string name="se_cam_taking">Taking the photo…</string>
+    <string name="se_g_cam_tips_t">Tips appear here</string>
+    <string name="se_g_cam_tips">One short tip at a time: hold still, move closer, too dark. The phone light turns on by itself in the dark.</string>
+    <string name="se_g_cam_point_t">Point at a plate</string>
+    <string name="se_g_cam_point">Each plate gets a box and a count: 1/2 for a Verified reading (2 frames save it), else 1/3, 2/3 (3 frames). The phone vibrates when it is saved. A plate seen only in blurry frames is saved marked blurry; a sharp Verified reading of it replaces that record. Green = Verified, amber = Likely, red = Check manually. Tap to focus.</string>
+    <string name="se_g_cam_last_t">Last saved plate</string>
+    <string name="se_g_cam_last">The newest plate saved in this session. Tap it to open the record.</string>
+    <string name="se_g_cam_pause_t">Pause</string>
+    <string name="se_g_cam_pause">Stops reading for a moment without leaving the camera.</string>
+    <string name="se_g_cam_modes_t">Live scan or Photo</string>
+    <string name="se_g_cam_modes_live">Switch to Photo to read one picture at full detail.</string>
+    <string name="se_g_cam_light">Turn the light on or off yourself.</string>
+    <string name="se_g_cam_shoot_t">Take the photo</string>
+    <string name="se_g_cam_shoot">Tap to take a picture. Every plate in it is read on the phone and saved.</string>
+    <string name="se_g_cam_gallery">Or pick a photo or a video you already have.</string>
+    <string name="se_g_cam_modes_photo">Live scan reads plates while you point the phone.</string>
+
+    <!-- Result (one picture) -->
+    <string name="se_res_title">Result</string>
+    <string name="se_res_title_photo">Photo result</string>
+    <string name="se_res_title_picture">Picture result</string>
+    <string name="se_res_image_desc">The picture with the plates marked</string>
+    <string name="se_res_reading">Reading on this phone…</string>
+    <string name="se_res_again">Read another picture</string>
+    <string name="se_res_again_photo">Take another photo</string>
+    <string name="se_res_again_picture">Pick another picture</string>
+    <string name="se_res_wait_engine">Preparing the reading engine… the picture is read as soon as it is ready.</string>
+    <string name="se_res_failed">Could not read this picture: %1$s</string>
+    <string name="se_res_none">No plate found (read in %1$.1f s)</string>
+    <string name="se_res_hint_dark">This picture is dark. Take it again with the flash or the phone light, 2 to 4 m from the plate, or use Live camera: it turns the light on by itself.</string>
+    <string name="se_res_hint">Move closer so the plate is bigger in the picture, and keep it sharp. Plates must be Bangladeshi (Bangla script).</string>
+    <plurals name="se_res_found">
+        <item quantity="one">%1$d plate found in %2$.1f s · saved to Records</item>
+        <item quantity="other">%1$d plates found in %2$.1f s · saved to Records</item>
+    </plurals>
+    <string name="se_open_record">Open record</string>
+    <string name="se_saved_as">✓ Saved as record %1$d</string>
+    <string name="se_g_res_pic_t">Your picture</string>
+    <string name="se_g_res_pic">Every plate found is marked with its number. Green = Verified, amber = Likely, red = Check manually.</string>
+    <string name="se_g_res_plate_t">Plate and number</string>
+    <string name="se_g_res_plate">The plate picture and what the phone read. It is already saved in Records.</string>
+    <string name="se_g_res_share">Sends an image card (original picture, plate picture, number, date and time) with any app.</string>
+    <string name="se_g_res_next_t">Next picture</string>
+    <string name="se_g_res_next">Read another one.</string>
+
+    <!-- Video -->
+    <string name="se_vid_title">Video</string>
+    <string name="se_vid_frame_desc">The video frame being read</string>
+    <string name="se_vid_opening">Opening the video…</string>
+    <string name="se_vid_rule">4 frames a second are read. A plate is saved when 3 frames agree.</string>
+    <string name="se_vid_stop">Stop</string>
+    <string name="se_vid_found">Plates found</string>
+    <string name="se_vid_reading">Reading %1$s</string>
+    <string name="se_vid_open_failed">Could not open this video: %1$s</string>
+    <string name="se_vid_progress">Reading %1$d:%2$02d of %3$d:%4$02d</string>
+    <plurals name="se_vid_saved">
+        <item quantity="one">%1$d plate saved</item>
+        <item quantity="other">%1$d plates saved</item>
+    </plurals>
+    <string name="se_vid_left">about %1$d s left</string>
+    <string name="se_vid_done">Done</string>
+    <string name="se_vid_stopped">Stopped</string>
+    <string name="se_vid_none">No plate was confirmed. Plates must be big and sharp enough in the video, and seen in 3 frames.</string>
+    <string name="se_vid_kept">Saved in Records with their video frames.</string>
+    <string name="se_vid_try_other">Try another video (MP4 works best).</string>
+    <string name="se_g_vid_frame_t">The video frame</string>
+    <string name="se_g_vid_frame">4 frames a second are read on this phone. Boxes show the plates in the frame.</string>
+    <string name="se_g_vid_progress_t">Progress</string>
+    <string name="se_g_vid_progress">A plate is saved when 3 frames agree, once per 10 s of video. Stop at any time: what was found stays saved.</string>
+
+    <!-- Records -->
+    <string name="se_rec_search_hint">Search a plate (Bangla or English)</string>
+    <string name="se_rec_export">Export</string>
+    <string name="se_rec_empty">No plates saved yet.\nPlates you read are kept here, with their pictures.</string>
+    <string name="se_rec_empty_q">No saved plate matches \"%1$s\".</string>
+    <plurals name="se_rec_count">
+        <item quantity="one">%1$d saved plate</item>
+        <item quantity="other">%1$d saved plates</item>
+    </plurals>
+    <string name="se_rec_match">%1$d of %2$d plates match \"%3$s\"</string>
+    <string name="se_rec_delete_all_btn">Delete all records</string>
+    <string name="se_rec_nothing">Nothing to export yet</string>
+    <string name="se_rec_what_all">all %1$d plates</string>
+    <string name="se_rec_what_q">%1$d plates that match \"%2$s\"</string>
+    <string name="se_rec_export_t">Export as CSV</string>
+    <string name="se_rec_export_msg">One zip with plates.csv, results.html and the pictures (%1$s). Each row has the plate number, date, time and the names of its plate picture and original picture inside the zip. Unzip it and open results.html in a browser to see every plate with its pictures.</string>
+    <string name="se_rec_share_dots">Share…</string>
+    <string name="se_rec_save_phone">Save to phone</string>
+    <string name="se_rec_exporting">Exporting…</string>
+    <string name="se_rec_export_text">Street Eye export: %1$d plates (CSV + pictures).</string>
+    <string name="se_rec_share_export">Share the export</string>
+    <string name="se_rec_saved_files">Saved in the Files app:\n%1$s</string>
+    <string name="se_rec_saved_app">Saved in the app\'s folder on this phone (a file manager or a USB cable can open it):\n%1$s</string>
+    <string name="se_rec_ready">Export ready</string>
+    <string name="se_rec_ready_msg">%1$d plates, %2$d plate pictures and %3$d original pictures.\n\n%4$s</string>
+    <string name="se_rec_export_failed">Export failed: %1$s</string>
+    <string name="se_rec_del_t">Delete all records?</string>
+    <string name="se_rec_del_msg">All %1$d saved plates and their pictures are removed from this phone. This cannot be undone. Export first if you need them.</string>
+    <string name="se_rec_del_btn">Delete all</string>
+    <string name="se_rec_deleted">All records deleted</string>
+    <string name="se_g_rec_search_t">Search</string>
+    <string name="se_g_rec_search">Type part of a plate number, in Bangla or English letters.</string>
+    <string name="se_g_rec_export">Makes one zip with plates.csv, a results.html page and all the pictures. Save it to the phone or share it.</string>
+    <string name="se_g_rec_row_t">A saved plate</string>
+    <string name="se_g_rec_row">Plate picture, number, date, time and where it came from. The dot is the status: green Verified, amber Likely, red Check manually. Tap to open it.</string>
+    <string name="se_g_rec_empty_t">Your plates</string>
+    <string name="se_g_rec_empty">Plates you read with the camera or from the gallery appear here.</string>
+
+    <!-- one record -->
+    <string name="se_rd_title">Plate record</string>
+    <string name="se_rd_title_n">Plate record %1$d</string>
+    <string name="se_rd_edited">Edited by you</string>
+    <string name="se_rd_save_card">Save image card</string>
+    <string name="se_rd_copy">Copy number</string>
+    <string name="se_rd_edit">Edit number</string>
+    <string name="se_rd_gone">This record was deleted</string>
+    <string name="se_rd_date">Date</string>
+    <string name="se_rd_time">Time</string>
+    <string name="se_rd_source">Source</string>
+    <string name="se_rd_file">File</string>
+    <string name="se_rd_reading">Reading</string>
+    <string name="se_rd_night">Night reading (18:00 to 06:00)</string>
+    <string name="se_rd_engine_read">Engine read</string>
+    <string name="se_rd_making">Making the image card…</string>
+    <string name="se_rd_share_plate">Share plate %1$s</string>
+    <string name="se_rd_card_failed">Could not make the card: %1$s</string>
+    <string name="se_rd_card_saved">Image card saved</string>
+    <string name="se_rd_card_saved_msg">Saved in %1$s.\nIt holds the original picture, the plate picture, the number, and the date and time.</string>
+    <string name="se_rd_share_card">Share the image card</string>
+    <string name="se_rd_save_failed">Could not save the card: %1$s</string>
+    <string name="se_rd_edit_t">Edit the plate number</string>
+    <string name="se_rd_edit_msg">Type the number as it is on the plate (Bangla), for example ঢাকা মেট্রো-গ ১২-৩৪৫৬. The engine\'s reading is kept in the CSV.</string>
+    <string name="se_rd_del_t">Delete this plate?</string>
+    <string name="se_rd_del_msg">Plate %1$s and its plate picture are removed from this phone (the original picture too, if no other plate uses it). This cannot be undone.</string>
+    <string name="se_rd_picture">Picture</string>
+    <string name="se_rd_blurry_val">Blurry (saved from blurry frames)</string>
+    <string name="se_cam_replaced">replaced the blurry one</string>
+    <string name="se_rd_deleted">Deleted</string>
+    <string name="se_g_rd_orig">The whole picture the plate was read from, with the plate marked in gold.</string>
+    <string name="se_g_rd_plate_t">Plate, number, date and time</string>
+    <string name="se_g_rd_plate">Status: Verified (the readers agree), Likely, or Check manually (look at the plate picture).</string>
+    <string name="se_g_rd_share">Sends one image card with the original picture, plate picture, number, date and time.</string>
+    <string name="se_g_rd_card">Saves the same card in the phone\'s gallery (Pictures/StreetEye).</string>
+    <string name="se_g_rd_edit">Fix a wrong reading. The engine\'s first reading is kept in the CSV.</string>
+
+    <!-- the image card -->
+    <string name="se_card_sub">Number plate record</string>
+    <string name="se_card_no">No. %1$06d</string>
+    <string name="se_card_plate">PLATE NUMBER</string>
+    <string name="se_card_edited">edited by user</string>
+    <string name="se_card_date">DATE</string>
+    <string name="se_card_time">TIME</string>
+    <string name="se_card_source">SOURCE</string>
+    <string name="se_card_footer">Read on the phone by Street Eye (BanglaLPR V5 engine). Readings can be wrong.</string>
+    <string name="se_card_share_text">Plate %1$s (%2$s), %3$s, %4$s. Read by Street Eye, a student research prototype (NSU CSE498R).</string>
+</resources>

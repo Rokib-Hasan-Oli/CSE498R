@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Live camera and Take photo: one camera screen, switched at the bottom (like a phone camera app) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
+    <androidx.camera.view.PreviewView android:id="@+id/cam_preview" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <bd.nsu.banglalpr.streeteye.PlateOverlay android:id="@+id/cam_overlay" android:layout_width="match_parent" android:layout_height="match_parent" />
+    <View android:id="@+id/cam_flash" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#FFFFFF" android:alpha="0" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/scrim_top"
+        android:orientation="vertical" android:paddingBottom="22dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="60dp" android:gravity="center_vertical"
+            android:orientation="horizontal" android:paddingLeft="6dp" android:paddingRight="8dp">
+            <ImageView android:id="@+id/cam_back" style="@style/SE.TopIcon" android:src="@drawable/ic_back" android:contentDescription="@string/se_back" />
+            <TextView android:id="@+id/cam_title" style="@style/SE.TopTitle" android:text="@string/se_live_camera" />
+            <ImageView android:id="@+id/cam_torch" style="@style/SE.TopIcon" android:src="@drawable/ic_torch" android:contentDescription="@string/se_cam_light_desc" />
+            <ImageView android:id="@+id/cam_info" style="@style/SE.TopIcon" android:src="@drawable/ic_info" android:contentDescription="@string/se_guide_desc" />
+        </LinearLayout>
+        <TextView android:id="@+id/cam_tip" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:layout_marginLeft="24dp" android:layout_marginRight="24dp"
+            android:background="@drawable/pill_dark" android:gravity="center" android:paddingLeft="14dp" android:paddingRight="14dp"
+            android:paddingTop="7dp" android:paddingBottom="7dp" android:text="@string/se_cam_tip_point"
+            android:textColor="@android:color/white" android:textSize="13.5sp" />
+        <TextView android:id="@+id/cam_stat" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="6dp" android:textColor="#B3FFFFFF" android:textSize="11sp" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/cam_bottom" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:background="@drawable/scrim_bottom" android:orientation="vertical"
+        android:paddingLeft="16dp" android:paddingRight="16dp" android:paddingTop="30dp" android:paddingBottom="16dp">
+        <!-- last saved plate (Live) -->
+        <LinearLayout android:id="@+id/cam_last" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@drawable/card" android:gravity="center_vertical" android:orientation="horizontal" android:padding="10dp">
+            <ImageView android:id="@+id/cam_last_img" android:layout_width="104dp" android:layout_height="44dp"
+                android:background="@drawable/img_frame" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="12dp" android:orientation="vertical">
+                <TextView android:id="@+id/cam_last_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:singleLine="true" android:text="@string/se_cam_none_saved" android:textColor="@color/se_ink" android:textSize="17sp" android:textStyle="bold" />
+                <TextView android:id="@+id/cam_last_sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:singleLine="true" android:text="@string/se_cam_rule" android:textColor="@color/se_muted" android:textSize="12.5sp" />
+            </LinearLayout>
+            <TextView android:id="@+id/cam_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="8dp" android:background="@drawable/gold_pill" android:paddingLeft="10dp" android:paddingRight="10dp"
+                android:paddingTop="4dp" android:paddingBottom="4dp" android:text="@string/se_cam_zero" android:textColor="@color/se_navy_950"
+                android:textSize="12sp" android:textStyle="bold" />
+        </LinearLayout>
+        <!-- Live | Photo -->
+        <LinearLayout android:id="@+id/cam_modes" android:layout_width="wrap_content" android:layout_height="38dp"
+            android:layout_gravity="center_horizontal" android:layout_marginTop="14dp" android:background="@drawable/pill_dark"
+            android:orientation="horizontal" android:padding="3dp">
+            <TextView android:id="@+id/cam_mode_live" style="@style/SE.Mode" android:text="@string/se_cam_live_scan" />
+            <TextView android:id="@+id/cam_mode_photo" style="@style/SE.Mode" android:text="@string/se_cam_photo" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="84dp" android:layout_marginTop="10dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:id="@+id/cam_gallery" android:layout_width="52dp" android:layout_height="52dp"
+                android:background="@drawable/soft_circle" android:padding="14dp" android:src="@drawable/ic_gallery"
+                android:tint="@android:color/white" android:contentDescription="@string/se_from_gallery" />
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <FrameLayout android:id="@+id/cam_shutter" android:layout_width="78dp" android:layout_height="78dp"
+                android:background="@drawable/shutter_ring" android:contentDescription="@string/se_cam_shutter_desc">
+                <ImageView android:id="@+id/cam_shutter_icon" android:layout_width="64dp" android:layout_height="64dp"
+                    android:layout_gravity="center" android:background="@drawable/gold_circle" android:padding="18dp"
+                    android:src="@drawable/ic_pause" android:tint="@color/se_navy_900" android:importantForAccessibility="no" />
+            </FrameLayout>
+            <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+            <ImageView android:id="@+id/cam_records" android:layout_width="52dp" android:layout_height="52dp"
+                android:background="@drawable/soft_circle" android:padding="14dp" android:src="@drawable/ic_records"
+                android:tint="@android:color/white" android:contentDescription="@string/se_records" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Live: take a photo on the side while Live goes on (10 Dec 2026); placed in code between the top texts and the
+         bottom panel, so it fits in portrait and landscape -->
+    <LinearLayout android:id="@+id/cam_side" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="end|top" android:layout_marginEnd="14dp" android:gravity="center_horizontal" android:orientation="vertical">
+        <FrameLayout android:id="@+id/cam_snap" android:layout_width="60dp" android:layout_height="60dp"
+            android:background="@drawable/snap_ring" android:foreground="@drawable/ripple_round" android:clickable="true"
+            android:focusable="true" android:contentDescription="@string/se_cam_snap_desc">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:layout_gravity="center"
+                android:src="@drawable/ic_camera" android:tint="@android:color/white" android:importantForAccessibility="no" />
+            <ProgressBar android:id="@+id/cam_snap_busy" android:layout_width="60dp" android:layout_height="60dp"
+                android:indeterminateTint="@color/se_gold" android:visibility="gone" android:importantForAccessibility="no" />
+        </FrameLayout>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:background="@drawable/pill_dark" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="3dp"
+            android:paddingBottom="3dp" android:text="@string/se_cam_snap" android:textColor="@android:color/white"
+            android:textSize="11.5sp" android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/cam_busy" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:background="#99051428" android:clickable="true" android:gravity="center" android:orientation="vertical" android:visibility="gone">
+        <ProgressBar android:layout_width="48dp" android:layout_height="48dp" android:indeterminateTint="@color/se_gold" />
+        <TextView android:id="@+id/cam_busy_text" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="@string/se_cam_reading_photo" android:textColor="@android:color/white" android:textSize="15sp" />
+    </LinearLayout>
+</FrameLayout>
