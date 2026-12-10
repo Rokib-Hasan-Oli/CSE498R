@@ -1,0 +1,35 @@
+﻿Street Eye degraded-picture test (10 Dec 2026): first 150 val pictures of D:/498R/dataset/detection/images/val; 108 had a valid plate read clean (110 plates).
+Read again exactly (same text as clean), per condition:
+  low light (x0.3, gamma 1.6)            80 / 110  ( 72.7 %)
+  low light + noise (sigma 12)           40 / 110  ( 36.4 %)
+  motion blur (15 px)                    20 / 110  ( 18.2 %)
+  motion blur (31 px)                     0 / 110  (  0.0 %)
+  defocus blur (9 px box)                31 / 110  ( 28.2 %)
+  tilted +15 deg                         87 / 110  ( 79.1 %)
+  tilted -15 deg                         87 / 110  ( 79.1 %)
+  tilted +30 deg                         51 / 110  ( 46.4 %)
+  tilted -30 deg                         58 / 110  ( 52.7 %)
+  sideways 90 (not turned back)           0 / 110  (  0.0 %)
+  upside down 180 (not turned back)       0 / 110  (  0.0 %)
+  sideways 270 (not turned back)          0 / 110  (  0.0 %)
+  sideways 90 + app upright             110 / 110  (100.0 %)
+  upside down 180 + app upright         110 / 110  (100.0 %)
+  sideways 270 + app upright            110 / 110  (100.0 %)
+  angled shot (keystone 0.7)             95 / 110  ( 86.4 %)
+  angled shot (keystone 0.5)             92 / 110  ( 83.6 %)
+  far away (half size)                   88 / 110  ( 80.0 %)
+  far away (quarter size)                39 / 110  ( 35.5 %)
+  JPEG quality 30                        93 / 110  ( 84.5 %)
+  JPEG quality 10                        79 / 110  ( 71.8 %)
+Edge cases (engine on the PC; must not crash):
+  no plate: flat grey 1280x720                       OK: 0 plates, 302 ms
+  no plate: black 1600x1200                          OK: 0 plates, 325 ms
+  no plate: random noise 1280x720                    OK: 0 plates, 308 ms
+  many plates: 4 val pictures in a 2x2 grid          OK: 4 plates (4 pictures), 255 ms
+  tiny picture 32x24                                 OK: 1 plates, 108 ms
+  tiny picture 1x1                                   OK: 0 plates, 217 ms
+  huge picture 8000x6000, app-capped to 1600         OK: 1 plates, 121 ms
+  huge picture 6000x4000 sent to the engine uncapped OK: 1 plates, 258 ms
+  panorama 4000x300                                  OK: 0 plates, 50 ms
+  corrupt file: JPEG cut in half                     OK: decoded the top part, 0 plates, 396 ms
+  corrupt file: random bytes                         OK: decoder returned nothing (app shows an error), 2 ms
