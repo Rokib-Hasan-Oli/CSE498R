@@ -1,0 +1,3 @@
+Street Eye (9 Dec 2026): PC parity test of the reused V5 engine (core/ from app/src/main, the 8 ONNX files packed in StreetEye.apk, md5-identical to ../onnx).
+photos 163 (dark zoom ran on 73): same zoom decision 163 (100.00 %), same boxes (count + IoU > 0.95 in order) 163 (100.00 %)
+boxes: python 168, java 168; java plate finding 57.1 ms per photo, 81.1 ms per dark photo (PC CPU)

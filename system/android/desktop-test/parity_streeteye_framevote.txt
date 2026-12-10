@@ -1,0 +1,15 @@
+Street Eye (9 Dec 2026): PC parity test of the reused V5 engine (core/ from app/src/main, the 8 ONNX files packed in StreetEye.apk, md5-identical to ../onnx).
+PASS  same text 3 times -> saved once, on frame 3: [A@2]
+PASS  noisy frames A B A C A -> A on frame 5: [A@4]
+PASS  B B A A A -> A, B never saved: [A@4]
+PASS  invalid readings ignored -> A on frame 6: [A@5]
+PASS  A B A B A B B -> A on frame 5: [A@4]
+PASS  B A B A C C -> no text has 3 votes, nothing saved: []
+PASS  window 4: A A only twice in any 4 readings -> not saved: []
+PASS  two plates side by side -> both saved: [L, R]
+PASS  moving plate keeps one track and is saved once: [M]
+PASS  same spot, plate P then plate Q quickly -> P saved, then Q after its own 3 frames: [P@2, Q@5]
+PASS  P P P X P P P P -> P once, X never: [P@2]
+PASS  plate gone > 2 s then back -> confirmed again (2 confirmations): 2
+PASS  label progress 1/3 then 2/3: 1/3, 2/3
+ALL PASS

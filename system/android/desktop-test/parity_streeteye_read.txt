@@ -1,0 +1,6 @@
+Street Eye (9 Dec 2026): PC parity test of the reused V5 engine (core/ from app/src/main, the 8 ONNX files packed in StreetEye.apk, md5-identical to ../onnx).
+normal differs: anpr_17351e4a5160.jpg python কুড়িগ্রাম-হ ১২-৪১৭২ / java ঠাকুরগাঁও-হ ১১-৪১৭২
+night differs: nightlpbd_016ac7da0cd8.jpg python যশোর-ট ১১-৫৮৭০ / java যশোর-ট ১১-৫৬৭০
+night differs: nightyt_9ec99d760f95.jpg python ঢাকা মেট্রো-ঘ ২০-৮৪৭১ / java ঢাকা মেট্রো-গ ২০-৮৪৭১
+normal: 884 val crops, same text as python 883 (99.89 %); exact right java 797 (90.16 %) / python 797 (90.16 %); 35.6 ms per crop (PC CPU)
+night: 164 night val crops, same text as python 162 (98.78 %); exact right java 150 (91.46 %) / python 149 (90.85 %); 207.6 ms per crop (PC CPU)
