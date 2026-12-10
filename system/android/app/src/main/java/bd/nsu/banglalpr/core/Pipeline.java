@@ -154,12 +154,19 @@ public final class Pipeline implements AutoCloseable {
     // ------------------------------------------------------------------------------------------ reading
     public void readInto(Plate p, Img crop) throws Exception { readInto(p, crop, false); }
 
-    public void readInto(Plate p, Img crop, boolean night) throws Exception {
+    public void readInto(Plate p, Img crop, boolean night) throws Exception { readInto(p, crop, night, false); }
+
+    /** helpersOnlyForPlates: the helper readers run only when one of the first readings is a valid plate, so a box whose
+     *  first readings are not a plate at all is not read three more times (Street Eye Live camera frames, 9 Dec 2026);
+     *  false = V2-V5 as they were */
+    public void readInto(Plate p, Img crop, boolean night, boolean helpersOnlyForPlates) throws Exception {
         Readers.Reading[] runs = new Readers.Reading[readers.size()];
         runs[0] = readers.get(0).read(crop);
         int k0 = rule.equals("verify") ? 2 : 1;
         if (k0 == 2) runs[1] = readers.get(1).read(crop);
-        if (readers.size() > k0 && needsHelpers(rule, runs[0].text, k0 == 2 ? runs[1].text : null))
+        boolean anyPlate = Vocab.isValidPlate(runs[0].text) || (k0 == 2 && Vocab.isValidPlate(runs[1].text));
+        if (readers.size() > k0 && needsHelpers(rule, runs[0].text, k0 == 2 ? runs[1].text : null)
+                && (!helpersOnlyForPlates || anyPlate))
             for (int j = k0; j < readers.size(); j++) runs[j] = readers.get(j).read(crop);
         List<String[]> have = new ArrayList<>();
         List<String> opinions = new ArrayList<>();
@@ -209,9 +216,13 @@ public final class Pipeline implements AutoCloseable {
     }
 
     /** plate boxes, best first: main detector -> retry chain on a miss -> V4 dark zoom on a dark picture (r gets the notes) */
-    public List<Yolo.Box> detect(Img img, boolean night, Result r) throws Exception {
+    public List<Yolo.Box> detect(Img img, boolean night, Result r) throws Exception { return detect(img, night, r, true); }
+
+    /** retryOnEmpty false: no retry chain on a miss (Street Eye Live camera frames, 9 Dec 2026: the next camera frame
+     *  comes a moment later, so a frame with no plate is not read again by the bigger detector); all else the same */
+    public List<Yolo.Box> detect(Img img, boolean night, Result r, boolean retryOnEmpty) throws Exception {
         List<Yolo.Box> boxes = det.predict(img, night ? nightDetConf : 0.25f);
-        for (Object[] rt : retry) {
+        for (Object[] rt : retryOnEmpty ? retry : java.util.Collections.<Object[]>emptyList()) {
             if (!boxes.isEmpty()) break;
             Img in = (Boolean) rt[1] ? img.clahe() : img;
             boxes = ((Yolo) rt[0]).predict(in, (Float) rt[2]);
@@ -233,11 +244,17 @@ public final class Pipeline implements AutoCloseable {
     public Result process(Img img) throws Exception { return process(img, false); }
 
     /** night: the app's night mode (clock or the user's switch) */
-    public Result process(Img img, boolean night) throws Exception {
+    public Result process(Img img, boolean night) throws Exception { return process(img, night, true); }
+
+    /** retryOnEmpty: see detect(img, night, r, retryOnEmpty); true = process(img, night), the V2-V5 engine as it was */
+    public Result process(Img img, boolean night, boolean retryOnEmpty) throws Exception { return process(img, night, retryOnEmpty, false); }
+
+    /** helpersOnlyForPlates: see readInto(p, crop, night, helpersOnlyForPlates) */
+    public Result process(Img img, boolean night, boolean retryOnEmpty, boolean helpersOnlyForPlates) throws Exception {
         Result r = new Result();
         r.night = night;
         long t0 = System.nanoTime();
-        List<Yolo.Box> boxes = detect(img, night, r);
+        List<Yolo.Box> boxes = detect(img, night, r, retryOnEmpty);
         long t1 = System.nanoTime();
         int n = 0;
         for (Yolo.Box b : boxes) {
@@ -252,7 +269,7 @@ public final class Pipeline implements AutoCloseable {
             p.sharpness = c.sharpness();
             if (c.h < 32) { c = c.resizeCubic(c.w * 2, c.h * 2); p.upscaled = true; }   // tiny plate: x2 bicubic
             p.crop = c;
-            readInto(p, c, night);
+            readInto(p, c, night, helpersOnlyForPlates);
             r.plates.add(p);
         }
         long t2 = System.nanoTime();
