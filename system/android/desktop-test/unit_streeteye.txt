@@ -1,2 +1,1 @@
-Street Eye unit tests (10 Dec 2026, PC): landscape box mapping (Rot), CSV cells (PlateStore.q) and the export page results.html (PlateStore.esc / html).
-Street Eye unit tests: 41 of 41 passed
+﻿Street Eye unit tests: 89 of 89 passed

@@ -1,0 +1,141 @@
+Street Eye moving-plate bench, Fri Dec 11 21:06:19 BDT 2026; val only: 120 plate crops (of 735 daylight val crops), 69 val backgrounds with no plate
+plate sources: {anpr=31, blpd=1, kuet=44, lpdba=44}
+part 1: plate 1 of 120 done
+part 1: plate 2 of 120 done
+part 1: plate 3 of 120 done
+part 1: plate 4 of 120 done
+part 1: plate 5 of 120 done
+part 1: plate 6 of 120 done
+part 1: plate 7 of 120 done
+part 1: plate 8 of 120 done
+part 1: plate 9 of 120 done
+part 1: plate 10 of 120 done
+part 1: plate 11 of 120 done
+part 1: plate 12 of 120 done
+part 1: plate 13 of 120 done
+part 1: plate 14 of 120 done
+part 1: plate 15 of 120 done
+part 1: plate 16 of 120 done
+part 1: plate 17 of 120 done
+part 1: plate 18 of 120 done
+part 1: plate 19 of 120 done
+part 1: plate 20 of 120 done
+part 1: plate 21 of 120 done
+part 1: plate 22 of 120 done
+part 1: plate 23 of 120 done
+part 1: plate 24 of 120 done
+part 1: plate 25 of 120 done
+part 1: plate 26 of 120 done
+part 1: plate 27 of 120 done
+part 1: plate 28 of 120 done
+part 1: plate 29 of 120 done
+part 1: plate 30 of 120 done
+part 1: plate 31 of 120 done
+part 1: plate 32 of 120 done
+part 1: plate 33 of 120 done
+part 1: plate 34 of 120 done
+part 1: plate 35 of 120 done
+part 1: plate 36 of 120 done
+part 1: plate 37 of 120 done
+part 1: plate 38 of 120 done
+part 1: plate 39 of 120 done
+part 1: plate 40 of 120 done
+part 1: plate 41 of 120 done
+part 1: plate 42 of 120 done
+part 1: plate 43 of 120 done
+part 1: plate 44 of 120 done
+part 1: plate 45 of 120 done
+part 1: plate 46 of 120 done
+part 1: plate 47 of 120 done
+part 1: plate 48 of 120 done
+part 1: plate 49 of 120 done
+part 1: plate 50 of 120 done
+part 1: plate 51 of 120 done
+part 1: plate 52 of 120 done
+part 1: plate 53 of 120 done
+part 1: plate 54 of 120 done
+part 1: plate 55 of 120 done
+part 1: plate 56 of 120 done
+part 1: plate 57 of 120 done
+part 1: plate 58 of 120 done
+part 1: plate 59 of 120 done
+part 1: plate 60 of 120 done
+part 1: plate 61 of 120 done
+part 1: plate 62 of 120 done
+part 1: plate 63 of 120 done
+part 1: plate 64 of 120 done
+part 1: plate 65 of 120 done
+part 1: plate 66 of 120 done
+part 1: plate 67 of 120 done
+part 1: plate 68 of 120 done
+part 1: plate 69 of 120 done
+part 1: plate 70 of 120 done
+part 1: plate 71 of 120 done
+part 1: plate 72 of 120 done
+part 1: plate 73 of 120 done
+part 1: plate 74 of 120 done
+part 1: plate 75 of 120 done
+part 1: plate 76 of 120 done
+part 1: plate 77 of 120 done
+part 1: plate 78 of 120 done
+part 1: plate 79 of 120 done
+part 1: plate 80 of 120 done
+part 1: plate 81 of 120 done
+part 1: plate 82 of 120 done
+part 1: plate 83 of 120 done
+part 1: plate 84 of 120 done
+part 1: plate 85 of 120 done
+part 1: plate 86 of 120 done
+part 1: plate 87 of 120 done
+part 1: plate 88 of 120 done
+part 1: plate 89 of 120 done
+part 1: plate 90 of 120 done
+part 1: plate 91 of 120 done
+part 1: plate 92 of 120 done
+part 1: plate 93 of 120 done
+part 1: plate 94 of 120 done
+part 1: plate 95 of 120 done
+part 1: plate 96 of 120 done
+part 1: plate 97 of 120 done
+part 1: plate 98 of 120 done
+part 1: plate 99 of 120 done
+part 1: plate 100 of 120 done
+part 1: plate 101 of 120 done
+part 1: plate 102 of 120 done
+part 1: plate 103 of 120 done
+part 1: plate 104 of 120 done
+part 1: plate 105 of 120 done
+part 1: plate 106 of 120 done
+part 1: plate 107 of 120 done
+part 1: plate 108 of 120 done
+part 1: plate 109 of 120 done
+part 1: plate 110 of 120 done
+part 1: plate 111 of 120 done
+part 1: plate 112 of 120 done
+part 1: plate 113 of 120 done
+part 1: plate 114 of 120 done
+part 1: plate 115 of 120 done
+part 1: plate 116 of 120 done
+part 1: plate 117 of 120 done
+part 1: plate 118 of 120 done
+part 1: plate 119 of 120 done
+part 1: plate 120 of 120 done
+
+PART 1, one frame, 120 plates: read right % (Verified right %) [right but marked blurry]
+plate width = px on the 1920 px frame (x 2/3 on 1280x720); blur px = speed x shutter on the 1920 px frame
+plate 110 px, speed    0 px/s | 1/60 1080  33.3 ( 33.3) [ 2] | 1/60  720  30.0 ( 30.0) [ 8] | 1/125 1080  33.3 ( 33.3) [ 2] | 1/125  720  30.8 ( 30.8) [ 9] | 1/250 1080  32.5 ( 32.5) [ 2] | 1/250  720  28.3 ( 28.3) [ 6] | 1/500 1080  30.8 ( 30.8) [ 2] | 1/500  720  30.0 ( 30.0) [ 9] |
+plate 160 px, speed    0 px/s | 1/60 1080  65.8 ( 65.8) [ 2] | 1/60  720  62.5 ( 62.5) [ 6] | 1/125 1080  65.8 ( 65.8) [ 2] | 1/125  720  65.0 ( 65.0) [ 6] | 1/250 1080  66.7 ( 66.7) [ 2] | 1/250  720  64.2 ( 64.2) [ 6] | 1/500 1080  63.3 ( 63.3) [ 0] | 1/500  720  62.5 ( 62.5) [ 7] |
+plate 230 px, speed    0 px/s | 1/60 1080  78.3 ( 78.3) [ 1] | 1/60  720  78.3 ( 78.3) [ 4] | 1/125 1080  80.0 ( 80.0) [ 1] | 1/125  720  81.7 ( 81.7) [ 4] | 1/250 1080  80.8 ( 80.0) [ 1] | 1/250  720  80.0 ( 79.2) [ 4] | 1/500 1080  79.2 ( 79.2) [ 0] | 1/500  720  80.8 ( 80.8) [ 4] |
+
+Summary over all plate sizes and speeds (360 frames each): read right % / Verified right %
+shutter 1/60  (blur at 1200 px/s 20.0 px, noise sigma 2.0): 720p  56.9 /  56.9   1080p  59.2 /  59.2
+shutter 1/125 (blur at 1200 px/s  9.6 px, noise sigma 2.9): 720p  59.2 /  59.2   1080p  59.7 /  59.7
+shutter 1/250 (blur at 1200 px/s  4.8 px, noise sigma 4.1): 720p  57.5 /  57.2   1080p  60.0 /  59.7
+shutter 1/500 (blur at 1200 px/s  2.4 px, noise sigma 5.8): 720p  57.8 /  57.8   1080p  57.8 /  57.8
+time per frame (frame to Img + V5 Live read, PC CPU): 720p 46 ms, 1080p 46 ms
+
+PART 2, a passing car: 0 plates, 14 frames 150 ms apart, 853 px/s, plate 100 -> 230 px wide
+old Live (720p, auto shutter 1/60 s)     read right in >= 1 frame  0/0 | OLD rule:   0 records (NaN per plate),  0 plates with a right record,  0 records with a wrong text | NEW rule:   0 records (NaN per plate),  0 plates with a right record ( 0 of them sharp Verified),  0 wrong-text records,   0 upgrades | NaN ms per frame
+new Live (1080p, Moving cars 1/500 s)    read right in >= 1 frame  0/0 | OLD rule:   0 records (NaN per plate),  0 plates with a right record,  0 records with a wrong text | NEW rule:   0 records (NaN per plate),  0 plates with a right record ( 0 of them sharp Verified),  0 wrong-text records,   0 upgrades | NaN ms per frame
+720p, 1/500 s                            read right in >= 1 frame  0/0 | OLD rule:   0 records (NaN per plate),  0 plates with a right record,  0 records with a wrong text | NEW rule:   0 records (NaN per plate),  0 plates with a right record ( 0 of them sharp Verified),  0 wrong-text records,   0 upgrades | NaN ms per frame
+1080p, 1/60 s                            read right in >= 1 frame  0/0 | OLD rule:   0 records (NaN per plate),  0 plates with a right record,  0 records with a wrong text | NEW rule:   0 records (NaN per plate),  0 plates with a right record ( 0 of them sharp Verified),  0 wrong-text records,   0 upgrades | NaN ms per frame

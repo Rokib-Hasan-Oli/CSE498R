@@ -1,6 +1,6 @@
 package bd.nsu.banglalpr.streeteye;
 
-/** Street Eye unit tests on the PC (10 Dec 2026): the landscape box mapping (Rot) and the CSV writer (PlateStore.q,
+/** Street Eye unit tests on the PC (10 Dec 2026; LiveBest + Shutter added 11 Dec 2026): the landscape box mapping (Rot) and the CSV writer (PlateStore.q,
  *  formula injection and quoting). PlateStore is compiled against the Android SDK jar; q() uses no Android code.
  *    javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/sdk/platforms/android-34/android.jar;D:/498R/_android/dl/onnxruntime-1.20.0.jar"
  *          -sourcepath "../app/src/main/java;../app/src/streeteye/java" -d out/ut
@@ -78,6 +78,86 @@ public class StreetEyeUnitTest {
         check("html escapes text", !page.contains("<script>") && page.contains("&lt;script&gt;"));
         check("html missing picture", page.contains("no picture"));
         check("html count", page.contains("2 plates"));
+        // LiveChecks: every Verified Live reading saved as check 1, 2, 3 of its plate (10 Dec 2026)
+        LiveChecks lc = new LiveChecks();
+        check("checks 1 2 3", lc.next("A", 0) == 1 && lc.next("A", 300) == 2 && lc.next("A", 600) == 3);
+        check("no 4th check", lc.next("A", 900) == 0 && lc.saved("A", 900) == 3);
+        check("still in view: no new pass", lc.next("A", 9_000) == 0 && lc.next("A", 18_000) == 0);
+        check("gone 10 s: check 1 again", lc.next("A", 28_001) == 1 && lc.saved("A", 28_001) == 1);
+        check("plates counted apart", lc.next("B", 28_100) == 1 && lc.saved("A", 28_100) == 1);
+        check("saved 0 after the gap", lc.saved("B", 38_101) == 0 && lc.saved("Z", 0) == 0);
+        PlateStore.Row k = new PlateStore.Row(); k.status = "verified"; k.checks = 2; k.blurry = true;
+        check("kind word", PlateStore.kindWord(k).equals("Verified · check 2 of 3 · blurry"));
+        k.status = "likely"; k.checks = 0; k.blurry = false;
+        check("kind word likely", PlateStore.kindWord(k).equals("Likely"));
+        k.id = 3; k.ts = 0; k.text = "x"; k.english = "x"; k.status = "verified"; k.checks = 3;
+        check("csv check column", PlateStore.csvLine(k, null, null).trim().endsWith(",3 of 3"));
+        check("csv header", PlateStore.header().trim().endsWith(",Blurry,Verified check"));
+        check("html kind", PlateStore.html(java.util.Collections.singletonList(k), java.util.Collections.singletonList((String) null),
+                java.util.Collections.singletonList((String) null), 0).contains("<div class=\"kind\">Verified · check 3 of 3</div>"));
+        // LiveZoom: zoom by hand, + / − steps (10 Dec 2026, no auto zoom)
+        check("zoom + from 1x", LiveZoom.next(1f, +1) == 1.5f && LiveZoom.next(1.5f, +1) == 2f);
+        check("zoom − from 2x", LiveZoom.next(2f, -1) == 1.5f && LiveZoom.next(1f, -1) == 1f);
+        check("zoom + after pinch 2.3x", LiveZoom.next(2.3f, +1) == 3f && LiveZoom.next(2.3f, -1) == 2f);
+        check("zoom top step", LiveZoom.next(10f, +1) == 10f);
+        check("zoom kept in camera range", LiveZoom.clamp(8f, 1f, 5f) == 5f && LiveZoom.clamp(0.5f, 0.6f, 10f) == 1f);
+        check("zoom at most 10x", LiveZoom.clamp(30f, 1f, 50f) == 10f && LiveZoom.highest(1f, 1f) == 1f);
+        // LiveFps: 10, 15, 30, 45, 60 FPS on the camera ranges it offers (10 Dec 2026)
+        int[] lo = {15, 7, 15, 30}, hi = {15, 30, 30, 30};                       // a phone that tops out at 30
+        check("fps 30 -> 30-30", LiveFps.pick(lo, hi, 30) == 3 && LiveFps.pick(lo, hi, 60) == 3 && LiveFps.pick(lo, hi, 45) == 3);
+        check("fps 10, 15 -> 15-15", LiveFps.pick(lo, hi, 10) == 0 && LiveFps.pick(lo, hi, 15) == 0);
+        int[] lo2 = {30, 60}, hi2 = {30, 60};
+        check("fps 45 tie -> 60", LiveFps.pick(lo2, hi2, 45) == 1 && LiveFps.pick(new int[0], new int[0], 30) == -1);
+        check("fps read limit", LiveFps.gapMs(10) == 100 && LiveFps.gapMs(15) == 66 && LiveFps.gapMs(0) == 0);
+        check("fps saved choice", LiveFps.parse("45") == 45 && LiveFps.parse("30-30") == 30 && LiveFps.parse("") == 0 && LiveFps.parse("24") == 24 && LiveFps.parse("500") == 0);
+        check("fps list + phone rates", java.util.Arrays.equals(LiveFps.steps(new int[]{30, 24, 30, 120, 240}),
+                new int[]{10, 15, 24, 30, 45, 60, 120}));
+        // AutoPhoto: Street Eye Auto takes a full photo when Live cannot verify a plate (10 Dec 2026)
+        check("auto: unverified plate box", AutoPhoto.wants(false, 0.8f, 0) && !AutoPhoto.wants(true, 0.8f, 0));
+        check("auto: not a sign, not saved", !AutoPhoto.wants(false, 0.3f, 0) && !AutoPhoto.wants(false, 0.8f, 1));
+        check("auto: due", AutoPhoto.due(true, true, false, true, 10_000, 6_999) && !AutoPhoto.due(true, true, false, true, 10_000, 7_001));
+        check("auto: off / busy / no photo stream", !AutoPhoto.due(false, true, false, true, 9_000, 0)
+                && !AutoPhoto.due(true, true, true, true, 9_000, 0) && !AutoPhoto.due(true, true, false, false, 9_000, 0));
+        check("auto: keep valid, new", AutoPhoto.keep(true, 0, null, 0) && !AutoPhoto.keep(false, 0, null, 0));
+        check("auto: not again in 10 s", !AutoPhoto.keep(true, 0, 5_000L, 14_999) && AutoPhoto.keep(true, 0, 5_000L, 15_000)
+                && !AutoPhoto.keep(true, 2, null, 0));
+        check("auto: source word", PlateStore.sourceWord("auto").equals("Auto photo"));
+        // LiveBest: Street Eye Live, one record per plate per 20 s, the best reading kept (11 Dec 2026)
+        LiveBest b = new LiveBest();
+        check("best: first reading = new record", b.offer("A", true, false, 900, "verified", 0) == LiveBest.NEW
+                && b.rec("A", 0).grade == 1 && b.verified("A", 0) == 1);
+        check("best: Verified 2 beats Verified 1", b.offer("A", true, false, 700, "verified", 1_000) == LiveBest.BETTER
+                && b.rec("A", 1_000).grade == 2 && b.rec("A", 1_000).prevGrade == 1);
+        check("best: Verified 3, then the cap", b.offer("A", true, false, 700, "verified", 2_000) == LiveBest.BETTER
+                && b.offer("A", true, false, 700, "verified", 3_000) == LiveBest.NONE && b.rec("A", 3_000).grade == 3);
+        check("best: same grade, 15 % sharper wins", b.offer("A", true, false, 810, "verified", 4_000) == LiveBest.BETTER
+                && b.offer("A", true, false, 900, "verified", 5_000) == LiveBest.NONE);         // 810 x 1.15 = 931.5
+        check("best: blurry or other readings never beat Verified 3", b.offer("A", true, true, 5_000, "verified", 6_000) == LiveBest.NONE
+                && b.offer("A", false, false, 5_000, "likely", 7_000) == LiveBest.NONE);
+        check("best: window 20 s from the first reading", b.offer("A", true, false, 900, "verified", 19_999) == LiveBest.NONE
+                && b.offer("A", true, true, 300, "verified", 20_000) == LiveBest.NEW && b.rec("A", 20_000).grade == LiveBest.BLURRY);
+        check("best: blurry < Verified 1 (after a blurry one the next sharp reading is Verified 2)",
+                b.offer("A", true, false, 900, "verified", 21_000) == LiveBest.BETTER && b.rec("A", 21_000).grade == 2
+                && b.rec("A", 21_000).prevGrade == LiveBest.BLURRY);
+        check("best: other reading, then Verified", b.offer("B", false, false, 900, "likely", 0) == LiveBest.NEW
+                && b.rec("B", 0).grade == LiveBest.NOT_VERIFIED && b.offer("B", true, true, 100, "verified", 1_000) == LiveBest.BETTER
+                && b.rec("B", 1_000).prevStatus.equals("likely"));
+        check("best: plates kept apart", b.verified("C", 0) == 0 && b.rec("C", 0) == null && b.offer("C", true, false, 1, "verified", 0) == LiveBest.NEW);
+        check("best: record check number", LiveBest.checks(3) == 3 && LiveBest.checks(LiveBest.BLURRY) == 0 && LiveBest.checks(LiveBest.NOT_VERIFIED) == 0);
+        // Shutter: Moving cars, 1/500 s with a higher ISO (11 Dec 2026); a camera with 1/100000..1/2 s and ISO 100..3200
+        long eMin = 10_000, eMax = 500_000_000;
+        long[] m = Shutter.pick(16_666_666.0 * 100, eMin, eMax, 100, 3200);               // 1/60 s at ISO 100
+        check("shutter: 1/60 s ISO 100 -> 1/500 s ISO 833", m != null && m[0] == Shutter.FAST_NS && m[1] == 833);
+        m = Shutter.pick(33_333_333.0 * 400, eMin, eMax, 100, 3200);                      // 1/30 s at ISO 400 (dim room)
+        check("shutter: dim -> highest ISO, 1/240 s", m != null && m[1] == 3200 && Math.abs(Shutter.oneOver(m[0]) - 240) <= 1);
+        check("shutter: too dark for 1/125 s -> auto", Shutter.pick(33_333_333.0 * 1600, eMin, eMax, 100, 3200) == null);
+        m = Shutter.pick(1_000_000.0 * 50, eMin, eMax, 50, 3200);                          // sunlight: 1/1000 s at ISO 50
+        check("shutter: very bright -> lowest ISO, shorter", m != null && m[1] == 50 && m[0] == 1_000_000);
+        check("shutter: worth it", Shutter.worth(16_666_666) && !Shutter.worth(2_000_000) && !Shutter.worth(1_000_000));
+        check("shutter: grey wanted 80..140", Shutter.want(30) == 80f && Shutter.want(200) == 140f && Shutter.want(100) == 100f);
+        check("shutter: feedback", Shutter.adjust(1000, 100, 104) == 1000 && Math.abs(Shutter.adjust(1000, 50, 100) - 1400) < 1e-6
+                && Math.abs(Shutter.adjust(1000, 200, 100) - 700) < 1e-6 && Math.abs(Shutter.adjust(1000, 0, 100) - 1400) < 1e-6);
+        check("shutter: 1/n", Shutter.oneOver(2_000_000) == 500 && Shutter.oneOver(8_000_000) == 125 && Shutter.oneOver(0) == 0);
         if (args.length > 0) sample(args[0]);
 
         System.out.println("Street Eye unit tests: " + (run - failed) + " of " + run + " passed");
@@ -94,6 +174,7 @@ public class StreetEyeUnitTest {
         java.util.List<String> crops = new java.util.ArrayList<>(), origs = new java.util.ArrayList<>();
         for (int i = 0; i < Math.min(o.length, 3); i++) {
             PlateStore.Row r = new PlateStore.Row(); r.id = i + 1; r.ts = 1797000000000L + i * 61000L; r.text = t[i]; r.english = e[i];
+            r.status = "verified"; r.checks = i + 1; r.blurry = i == 1;
             rows.add(r); origs.add("original_images/" + o[i].getName()); crops.add("plate_images/" + c[i].getName());
         }
         try (java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(new java.io.File(dir, "results.html")), "UTF-8")) {
