@@ -1,10 +1,18 @@
 # Street Eye (Android): the BanglaLPR V5 engine in a new, simple app
 
-Street Eye is the `streeteye` flavour of this Android project (9 Dec 2026, updated 10 Dec). It uses the **V5 reading engine and
+Street Eye is the `streeteye` flavour of this Android project (9 Dec 2026, updated 10 Dec; **version 1.1 on 11 Dec**:
+a new logo and three Live camera changes, see [11 Dec 2026](#11-dec-2026-street-eye-11-one-record-per-plate-per-20-s-moving-cars-full-size-live-frames-new-logo)). It uses the **V5 reading engine and
 the V5 models** behind a new navy and gold interface that has only the features listed here. Photos, gallery pictures
 and videos are read exactly as in V5. Live camera frames are read with a faster setting (see
 [Live camera: speed and blurry plates](#live-camera-speed-and-blurry-plates)). It was first built as "Street Eye BD"
 and renamed to Street Eye the same day (app label, logo, screens, APK, package `bd.nsu.streeteye` and phone folders).
+
+**Street Eye Auto** (10 Dec 2026, flavour `streeteyeauto`) is a second app built from the same code: Street Eye plus
+the **auto photo** in Live (a full photo is taken by itself when Live sees a plate it cannot verify; see
+[Street Eye Auto](#10-dec-2026-1615-street-eye-auto-auto-photo)). It has its own name, icon (the logo with a gold
+AUTO badge), package `bd.nsu.streeteye.auto`, records and phone folders, and installs next to Street Eye. Street Eye
+itself has no auto photo. **The 11 Dec changes are in Street Eye only** (user: "update only StreetEye app not
+StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK.
 
 > **Student research prototype (NSU CSE498R).** This line is shown on the splash, the first welcome page, Home,
 > About, every image card and the share text.
@@ -16,8 +24,9 @@ and renamed to Street Eye the same day (app label, logo, screens, APK, package `
 
 | | |
 |---|---|
-| APK | `apk/StreetEye.apk`: **172.8 MB** (172,767,481 bytes = 164.8 MiB, built 10 Dec 2026, 07:46). For comparison, `BanglaLPR_V5.apk` is 299.8 MB |
-| Package | `bd.nsu.streeteye`, version 1.0 (V5 engine). It installs next to BanglaLPR V1-V5 |
+| APK | `apk/StreetEye.apk`: **172.3 MB** (172,333,709 bytes = 164.4 MiB, built 11 Dec 2026, 21:06). For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 10 Dec build (173.2 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-10` |
+| Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Same permissions (camera, vibrate). **Not changed on 11 Dec** (not rebuilt) |
+| Package | `bd.nsu.streeteye`, version **1.1** (V5 engine), versionCode 2, so it installs over the 1.0 build and keeps its records. It installs next to BanglaLPR V1-V5 |
 | Phones | Android 7.0 or newer, ARM 64-bit or 32-bit. Home, Records and About stay upright; the camera, photo result and video pages also turn to landscape |
 | Permissions | Camera and vibrate only. There is **no INTERNET permission**, so nothing can leave the phone unless the user shares it. Security review: [SECURITY.md](SECURITY.md) |
 | Engine | `Pipeline("v5")` + `enableDarkZoom("v5_det60_v8n_576_s1.onnx", 576, 0.5, 60)`, the same as the V5 app. Live camera frames skip the night vote and the retry detector (below) |
@@ -30,11 +39,11 @@ and renamed to Street Eye the same day (app label, logo, screens, APK, package `
    pages switches the app to বাংলা (or back to English). The reading engine loads in the background as soon as the app
    opens. Home shows *Engine ready* when it is done.
 3. **Read a plate** with the three buttons on Home (tap anywhere on a tile):
-   - **Live camera:** point the phone at vehicles. Each plate gets a box with a progress mark: 1/2 for a Verified
-     reading (both V5 char readers agree), else 1/3, 2/3. A plate is saved when **2 sharp frames read it as Verified**,
-     or when 3 sharp frames read the same text (the V5 rule), and the phone vibrates. The same plate is saved at most
-     once every 10 s. A plate seen only in blurry frames is saved marked **blurry**, and a sharp Verified reading of it
-     within 2 minutes replaces that record (see below). Pause is at the bottom. The **Photo** button on the right side
+   - **Live camera:** point the phone at vehicles. Each plate gets a box. **Every Verified reading** (both V5 char
+     readers agree; green) is saved at once with its own picture, up to 3 times per plate: **check 1, 2, 3** (the box
+     shows ✓ 1/3, ✓ 2/3, ✓ 3/3). Readings from blurry frames are saved too, marked **blurry**. A plate not read as
+     Verified for 10 s starts again at check 1. A Likely or Check-manually reading is saved when 3 sharp frames read
+     the same text (1/3, 2/3; the V5 rule), at most once every 10 s. The phone vibrates on each save. Pause is at the bottom. The **Photo** button on the right side
      takes a photo while Live goes on: the photo is read like *Take photo*, and each plate in it is saved with it
      (source *Camera photo*). In the dark, the phone light turns on by itself (V4/V5 low-light rules). Tap the picture
      to focus on a spot.
@@ -89,26 +98,28 @@ new column the first time the app opens (the saved records stay; the database go
 These V5 features are left out:
 - the Screen / YouTube tab;
 - Bright view, Night shot, the Light / Auto zoom / Skip blurry / Correct plates switches (their automatic versions
-  stay on: auto light, exposure boost, plate focus, auto zoom and skip-blurry run by themselves);
+  stay on: auto light, exposure boost, plate focus and skip-blurry run by themselves; the auto zoom was removed on
+  10 Dec, see below: zoom is now by hand);
 - vehicle pictures (COCO YOLOv8s, 44.7 MB);
 - the Auto / On / Off night switch (night reading follows the clock, 18:00-06:00, which is V5's *Auto*).
 
 ## Why it is smaller and should stay smooth
 
-**APK size (172.8 MB against 299.8 MB):**
+**APK size (172.3 MB against 299.8 MB; 173.2 MB on 10 Dec, the 11 Dec logo pictures are smaller):**
 - the two V2 readers that V5 never runs (`p11_chars_v8n`, `p27_chars_v8n`, 13.4 MB each) are left out;
 - the vehicle model is not used, so it is not packed;
 - the 8 models are stored compressed (172.2 MB -> 137.1 MB in the APK);
 - the phone APK has only ARM libraries: arm64 18.5 MB and armeabi-v7a 13.1 MB, with no x86_64.
 
-`app/build.gradle` does this for the `streeteye` flavour only, through the Variant API (`ignoreAssetsPatterns`,
+`app/build.gradle` does this for the `streeteye` and `streeteyeauto` flavours only, through the Variant API (`ignoreAssetsPatterns`,
 `noCompress`, `jniLibs.excludes`). The models themselves are the V5 files, byte for byte (md5-checked).
 
 **Smooth on low-end and high-end phones:**
 - **One engine, loaded once:** the engine loads once when the app process starts, is warmed up on two grey frames
   (no test photo inside the app), and stays loaded. ONNX Runtime uses 2-4 threads, plain CPU, the same as V5.
 - **Never on the UI thread:** all reading runs on one engine thread, and disk work runs on a second thread.
-- **Live camera frames:** 1280x720 RGBA, `KEEP_ONLY_LATEST`, plus at least 20 ms between frames (60 ms before the
+- **Live camera frames:** 1920x1080 RGBA in Street Eye since 11 Dec (1280x720 on phones with little memory and in
+  Street Eye Auto), `KEEP_ONLY_LATEST`, plus at least 20 ms between frames (60 ms before the
   Live speed change; frame skipping and back-pressure). The frame bitmaps are reused.
 - **Pictures and video:** gallery and camera pictures are capped at 1600 px. Video frames are capped at 1280 px and
   taken one at a time.
@@ -138,7 +149,7 @@ Take photo, gallery photos and gallery videos still run the V5 engine exactly as
 - the automatic light, exposure, zoom and tips keep V5's timing. They counted frames, so faster frames made them
   change sooner (the zoom went in and out in the camera test). Each rule now also needs the time it took in V5: the
   light and exposure after 1 s of dark, exposure back after 5 s of light, zoom in after 1 s of a small plate, zoom
-  out after 4 s with no plate, the dark tips after 2-3 s.
+  out after 4 s with no plate, the dark tips after 2-3 s. (The auto zoom was removed on 10 Dec 2026.)
 
 **PC timing** (`desktop-test/src/LiveBench.java`, PC CPU with BlueStacks running, the 98 teammate night photos
 scaled to 1280 px, the same engine and dark zoom as the app; full log `desktop-test/livebench_teammate.txt`):
@@ -168,7 +179,183 @@ Live rules 3 of 10 plates were saved within 20 s (after 9.0-14.7 s); with the ne
   card says *replaced the blurry one*;
 - a blurry plate is not saved again within 30 s of any save of the same number.
 
+## 11 Dec 2026: Street Eye 1.1 (one record per plate per 20 s, Moving cars, full-size Live frames, new logo)
+
+The user's request: *"when live camara take number plate if the number plate same of 20s then most verified (verified
+blurry < verified 1 < verified 2 < verified 3) will be selected"*, a faster shutter for moving cars, reading the plate
+from the full-size frame, and a new logo from their sample. **Street Eye only**: all three Live changes sit behind
+`BuildConfig.LIVE_V2` (true in `streeteye`, false in `streeteyeauto`), so Street Eye Auto runs the 10 Dec rules.
+
+**1. One record per plate per 20 s, the best reading kept** (`LiveBest.java`, `PlateStore.replace`).
+- The same plate number (the same normalised text; a reading one character off counts as another plate, as before)
+  gets **one record** in the 20 s from its first reading.
+- The record keeps the best reading so far: **Verified blurry < Verified 1 < Verified 2 < Verified 3**. Verified *n* is
+  the *n*-th Verified reading of that number (both V5 readers agree) in a sharp frame; a Verified reading in a blurry
+  frame is Verified blurry. A Likely / Check manually reading (3 sharp frames agree) is below all of them.
+- A better reading **replaces** the record's text, plate picture and frame picture in the same row (no second record).
+  The old pictures are deleted, and the CSV and the export hold only the final reading. A record the user has edited is
+  not replaced. On the same grade, a frame at least 15 % sharper wins (so the picture does not change every frame).
+- The Live card shows the change, e.g. *Verified 1 → Verified 3*, or *Verified 3, sharper picture*; the saved count
+  goes up only for new records, and the phone vibrates only for them.
+- After 20 s the next reading of the number starts a new record. A plate that stays in view gets one record per 20 s.
+
+**2. Moving cars: a short shutter** (`Shutter.java`, Camera2 interop in `CameraScreen`).
+- A **Moving cars: On / Off** switch sits under the side Photo button in Live (On at first, kept in the settings).
+- On a camera that lets apps set the shutter (Camera2 `MANUAL_SENSOR`), Live reads the auto exposure's own choice
+  (exposure time x ISO) and asks for **1/500 s** with the ISO raised to keep the same brightness, inside the camera's
+  real ranges (`SENSOR_INFO_EXPOSURE_TIME_RANGE`, `SENSOR_INFO_SENSITIVITY_RANGE`). In dim light, at the highest ISO,
+  the shutter is eased back, at most to **1/125 s**. While it is set by hand, the frame's mean grey is kept where it was
+  (one step every 0.4 s, at most x0.7 .. x1.4).
+- It is **not used** in the dark (frame grey < 60, the V4 rule), with the light on, with the phone's night mode, or
+  when even 1/125 s at the highest ISO is too dark: then the phone's auto exposure and the V4/V5 night rules work as
+  before. The line under the tip shows the shutter in use, e.g. *1/500 s · ISO 833*.
+- A camera without manual exposure (BlueStacks' camera, some phones) keeps the auto exposure; the switch shows
+  *Off*, and a tap says *This camera does not let apps set the shutter, so the phone sets it*.
+
+**3. Full-size Live frames.** Live asks the camera for 1920x1080 frames instead of 1280x720 (phones with Android's
+low-RAM flag or under 192 MB per app keep 1280x720). The detector letterboxes every frame to its own small input size
+so it finds the plate on a small copy, and the plate is then cut from the full-size frame for the readers: 1.5x the
+plate's width and height in pixels (2.25x the pixels). The boxes are mapped with the frame's own size, in portrait and landscape. The blurry rule
+needs no change: the sharpness of a plate is measured on its crop scaled to 64 px high. Saved frame pictures are
+1920x1080 JPEGs (larger files). Photos, gallery and video are unchanged.
+
+**4. New logo** (from the user's sample: green corner brackets, a white plate "ঢাকা মেট্রো-গ / ১১-২৩৪৫" with a red scan
+line, "Street" white and "Eye" green, "BANGLA LICENCE PLATE DETECTION"). The sample picture was not on disk, so it was
+redrawn in HTML (`D:\498R\StreetEyeBD\work\logo_v3\logo.html`, rendered with Chrome because the Python picture
+library cannot shape Bangla) and turned into the Android pictures by `work\logo_v3\make_res_v3.py`
+(`res_logo/`: launcher icon, adaptive icon on #0E1A16, splash and Home pictures). Street Eye Auto keeps its 10 Dec
+logo and AUTO icon (`res_auto/`).
+
+**Tests (11 Dec 2026).** Unit tests 89 of 89 (`desktop-test/unit_streeteye.txt`; 18 new for LiveBest and Shutter).
+
+*PC test with moving plates* (`desktop-test/src/streeteye/MovingBench.java`, `desktop-test/moving_bench.txt`). Only
+**val** pictures: 120 daylight val plate crops with their typed texts, pasted into 69 val photos with no plate, at
+1920x1080 (never T1-T3 or other test pictures). Motion blur = car speed in the picture x shutter time; sensor noise
+grows as the shutter gets shorter (a higher ISO), sigma 2.0 grey at 1/60 s to 5.8 at 1/500 s, with no phone noise
+reduction (a worst case). Each frame read at 1920x1080 and at 1280x720 (the old Live size).
+
+| One frame, read right (all sizes 110/160/230 px and speeds 600/1200/2400 px/s) | 1280x720 | 1920x1080 |
+|---|---|---|
+| 1/60 s (blur 20 px at 1200 px/s) | 7.0 % | 7.1 % |
+| 1/125 s | 23.6 % | 23.8 % |
+| 1/250 s | 41.4 % | 43.2 % |
+| 1/500 s (blur 2.4 px) | 54.8 % | 55.7 % |
+
+- The short shutter is the big gain on moving plates (7 % -> 55 %), even with the extra noise.
+- The full-size frame adds little: +2 to +3 points on small (110 px) plates, nothing on big ones. On the PC a frame
+  took 38 ms against 36 ms (the camera copy on a phone is not in this time).
+
+| A passing car (80 val plates, 14 frames 150 ms apart, 853 px/s, plate 100 -> 230 px) | cars read right in a frame | records per car, old rule -> new rule | cars with a right record | wrong-text records, old -> new |
+|---|---|---|---|---|
+| old Live (720p, 1/60 s) | 22 of 80 | 0.64 -> 0.34 | 18 -> 18 | 13 -> 9 |
+| new Live (1080p, Moving cars 1/500 s) | 72 of 80 | 2.96 -> 1.05 | 72 -> 72 | 31 -> 12 |
+| 720p, 1/500 s | 71 of 80 | 3.00 -> 1.08 | 71 -> 71 | 35 -> 15 |
+
+- The 20 s rule keeps every car that had a right record and cuts the records per car about 3x (and the wrong-text
+  records about 2.5x). Each car's record was replaced ~3 times on average while it passed (new pictures each time).
+
+*Still plates* (the same 120 val plates, not moving; `desktop-test/moving_bench_still.txt`): read right at 1/60 s
+59.2 % (1080p) / 56.9 % (720p), at 1/500 s with its higher-ISO noise 57.8 % / 57.8 % (360 frames each). The short
+shutter costs still plates at most ~1.4 points here, within the noise of this test, so **Moving cars is On at first**
+(and is not used in the dark anyway).
+
+*BlueStacks with the PC's USB camera* (x86_64 test build, Android 9; `D:\498R\StreetEyeBD\work\camera_test_2026-12-09.md`):
+- the new icon on the BlueStacks home screen and the new logo on Home;
+- Live in landscape at 33-45 ms a frame (9.5-11.5 frames read a second);
+- Moving cars: the BlueStacks camera has no manual exposure, so the switch shows Off and gives the message above;
+- plate 44 held still for 25 s: **one record** for the right text (Verified 1 -> 2 -> 3 within about a second, then
+  one sharper picture); a Check manually misreading (one digit off) got its own record, as under the old rule;
+- plate 77 sliding back and forth (about 300 px/s on the monitor) for 25 s: read right; one record upgraded to
+  Verified 3, then a second record when the 20 s ended (old rule: 3 records).
+
+**Not checked:** a real phone. So the short shutter itself (a camera with manual exposure), its brightness and grain in
+real light, and the speed and memory of 1920x1080 frames on a low-end phone are untested. BlueStacks captured the USB camera
+at 1280x720 (its log), so the full-size frames could not really be seen there.
+
+## 10 Dec 2026 (16:15): Street Eye Auto (auto photo)
+
+In your street videos a moving car was not verified in Live, but a photo of it was read. You asked for Live to take
+a full photo by itself when it sees a plate it cannot verify, **as another app**: **Street Eye Auto**. It is the same
+code as Street Eye (`src/streeteye`, flavour `streeteyeauto` in `app/build.gradle`, `BuildConfig.AUTO_PHOTO = true`;
+Street Eye has `false`), with:
+- its own **name** *Street Eye Auto* (Home, About, the image card, the mail subject), **icon** (the logo with a gold
+  AUTO badge, `mipmap/ic_launcher_auto*`), package `bd.nsu.streeteye.auto` (own records, settings and private
+  folder), and phone folders `Download/StreetEyeAuto` and `Pictures/StreetEyeAuto` (export and image card names
+  start with `StreetEyeAuto_`), so the two apps never mix;
+- **auto photo** in Live (`AutoPhoto.java`): when a frame has a plate box (detector score 0.5 or more) whose reading
+  is not Verified and whose number has no Verified check saved yet, the app takes a full photo with the camera (the
+  same photo as the *Photo* button) and reads it like *Take photo* (full V5 engine). At most one every 3 s after the
+  last one ended, and never while a photo is being taken or read. Each **valid** plate read in it is saved with the
+  photo, source **Auto photo** (Records, the record page, the image card, `plates.csv`, `results.html`), unless the
+  same number was saved in the last 10 s or already has a Verified check. A photo with nothing new saves nothing;
+- an **Auto: On / Off** switch under the Photo button (Live only, kept for next time, On at first), and texts in the
+  Live guide and the user manual (About), in English and Bangla.
+
+Checked: unit tests 71 of 71 (7 new for the auto photo rules). Both apps built; Street Eye still has no auto photo
+switch. Street Eye Auto in BlueStacks with the USB camera (the camera looked at the monitor from further away this
+time, so plates were small and blurry): 5 plates, all saved. 3 by Live as before (check 1-3; 44 read ১১-৪৮৩৫, the
+blurry misreading), and 2 by **auto photo** while Live showed only a red *blurry* box: 97 read **right**
+(ঢাকা মেট্রো-চ ১৯-৩৪৮০; Live read it wrong), 72 read ১২-৮৯৭৯ (right is ২২-৮৯৭৯). Records showed *Auto photo* for
+both, and the record page the whole photo. With the switch Off, 72 and 97 were saved by Live only. Not tried on a
+phone: a real phone's photo is sharper than BlueStacks' USB camera photo, but each auto photo also pauses Live
+while it is read (about 0.5-2 s on a phone).
+
+## 10 Dec 2026 (16:00): zoom by hand, Live FPS
+
+You sent a second street video (12:32-12:33, 62 s). In it the V4 **auto zoom** went to 2x and then 4x on a far
+plate ("The plate is far away: zooming in"); at 4x the passing car left the picture and the view showed only the
+ground, and frames took 0.6-1.8 s. You asked to remove the auto zoom, to add zoom in / out, and to let the user set
+the FPS (10, 15, 30, 45, 60, and more based on the phone). Now:
+- **no auto zoom.** Zoom is by hand: **+** and **−** on the left of the camera page (Live and Photo; steps 1x, 1.5x,
+  2x, 3x, 4x, 6x, 8x, 10x, within what the camera offers), two fingers (pinch), and a tap on the number goes back to
+  1x (`LiveZoom.java`). The far-plate tip now says *tap + to zoom in, or move closer*;
+- **FPS button** at the top of Live: *Auto* (the phone decides, as before), or **10, 15, 30, 45, 60** plus every
+  other top rate the phone's camera lists (for example 24 or 120) (`LiveFps.java`). The camera is asked for the rate
+  it offers nearest the choice; where it cannot run a rate, the list says so, e.g. *60 FPS ... (this camera: 30 FPS)*.
+  Live also reads **at most** that many frames a second. The choice is kept for next time. While a fixed FPS is set,
+  the night long-exposure range is not used (the night scene mode still is, where the phone has it);
+- the line under the tip now shows the frames read a second, e.g. *114 ms per frame · 6.0 read a second*, so the
+  camera FPS and the reading speed can be told apart.
+
+**Does a low or a high FPS help a moving car?** The phone reads only as many frames as it can: in your videos a
+frame took 0.2-1.8 s, so Live read about 0.5-5 frames a second whatever the camera FPS. A lower FPS does not make a
+frame read better; it lets the camera expose each picture longer, so a moving car blurs **more** (brighter at night).
+A fixed 30 or higher keeps each exposure at 1/30 s or shorter, so a moving car blurs less; in bright daylight the
+exposure is already short, so the gain there is small. **Why the photo reads better:** a photo is a 2048x1536
+picture (about 2x the plate pixels of a 1280x720 Live frame, more in portrait), made by the phone's photo pipeline,
+and read with the full V5 engine (retry detector, all 5 readers); Live trades that for speed. Not measured on your
+phone; BlueStacks' camera only offers 30 FPS.
+
+Checked (BlueStacks, USB camera): unit tests 64 of 64; + / − (2.0x, back to 1.0x; − greyed at 1x); FPS list
+*Auto, 10, 15, 30, 45 (this camera: 30), 60 (this camera: 30)*. 30 FPS: 5 of 5 plates saved right, first save
+0.42-2.91 s, 6-14 frames read a second. 10 FPS: 3.7-7.6 read a second (the limit works), 4 of 5 right; plate 97 was
+saved as the blurry misreading ঢাকা মেট্রো-চ ১১-৩৪৮০ (seen before, at 11:58). Pinch was not tried (no touch screen).
+
+## 10 Dec 2026 (11:xx): every Verified detection saved (check 1, 2, 3)
+
+You sent a phone video of Live on the street (11:15-11:16). Several plates showed a green Verified label such as
+ঢাকা মেট্রো-ঘ ১৫-৫৭৮১ · blurry 1/2, but the card stayed at **0 saved**. The phone took 210-1,390 ms a frame, so a
+passing plate was read as Verified in one frame only, and the rule waited for a second one. You asked for every
+detection to be saved, with its kind (blurry, Verified 1, 2, 3), with all the pictures. Now:
+- every Verified reading in Live is saved at once with its own frame and plate picture, sharp or blurry, as check 1, 2
+  and 3 of that plate number (`LiveChecks.java`, unit-tested); after 3 checks the number waits until it has not been
+  read as Verified for 10 s;
+- blurry records are kept: a sharp reading no longer deletes them;
+- Likely and Check-manually readings keep the 3-frame rule (your choice earlier today);
+- the check number is stored in the database (version 3, column `checks`), shown on the Live card, in Records, on the
+  record page (*Verified check: check 2 of 3*), on the image card, in `plates.csv` (new last column *Verified check*,
+  e.g. `2 of 3`) and on the export page `results.html` (a label such as *Verified · check 2 of 3 · blurry*).
+
+Checked: unit tests 52 of 52; the database upgrade in BlueStacks (all 77 older records still there). USB camera in
+BlueStacks (11:58, the camera working again): the 5 plates on the monitor were all saved with the right number, the
+first save after 0.39-4.78 s, and Records grew from 77 to 92 (for example ঢাকা মেট্রো-গ ২২-৮৯৭৯ as check 1, 2 and 3;
+ঢাকা মেট্রো-চ ১৯-৩৪৮০ as checks 1-3, blurry). Because every Verified reading is now kept, a misreading in a blurry
+frame is kept too: ঢাকা মেট্রো-চ **১১**-৩৪৮০ was saved as check 1 and 2 next to the right ১৯-৩৪৮০. The record page shows
+*Verified check* and *Picture: Blurry*.
+
 ## 10 Dec 2026 (later): 2 Verified checks, side photo in Live
+
+*Changed again at 11:xx (above): Verified readings are now saved at once as checks 1-3.*
 
 - **2 Verified checks** (asked: "verified image check will be 2 time instead of 3 times"): Live now saves a plate
   after **2 Verified readings in blurry frames too** (was 3). Sharp Verified readings already needed 2. Readings that
@@ -260,7 +447,7 @@ again after each change:
 landscape box mapping, the CSV cells and the export page `results.html` (columns, pictures, escaped texts;
 `desktop-test/unit_streeteye.txt`). Given a folder, the test also writes a sample `results.html` to look at.
 
-**New logo (10 Dec 2026):** the app icon, splash, Home header, welcome pages, About and the image card use
+**New logo (10 Dec 2026; Street Eye got the 11 Dec logo above, Street Eye Auto keeps this one):** the app icon, splash, Home header, welcome pages, About and the image card use
 `D:\498R\StreetEyeBD\StreetEye_logo Update.png` (made into the Android pictures with `work\make_res.py`). An export
 made in BlueStacks with this build gave 61 plates, 61 plate pictures and 61 originals. The zip could not be copied out
 of the emulator, so `results.html` was checked with the PC unit test and a sample page.
@@ -316,7 +503,8 @@ test build, Android 9). It was pointed at the PC monitor.
 - **Any real phone.** Speed, memory and heat on low-end phones are unknown.
 - **The camera on a phone.** In the first run BlueStacks' camera could not start (CameraX: "format 0xf43e9da0 was
   not defined"). Later on 9 Dec a USB camera on the PC made it work in BlueStacks (see *Camera in BlueStacks* above),
-  but the phone light, exposure, tap focus and auto zoom have still not run on a real phone.
+  The user ran Live on a real phone on 10 Dec (two street videos); the zoom buttons, the FPS choice, the light and
+  tap focus have not been checked on a phone by us.
 - **The ARM build.** Only the x86_64 test build ran. The ARM APK was checked with `aapt2` and `apksigner` only.
 - **Android 10 and newer.** This means the `Download` and `Pictures` copies and the Android 12 splash screen.
 - **The CSV inside the zip.** The zip could not be copied out of the emulator, so only its counts and the code were
@@ -329,9 +517,10 @@ test build, Android 9). It was pointed at the PC monitor.
 set JAVA_HOME=D:\498R\_android\jdk17
 set GRADLE_USER_HOME=D:\498R\_android\gradle-home
 cd D:\498R\BanglaLPR_System\android
-D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease
-rem emulator (x86_64) test copy:
-D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease -PstreeteyeX86
+D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease assembleStreeteyeautoRelease
+rem (11 Dec: only assembleStreeteyeRelease was copied out; StreetEyeAuto.apk is the 10 Dec build)
+rem emulator (x86_64) test copies:
+D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease assembleStreeteyeautoRelease -PstreeteyeX86
 ```
 
 Degraded pictures and unit tests on the PC (from `desktop-test`, in PowerShell; Git Bash breaks the `;` class path):
@@ -341,6 +530,17 @@ javac -encoding UTF-8 -cp D:/498R/_android/dl/onnxruntime-1.20.0.jar -d out/db .
 java -Xmx6g -cp "out/db;D:/498R/_android/dl/onnxruntime-1.20.0.jar" DegradeBench ../onnx D:/498R/dataset/detection/images/val 150
 javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/sdk/platforms/android-34/android.jar;D:/498R/_android/dl/onnxruntime-1.20.0.jar" -sourcepath "../app/src/main/java;../app/src/streeteye/java" -d out/ut ../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/Rot.java src/streeteye/StreetEyeUnitTest.java
 java -cp "out/ut;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.StreetEyeUnitTest
+```
+
+The unit test needs the Live rule files on its list (11 Dec): `Rot.java LiveChecks.java LiveZoom.java LiveFps.java
+AutoPhoto.java LiveBest.java Shutter.java` from `../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/`.
+
+Moving plates on the PC (11 Dec; val pictures only; about 15 minutes, then 5 for still plates):
+
+```bat
+javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/dl/onnxruntime-1.20.0.jar;D:/498R/_android/sdk/platforms/android-34/android.jar" -sourcepath "../app/src/main/java;../app/src/streeteye/java" -d out/mb src/streeteye/MovingBench.java
+java -Xmx3g -cp "out/mb;D:/498R/_android/dl/onnxruntime-1.20.0.jar;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.MovingBench ../onnx D:/498R/dataset 120 80 > moving_bench.txt
+java -Xmx3g -Dspeeds=0 -cp "out/mb;D:/498R/_android/dl/onnxruntime-1.20.0.jar;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.MovingBench ../onnx D:/498R/dataset 120 0 > moving_bench_still.txt
 ```
 
 Live camera timing on the PC (from `desktop-test`; the 4th argument, labels, is optional):
@@ -357,5 +557,6 @@ java -cp "out/lb;D:/498R/_android/dl/onnxruntime-1.20.0.jar" LiveBench ../onnx "
   `res/values/strings.xml` (English) and `res/values-bn/strings.xml` (Bangla).
   - The engine is in `Engine.java`; saving, the CSV and export are in `PlateStore.java`; the image card is in `Cards.java`.
   - The page guides are in `CoachMarks.java`.
-- **Logo:** the app logo is the team's Street Eye logo with the ribbon text changed to "NSU · CSE498R". It was made by
-  `D:\498R\StreetEyeBD\work\make_logo.py`, and `make_res.py` turns it into the Android pictures.
+- **Logo:** Street Eye (11 Dec): `res_logo/`, redrawn from the user's sample (`D:\498R\StreetEyeBD\work\logo_v3\logo.html`,
+  `make_res_v3.py`). Street Eye Auto: `res_auto/`, the team's Street Eye logo with the ribbon text "NSU · CSE498R"
+  (`work\make_logo.py`, `make_res.py`) and the AUTO icon.

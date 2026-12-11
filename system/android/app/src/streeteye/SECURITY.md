@@ -4,9 +4,18 @@ Claude (AI) did this review at the team's request. It is a code and build review
 penetration test. It does **not** show the app is "fully secure". Each line says what was checked, what was found,
 what changed, and what is still a limit.
 
-Checked on: `StreetEye.apk` built 10 Dec 2026, 07:46 (`assembleStreeteyeRelease`, ARM 64 + 32 bit, 172.8 MB).
+Checked on: `StreetEye.apk` built 10 Dec 2026, 16:14 (`assembleStreeteyeRelease`, ARM 64 + 32 bit, 173.2 MB). The same
+holds for `StreetEyeAuto.apk` (`assembleStreeteyeautoRelease`, same code and manifest, package `bd.nsu.streeteye.auto`,
+the same permissions and `allowBackup=false`, checked with aapt2); its auto photo saves pictures in the same private folder.
 The release APK was read with `aapt2 dump badging`, `aapt2 dump xmltree` and `apksigner verify --print-certs`.
 There was no real phone, so the app was run only in BlueStacks (Android 9, x86_64 build of the same code).
+
+**11 Dec 2026, Street Eye 1.1** (`StreetEye.apk` built 11 Dec 21:06, 172.3 MB, checked again with `aapt2 dump
+badging` / `xmltree`): still `CAMERA` and `VIBRATE` only, no `INTERNET`, `allowBackup=false`, not debuggable, same
+debug signing key. The new Live code adds no permission: the short shutter uses Camera2 settings through CameraX (the
+camera permission it already has). Saved Live frames are now 1920x1080 JPEGs in the same private folder; a better
+reading replaces a record's pictures and deletes the old ones, and the CSV is rewritten. `StreetEyeAuto.apk` was not
+rebuilt (the 10 Dec file).
 
 ## Checks
 
