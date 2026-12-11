@@ -52,10 +52,26 @@ android {
         streeteye {                            // Street Eye (9 Dec 2026): the V5 engine and models in a new, simpler app
             dimension 'model'
             applicationId 'bd.nsu.streeteye'
-            versionCode 1
-            versionName '1.0 (V5 engine)'
+            versionCode 2                                     // 1.1, 11 Dec 2026: the new Live rules and logo
+            versionName '1.1 (V5 engine)'
             resValue 'string', 'app_name', 'Street Eye'
             buildConfigField 'String', 'MODEL', '"v5"'
+            buildConfigField 'boolean', 'AUTO_PHOTO', 'false'
+            // 11 Dec 2026, Street Eye only (user: "update only StreetEye app not StreetEyeAuto"): one Live record per
+            // plate per 20 s (the best kept), a short shutter for moving cars, plates read from the full-size frame
+            buildConfigField 'boolean', 'LIVE_V2', 'true'
+            manifestPlaceholders = [seIcon: '@mipmap/ic_launcher']
+        }
+        streeteyeauto {                        // Street Eye Auto (10 Dec 2026): Street Eye + the auto photo in Live, a separate app
+            dimension 'model'
+            applicationId 'bd.nsu.streeteye.auto'
+            versionCode 1
+            versionName '1.0 (V5 engine, auto photo)'
+            resValue 'string', 'app_name', 'Street Eye Auto'
+            buildConfigField 'String', 'MODEL', '"v5"'
+            buildConfigField 'boolean', 'AUTO_PHOTO', 'true'
+            buildConfigField 'boolean', 'LIVE_V2', 'false'      // Street Eye Auto keeps the 10 Dec Live rules
+            manifestPlaceholders = [seIcon: '@mipmap/ic_launcher_auto']
         }
     }
     sourceSets {
@@ -68,6 +84,13 @@ android {
             assets.srcDirs = ['src/v2/assets', 'src/v3/assets', 'src/v5/assets']
         }
         streeteye {                            // own code, screens and manifest (src/streeteye); V2 + V5 model files, no vehicle model
+            res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_logo']      // res_logo: the 11 Dec 2026 logo
+            assets.srcDirs = ['src/v2/assets', 'src/v5/assets']
+        }
+        streeteyeauto {                        // the Street Eye code, screens, manifest and model files (no copy)
+            java.srcDirs = ['src/streeteye/java']
+            res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_auto']      // res_auto: its logo (10 Dec) and AUTO icon
+            manifest.srcFile 'src/streeteye/AndroidManifest.xml'
             assets.srcDirs = ['src/v2/assets', 'src/v5/assets']
         }
     }
@@ -85,12 +108,17 @@ android {
     }
 }
 
-// Street Eye: a smaller APK with the same V5 models (V5 = 300 MB). Only for the streeteye flavor:
+// Street Eye (and Street Eye Auto): a smaller APK with the same V5 models (V5 = 300 MB). Only for these two flavors:
 //  - leave out p11 / p27 (in src/v2/assets, replaced by the V5 readers and never loaded by Pipeline("v5"));
 //  - store the .onnx files compressed (they are read into memory once at start-up anyway; SVTRv2 shrinks by ~40 %);
 //  - phones only (ARM 64 + 32 bit). gradle ... -PstreeteyeX86 keeps x86_64 for an emulator build.
 androidComponents {
     onVariants(selector().withFlavor(new kotlin.Pair('model', 'streeteye'))) { v ->
+        v.androidResources.ignoreAssetsPatterns.addAll(['!p11_chars_v8n.onnx', '!p27_chars_v8n.onnx'])
+        v.androidResources.noCompress.set([])
+        if (!project.hasProperty('streeteyeX86')) v.packaging.jniLibs.excludes.add('lib/x86_64/**')
+    }
+    onVariants(selector().withFlavor(new kotlin.Pair('model', 'streeteyeauto'))) { v ->
         v.androidResources.ignoreAssetsPatterns.addAll(['!p11_chars_v8n.onnx', '!p27_chars_v8n.onnx'])
         v.androidResources.noCompress.set([])
         if (!project.hasProperty('streeteyeX86')) v.packaging.jniLibs.excludes.add('lib/x86_64/**')
