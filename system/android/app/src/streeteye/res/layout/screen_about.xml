@@ -11,7 +11,7 @@
                 android:background="@drawable/card_navy" android:gravity="center_horizontal" android:orientation="vertical" android:padding="20dp">
                 <ImageView android:layout_width="140dp" android:layout_height="140dp" android:src="@drawable/se_logo" android:contentDescription="@string/se_logo_desc" />
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                    android:text="@string/se_brand" android:textColor="@color/se_gold" android:textSize="22sp" android:textStyle="bold" />
+                    android:text="@string/app_name" android:textColor="@color/se_gold" android:textSize="22sp" android:textStyle="bold" />
                 <TextView android:id="@+id/ab_version" android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:textColor="#CCFFFFFF" android:textSize="13sp" />
                 <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"

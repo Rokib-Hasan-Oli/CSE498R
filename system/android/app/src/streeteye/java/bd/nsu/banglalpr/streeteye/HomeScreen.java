@@ -9,6 +9,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 
 /** Home: the engine state, two counts, the three ways to read a plate, and the last three plates. */
@@ -88,7 +89,7 @@ final class HomeScreen extends Screen implements Engine.Listener {
     @Override List<CoachMarks.Step> guide() {
         List<CoachMarks.Step> s = new ArrayList<>();
         s.add(step(find(R.id.home_live), R.drawable.ic_live, str(R.string.se_live_camera),
-                str(R.string.se_g_home_live)));
+                str(BuildConfig.LIVE_V2 ? R.string.se_g_home_live_v2 : R.string.se_g_home_live)));
         s.add(step(find(R.id.home_photo), R.drawable.ic_camera, str(R.string.se_take_photo),
                 str(R.string.se_g_home_photo)));
         s.add(step(find(R.id.home_gallery), R.drawable.ic_gallery, str(R.string.se_from_gallery),

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the zoom buttons on the camera page (10 Dec 2026) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#A6051428" />
+    <stroke android:width="1dp" android:color="#59FFCC4D" />
+    <corners android:radius="99dp" />
+</shape>

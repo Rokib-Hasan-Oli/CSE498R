@@ -3,7 +3,6 @@
      Plate numbers, the CSV file and file names are not translated. -->
 <resources>
     <!-- the same in both languages -->
-    <string name="se_brand" translatable="false">Street Eye</string>
     <string name="se_lang_title" translatable="false">Language · ভাষা</string>
     <string name="se_lang_en" translatable="false">English</string>
     <string name="se_lang_bn" translatable="false">বাংলা</string>
@@ -50,6 +49,15 @@
     <string name="se_status_review">Check manually</string>
     <string name="se_src_live">Live camera</string>
     <string name="se_src_photo">Camera photo</string>
+    <string name="se_src_auto">Auto photo</string>
+    <string name="se_cam_auto_on">Auto: On</string>
+    <string name="se_cam_auto_off">Auto: Off</string>
+    <string name="se_cam_auto_desc">Auto photo on or off</string>
+    <string name="se_cam_auto_toast_on">Auto photo on: a plate Live cannot verify gets a full photo</string>
+    <string name="se_cam_auto_toast_off">Auto photo off</string>
+    <string name="se_g_cam_auto_t">Auto photo</string>
+    <string name="se_g_cam_auto">When Live sees a plate it cannot verify, the app takes a full photo by itself (at most one every 3 seconds) and reads it like Take photo, which sees more detail than a Live frame. Each plate it reads is saved with that photo, marked Auto photo, unless the same number was saved in the last 10 seconds. Live waits while the photo is read. Tap to turn it on or off.</string>
+    <string name="se_man_auto">Auto photo (Street Eye Auto): when Live sees a plate it cannot verify, the app takes a full photo by itself, at most one every 3 seconds, and reads it like Take photo. Each plate read in it is saved with the photo, marked Auto photo, unless the same number was saved in the last 10 seconds. Live waits while the photo is read. Turn it off with the Auto switch under the photo button.</string>
     <string name="se_src_gallery">Gallery photo</string>
     <string name="se_src_video">Gallery video</string>
     <string name="se_src_shared">Shared to the app</string>
@@ -66,7 +74,7 @@
     <string name="se_home_recent">Recent plates</string>
     <string name="se_home_see_all">See all</string>
     <string name="se_home_empty">No plates yet. Start with Live camera, or read a photo.</string>
-    <string name="se_g_home_live">Point the phone at vehicles. Each plate is read on the phone and saved by itself once 2 Verified frames (or 3 frames) agree.</string>
+    <string name="se_g_home_live">Point the phone at vehicles. Each plate is read on the phone. A Verified plate is saved at once with its picture, up to 3 times (check 1, 2, 3), blurry ones too; other readings are saved when 3 frames agree.</string>
     <string name="se_g_home_photo">Take one picture. Every plate in it is read and saved at once.</string>
     <string name="se_g_home_gallery">Pick a photo or a video you already have. Videos are read frame by frame.</string>
     <string name="se_g_home_offline_t">Works offline</string>
@@ -96,7 +104,7 @@
     <string name="se_about_what_text">Street Eye reads Bangladeshi number plates (Bangla script) with the phone camera, from a photo, or from a photo or video in the gallery. Each plate it reads is saved on the phone with the original picture, the plate picture, the plate number and the date and time. You can share one plate as an image card, or export all plates as a CSV file with their pictures.\n\nEverything runs on this phone. The app has no internet permission, so pictures and plates never leave the phone unless you share them.</string>
     <string name="se_about_how">How to use</string>
     <string name="se_man_t1">1. Live camera</string>
-    <string name="se_man_x1">On Home tap Live camera and point the back camera at a vehicle. Each plate gets a box with its number. A plate is saved when 2 sharp frames read it as Verified (1/2, then a tick), or when 3 sharp frames read the same text (1/3, 2/3); the phone vibrates. A plate seen only in blurry frames is saved marked blurry after 2 Verified readings, and a sharp Verified reading of the same plate within 2 minutes replaces that blurry record. The same plate is saved at most once every 10 seconds. The button at the bottom pauses scanning. The camera button on the side takes a photo while Live goes on: the photo is read like Take photo and its plates are saved with it.</string>
+    <string name="se_man_x1">On Home tap Live camera and point the back camera at a vehicle. Each plate gets a box with its number. Every Verified reading (green) is saved at once with its own picture, up to 3 times for each plate: check 1, 2 and 3 (✓ 1/3, ✓ 2/3, ✓ 3/3). Readings from blurry frames are saved too, marked blurry. When a plate has not been seen for 10 seconds, it starts again at check 1. A Likely or Check manually reading is saved when 3 sharp frames read the same text (1/3, 2/3), at most once every 10 seconds. The phone vibrates on each save. Zoom with + and − on the left (or two fingers); the app does not zoom by itself. The FPS button at the top sets the camera frame rate. The button at the bottom pauses scanning. The camera button on the side takes a photo while Live goes on: the photo is read like Take photo and its plates are saved with it.</string>
     <string name="se_man_t2">2. Take photo</string>
     <string name="se_man_x2">Tap Take photo (or switch the camera to Photo) and tap the round button. Every plate in the picture is read and saved, and you see the picture with the plates marked.</string>
     <string name="se_man_t3">3. From gallery</string>
@@ -110,7 +118,7 @@
     <string name="se_man_t7">7. Language</string>
     <string name="se_man_x7">Choose English or বাংলা under Language on this page. English is the default; the app keeps your choice. Plate numbers and the CSV file are the same in both.</string>
     <string name="se_about_tips">Tips for good results</string>
-    <string name="se_about_tips_text">• Stand 2 to 4 m from the plate and hold the phone still for a moment.\n• The plate should be sharp and not too small in the picture. Live camera zooms in by itself on far plates.\n• At night, Live camera turns the phone light on by itself in a dark scene. You can also tap the light button.\n• Tap the picture on Live camera to focus on a spot.\n• Each plate gets a status: Verified (the readers agree), Likely (check it if it matters), or Check manually (look at the plate picture). Use Edit number on the record to fix a wrong reading.</string>
+    <string name="se_about_tips_text">• Stand 2 to 4 m from the plate and hold the phone still for a moment.\n• The plate should be sharp and not too small in the picture. On a far plate, tap + on the camera page (or pinch) to zoom in.\n• At night, Live camera turns the phone light on by itself in a dark scene. You can also tap the light button.\n• Tap the picture on Live camera to focus on a spot.\n• Each plate gets a status: Verified (the readers agree), Likely (check it if it matters), or Check manually (look at the plate picture). Use Edit number on the record to fix a wrong reading.</string>
     <string name="se_about_files">Where your files are</string>
     <string name="se_files_saved">Saved plates: %1$s\n(plates.csv, plate_images/, original_images/; private to the app: other apps and a USB cable cannot open it. Use Export to take the plates off the phone)</string>
     <string name="se_files_new">Exports: Download/StreetEye\nImage cards: Pictures/StreetEye</string>
@@ -144,14 +152,32 @@
         <item quantity="one">%1$d saved</item>
         <item quantity="other">%1$d saved</item>
     </plurals>
-    <string name="se_cam_rule">Saved when 2 Verified frames (or 3 frames) agree</string>
+    <string name="se_cam_rule">Verified: saved at once, up to 3 checks</string>
+    <!-- Street Eye Live, 11 Dec 2026 (Street Eye only, not Street Eye Auto): one record per plate per 20 s, Moving cars -->
+    <string name="se_cam_rule_v2">One record per plate in 20 s: the best reading is kept</string>
+    <string name="se_grade_n">Verified %1$s</string>
+    <string name="se_grade_blurry">Verified blurry</string>
+    <string name="se_cam_upgrade">%1$s → %2$s</string>
+    <string name="se_cam_sharper">%1$s, sharper picture</string>
+    <string name="se_cam_shutter">1/%1$s s · ISO %2$s</string>
+    <string name="se_cam_moving_on">Moving cars: On</string>
+    <string name="se_cam_moving_off">Moving cars: Off</string>
+    <string name="se_cam_moving_desc">Short shutter for moving cars, on or off</string>
+    <string name="se_cam_moving_toast_on">Moving cars on: a short shutter (1/500 s) with a higher ISO, where the light allows</string>
+    <string name="se_cam_moving_toast_off">Moving cars off: the phone sets the shutter</string>
+    <string name="se_cam_moving_none">This camera does not let apps set the shutter, so the phone sets it</string>
+    <string name="se_g_cam_moving_t">Moving cars</string>
+    <string name="se_g_cam_moving">A moving car is blurred mostly because the shutter stays open too long. With this on, Live asks the camera for a short shutter, 1/500 s, and a higher ISO for the same brightness (the line under the tip shows both). In dim light the shutter is eased back to 1/125 s at most; in the dark the phone\'s own exposure and the night rules take over. A higher ISO adds some grain. Not every phone camera allows this. Tap to turn it on or off.</string>
+    <string name="se_g_cam_point_v2">Each plate gets a box. Within 20 seconds a plate number gets one record, and the best reading is kept: Verified blurry &lt; Verified 1 &lt; Verified 2 &lt; Verified 3 (✓ 1/3, ✓ 2/3, ✓ 3/3 count the Verified readings). A better reading replaces the record\'s picture and text; the card shows it, e.g. Verified 1 → Verified 3. Other readings are saved when 3 sharp frames agree. The phone vibrates on each new record. Green = Verified, amber = Likely, red = Check manually. Tap to focus.</string>
+    <string name="se_g_home_live_v2">Point the phone at vehicles. Each plate is read on the phone. A plate number gets one record in 20 seconds, with its best reading: Verified blurry &lt; Verified 1 &lt; Verified 2 &lt; Verified 3.</string>
+    <string name="se_man_x1_v2">On Home tap Live camera and point the back camera at a vehicle. Each plate gets a box with its number. Within 20 seconds of its first reading, a plate number gets one record with the best reading so far: Verified blurry &lt; Verified 1 &lt; Verified 2 &lt; Verified 3. Verified n is the n-th Verified reading (green) of that number, in a sharp frame (✓ 1/3, ✓ 2/3, ✓ 3/3); a Verified reading in a blurry frame is Verified blurry. A better reading takes the record\'s place with its own picture (no second record); on the same grade a clearly sharper frame wins. A Likely or Check manually reading is saved when 3 sharp frames read the same text, unless the number already has a Verified record. After 20 seconds the next reading starts a new record. The phone vibrates on each new record. Moving cars (under the photo button): a short shutter, 1/500 s, with a higher ISO, where the camera allows it. Live frames are 1920x1080 (1280x720 on phones with little memory), so plates are read with more pixels. Zoom with + and − on the left (or two fingers); the app does not zoom by itself. The FPS button at the top sets the camera frame rate. The button at the bottom pauses scanning. The camera button on the side takes a photo while Live goes on: the photo is read like Take photo and its plates are saved with it.</string>
     <string name="se_cam_live_scan">Live scan</string>
     <string name="se_cam_photo">Photo</string>
     <string name="se_cam_shutter_desc">Take photo or pause</string>
     <string name="se_cam_reading_photo">Reading the photo…</string>
     <string name="se_cam_resume">Resume scanning</string>
     <string name="se_cam_pause">Pause scanning</string>
-    <string name="se_cam_no_perm">The camera is off for this app. Allow it in Android settings &gt; Apps &gt; Street Eye &gt; Permissions.</string>
+    <string name="se_cam_no_perm">The camera is off for this app. Allow it in Android settings &gt; Apps &gt; %1$s &gt; Permissions.</string>
     <string name="se_cam_tip_loading">Preparing the reading engine… (a few seconds on the first start)</string>
     <string name="se_cam_tip_photo">Fit the vehicle in the picture, then tap the button</string>
     <string name="se_cam_tip_paused">Paused. Tap the button to go on scanning</string>
@@ -172,18 +198,32 @@
     <string name="se_cam_photo_failed">Photo failed: %1$s</string>
     <string name="se_cam_tip_dark_nolight">Too dark and this phone has no light: move closer or use a street light</string>
     <string name="se_cam_tip_dark">Still too dark: move closer (2 to 4 m) and keep the light on the plate</string>
-    <string name="se_cam_tip_far">The plate is far away: zooming in. Hold still</string>
+    <string name="se_cam_tip_far">The plate is far away: tap + to zoom in, or move closer</string>
     <string name="se_cam_tip_blur">Blurry: hold the phone still</string>
     <string name="se_cam_tip_review">Hold still: the readers do not agree yet</string>
     <string name="se_cam_tip_found">Plate found. Hold still</string>
-    <string name="se_cam_ms">%1$.0f ms per frame</string>
     <string name="se_cam_dark_zoom">dark zoom</string>
-    <string name="se_cam_zoom">zoom %1$.1fx</string>
+    <string name="se_cam_rate">%1$.0f ms per frame · %2$.1f read a second</string>
+    <string name="se_cam_zoom_x">%1$.1fx</string>
+    <string name="se_cam_zoom_in">Zoom in</string>
+    <string name="se_cam_zoom_out">Zoom out</string>
+    <string name="se_cam_zoom_reset">Zoom: tap to go back to 1x</string>
+    <string name="se_cam_fps_t">Camera frame rate (FPS)</string>
+    <string name="se_cam_fps_chip">%1$s FPS</string>
+    <string name="se_cam_fps_chip_auto">FPS: Auto</string>
+    <string name="se_cam_fps_auto_item">Auto: the phone decides (slower and brighter in the dark)</string>
+    <string name="se_cam_fps_fast">%1$s FPS: short exposure, less blur on moving cars</string>
+    <string name="se_cam_fps_slow">%1$s FPS: longer exposure, brighter but more blur; reads at most %1$s frames a second</string>
+    <string name="se_cam_fps_cam">(this camera: %1$s FPS)</string>
+    <string name="se_g_cam_zoom_t">Zoom</string>
+    <string name="se_g_cam_zoom">Tap + or − (or pinch with two fingers) to zoom; tap the number to go back to 1x. Zoom in on a far plate so it is bigger in the picture. The app no longer zooms by itself.</string>
+    <string name="se_g_cam_fps_t">Camera FPS</string>
+    <string name="se_g_cam_fps">Choose Auto, or 10, 15, 30, 45 or 60 FPS, or another rate your phone\'s camera offers (it is added to the list). The camera takes that many pictures a second where it can (where it cannot, the list shows the rate it runs), and Live reads at most that many. At 30 to 60 FPS each picture is taken faster, so a moving car blurs less in daylight. At 10 or 15 FPS pictures are brighter but blurrier, and the phone works less. The phone reads only as many frames as it can: the line under the tip shows how many a second.</string>
     <string name="se_cam_taking">Taking the photo…</string>
     <string name="se_g_cam_tips_t">Tips appear here</string>
     <string name="se_g_cam_tips">One short tip at a time: hold still, move closer, too dark. The phone light turns on by itself in the dark.</string>
     <string name="se_g_cam_point_t">Point at a plate</string>
-    <string name="se_g_cam_point">Each plate gets a box and a count: 1/2 for a Verified reading (2 frames save it), else 1/3, 2/3 (3 frames). The phone vibrates when it is saved. A plate seen only in blurry frames is saved marked blurry; a sharp Verified reading of it replaces that record. Green = Verified, amber = Likely, red = Check manually. Tap to focus.</string>
+    <string name="se_g_cam_point">Each plate gets a box. A Verified (green) reading is saved at once with its own picture, up to 3 times: ✓ 1/3, ✓ 2/3, ✓ 3/3. Blurry ones are saved too, marked blurry. Other readings count 1/3, 2/3 and are saved after 3 frames. The phone vibrates on each save. Green = Verified, amber = Likely, red = Check manually. Tap to focus.</string>
     <string name="se_g_cam_last_t">Last saved plate</string>
     <string name="se_g_cam_last">The newest plate saved in this session. Tap it to open the record.</string>
     <string name="se_g_cam_pause_t">Pause</string>
@@ -314,8 +354,9 @@
     <string name="se_rd_del_t">Delete this plate?</string>
     <string name="se_rd_del_msg">Plate %1$s and its plate picture are removed from this phone (the original picture too, if no other plate uses it). This cannot be undone.</string>
     <string name="se_rd_picture">Picture</string>
-    <string name="se_rd_blurry_val">Blurry (saved from blurry frames)</string>
-    <string name="se_cam_replaced">replaced the blurry one</string>
+    <string name="se_rd_blurry_val">Blurry (saved from a blurry frame)</string>
+    <string name="se_rd_check">Verified check</string>
+    <string name="se_check">check %1$s of %2$s</string>
     <string name="se_rd_deleted">Deleted</string>
     <string name="se_g_rd_orig">The whole picture the plate was read from, with the plate marked in gold.</string>
     <string name="se_g_rd_plate_t">Plate, number, date and time</string>

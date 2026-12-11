@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the background of the Street Eye logo (11 Dec 2026) -->
+<resources>
+    <color name="se_logo_bg">#0E1A16</color>
+</resources>

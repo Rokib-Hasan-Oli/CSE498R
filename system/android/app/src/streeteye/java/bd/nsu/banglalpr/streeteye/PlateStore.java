@@ -42,13 +42,14 @@ import bd.nsu.banglalpr.core.Vocab;
 final class PlateStore extends SQLiteOpenHelper {
     static final String[] COLS = {"No", "Date", "Time", "Plate number (Bangla)", "Plate number (English)", "Status",
             "Source", "File name", "Plate image", "Original image", "Plate box in original (x1 y1 x2 y2)",
-            "Night mode", "Edited by user", "Engine reading", "Engine", "Blurry"};
+            "Night mode", "Edited by user", "Engine reading", "Engine", "Blurry", "Verified check"};
     static final String ENGINE = "BanglaLPR V5";
 
     static final class Row {
         long id, ts;
         String text, english, status, source, fileName, crop, original, modelText;
-        boolean valid, night, edited, blurry;      // blurry: Live camera saved it from blurry frames only (9 Dec 2026)
+        boolean valid, night, edited, blurry;      // blurry: Live camera saved it from a blurry frame (9 Dec 2026)
+        int checks;                                // Live camera: Verified check 1, 2 or 3 of this plate (10 Dec 2026), 0 = none
         float conf, detConf, x1, y1, x2, y2;
     }
 
@@ -62,7 +63,7 @@ final class PlateStore extends SQLiteOpenHelper {
     private volatile int changes;          // bumped on every write: screens reload when it moved
 
     private PlateStore(Context c) {
-        super(c, "streeteye.db", null, 2);           // 2 (9 Dec 2026): blurry column
+        super(c, "streeteye.db", null, 3);           // 2 (9 Dec 2026): blurry column; 3 (10 Dec): checks column
         // app-private storage (10 Dec 2026): other apps cannot read the plates, even on Android 9-10 with a storage
         // permission. Records from the first builds (external files folder) are moved in once.
         folder = new File(c.getFilesDir(), "StreetEye");
@@ -98,12 +99,13 @@ final class PlateStore extends SQLiteOpenHelper {
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE plates (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT, norm TEXT, english TEXT, " +
                 "status TEXT, valid INTEGER, conf REAL, det_conf REAL, source TEXT, file_name TEXT, crop TEXT, original TEXT, " +
-                "x1 REAL, y1 REAL, x2 REAL, y2 REAL, night INTEGER DEFAULT 0, edited INTEGER DEFAULT 0, model_text TEXT, blurry INTEGER DEFAULT 0)");
+                "x1 REAL, y1 REAL, x2 REAL, y2 REAL, night INTEGER DEFAULT 0, edited INTEGER DEFAULT 0, model_text TEXT, blurry INTEGER DEFAULT 0, checks INTEGER DEFAULT 0)");
         db.execSQL("CREATE INDEX plates_norm ON plates(norm)");
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int o, int n) {
         if (o < 2) db.execSQL("ALTER TABLE plates ADD COLUMN blurry INTEGER DEFAULT 0");
+        if (o < 3) db.execSQL("ALTER TABLE plates ADD COLUMN checks INTEGER DEFAULT 0");
     }
 
     static String firstLine(File f) {
@@ -137,27 +139,30 @@ final class PlateStore extends SQLiteOpenHelper {
     }
 
     synchronized Row add(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts) {
-        return add(p, crop, original, source, fileName, night, ts, false);
+        return add(p, crop, original, source, fileName, night, ts, false, 0);
     }
 
-    /** blurry: Live camera saved this plate from blurry frames only (kept until a sharp Verified reading replaces it) */
     /** a plate could not be saved (database full or not writable): the screens show se_save_failed */
     static final class SaveFailed extends RuntimeException {
         SaveFailed(Throwable cause) { super("could not save", cause); }
     }
 
-    synchronized Row add(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts, boolean blurry) {
-        try { return addRow(p, crop, original, source, fileName, night, ts, blurry); }
+    /** blurry: Live camera saved this plate from a blurry frame; checks: its Verified check number in Live (0 = none) */
+    synchronized Row add(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts,
+                         boolean blurry, int checks) {
+        try { return addRow(p, crop, original, source, fileName, night, ts, blurry, checks); }
         catch (android.database.SQLException e) { throw new SaveFailed(e); }
     }
 
-    private Row addRow(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts, boolean blurry) {
+    private Row addRow(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts,
+                       boolean blurry, int checks) {
         String norm = Vocab.normText(p.text);
         ContentValues v = new ContentValues();
         v.put("ts", ts); v.put("text", p.text); v.put("norm", norm); v.put("english", p.english); v.put("status", p.status);
         v.put("valid", p.valid ? 1 : 0); v.put("conf", p.conf); v.put("det_conf", p.detConf); v.put("source", source);
         v.put("file_name", fileName); v.put("original", original); v.put("night", night ? 1 : 0);
         v.put("x1", p.x1); v.put("y1", p.y1); v.put("x2", p.x2); v.put("y2", p.y2); v.put("blurry", blurry ? 1 : 0);
+        v.put("checks", checks);
         SQLiteDatabase db = getWritableDatabase();
         long id = db.insertOrThrow("plates", null, v);
         String rel = null;
@@ -175,7 +180,7 @@ final class PlateStore extends SQLiteOpenHelper {
         Row r = new Row();
         r.id = id; r.ts = ts; r.text = p.text; r.english = p.english; r.status = p.status; r.valid = p.valid; r.conf = p.conf;
         r.detConf = p.detConf; r.source = source; r.fileName = fileName; r.crop = rel; r.original = original; r.night = night;
-        r.x1 = p.x1; r.y1 = p.y1; r.x2 = p.x2; r.y2 = p.y2; r.blurry = blurry;
+        r.x1 = p.x1; r.y1 = p.y1; r.x2 = p.x2; r.y2 = p.y2; r.blurry = blurry; r.checks = checks;
         try (OutputStream o = new FileOutputStream(csv, true)) { o.write(csvLine(r, rel, original).getBytes(StandardCharsets.UTF_8)); }
         catch (Exception ignored) { }
         changes++;
@@ -196,6 +201,41 @@ final class PlateStore extends SQLiteOpenHelper {
         return get(id);
     }
 
+    /** Street Eye Live camera (11 Dec 2026, {@link LiveBest}): a better reading of the same plate within 20 s takes
+     *  the record's place: the same row and No, the new reading, time and pictures. The old plate picture, and the old
+     *  original picture when no other plate uses it, are deleted, and the CSV is written again, so it and the export
+     *  hold only the final record. A record the user edited or deleted in the meantime is left alone (null). */
+    synchronized Row replace(long id, Pipeline.Plate p, Bitmap crop, String original, boolean night, long ts,
+                             boolean blurry, int checks) {
+        try {
+            Row old = get(id);
+            if (old == null || old.edited) return null;
+            ContentValues v = new ContentValues();
+            v.put("ts", ts); v.put("text", p.text); v.put("norm", Vocab.normText(p.text)); v.put("english", p.english);
+            v.put("status", p.status); v.put("valid", p.valid ? 1 : 0); v.put("conf", p.conf); v.put("det_conf", p.detConf);
+            v.put("original", original); v.put("night", night ? 1 : 0);
+            v.put("x1", p.x1); v.put("y1", p.y1); v.put("x2", p.x2); v.put("y2", p.y2);
+            v.put("blurry", blurry ? 1 : 0); v.put("checks", checks);
+            String rel = null;
+            if (crop != null) {
+                rel = "plate_images/" + day(ts) + "/" + String.format(Locale.US, "%06d", id) + "_" + slug(p.english) + ".jpg";
+                File f = file(rel);
+                f.getParentFile().mkdirs();
+                try (FileOutputStream o = new FileOutputStream(f)) { crop.compress(Bitmap.CompressFormat.JPEG, 95, o); }
+                catch (Exception e) { rel = null; }
+            }
+            v.put("crop", rel);
+            getWritableDatabase().update("plates", v, "id = ?", new String[]{String.valueOf(id)});
+            if (old.crop != null && !old.crop.equals(rel)) file(old.crop).delete();
+            if (old.original != null && !old.original.equals(original)
+                    && count("original = " + android.database.DatabaseUtils.sqlEscapeString(old.original)) == 0)
+                file(old.original).delete();
+            rewriteCsv();
+            changes++;
+            return get(id);
+        } catch (android.database.SQLException e) { throw new SaveFailed(e); }
+    }
+
     synchronized void delete(long id) {
         Row r = get(id);
         if (r == null) return;
@@ -205,14 +245,6 @@ final class PlateStore extends SQLiteOpenHelper {
             file(r.original).delete();                // the original is shared by the plates of one photo
         rewriteCsv();
         changes++;
-    }
-
-    /** Live camera: a sharp Verified reading of a plate saved a moment ago from blurry frames. The blurry record (row,
-     *  plate picture, and its original picture if no other plate uses it) is deleted and the new one is saved. */
-    synchronized Row replaceBlurry(long blurryId, Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts) {
-        Row old = get(blurryId);
-        if (old != null && old.blurry) delete(blurryId);
-        return add(p, crop, original, source, fileName, night, ts, false);
     }
 
     synchronized void clear() {
@@ -242,7 +274,7 @@ final class PlateStore extends SQLiteOpenHelper {
     List<Row> query(String q, int limit, String extra) {
         List<Row> out = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT id, ts, text, english, status, valid, conf, det_conf, source, file_name, crop, original, " +
-                "x1, y1, x2, y2, night, edited, model_text, blurry FROM plates WHERE 1=1");
+                "x1, y1, x2, y2, night, edited, model_text, blurry, checks FROM plates WHERE 1=1");
         List<String> args = new ArrayList<>();
         if (q != null && !q.trim().isEmpty()) {
             sql.append(" AND (norm LIKE ? OR english LIKE ?)");
@@ -260,6 +292,7 @@ final class PlateStore extends SQLiteOpenHelper {
                 r.source = c.getString(8); r.fileName = c.getString(9); r.crop = c.getString(10); r.original = c.getString(11);
                 r.x1 = c.getFloat(12); r.y1 = c.getFloat(13); r.x2 = c.getFloat(14); r.y2 = c.getFloat(15);
                 r.night = c.getInt(16) == 1; r.edited = c.getInt(17) == 1; r.modelText = c.getString(18); r.blurry = c.getInt(19) == 1;
+                r.checks = c.getInt(20);
                 out.add(r);
             }
         }
@@ -291,6 +324,7 @@ final class PlateStore extends SQLiteOpenHelper {
     static String sourceWord(String s) {
         if ("live".equals(s)) return "Live camera";
         if ("photo".equals(s)) return "Camera photo";
+        if ("auto".equals(s)) return "Auto photo";
         if ("gallery".equals(s)) return "Gallery photo";
         if ("video".equals(s)) return "Gallery video";
         if ("shared".equals(s)) return "Shared to the app";
@@ -311,7 +345,8 @@ final class PlateStore extends SQLiteOpenHelper {
                 new SimpleDateFormat("HH:mm:ss", Locale.US).format(d), r.text, r.english, statusWord(r.status),
                 sourceWord(r.source), r.fileName, cropRel == null ? "" : cropRel, origRel == null ? "" : origRel,
                 r.x2 > r.x1 ? String.format(Locale.US, "%.0f %.0f %.0f %.0f", r.x1, r.y1, r.x2, r.y2) : "",
-                r.night ? "on" : "off", r.edited ? "yes" : "", r.edited && r.modelText != null ? r.modelText : "", ENGINE, r.blurry ? "yes" : ""};
+                r.night ? "on" : "off", r.edited ? "yes" : "", r.edited && r.modelText != null ? r.modelText : "", ENGINE, r.blurry ? "yes" : "",
+                r.checks > 0 ? r.checks + " of " + LiveChecks.MAX : ""};
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < v.length; i++) b.append(i == 0 ? "" : ",").append(q(v[i]));
         return b.append("\r\n").toString();
@@ -336,7 +371,7 @@ final class PlateStore extends SQLiteOpenHelper {
      *  the cache (for the share sheet) and copied to Download/StreetEye on Android 10+ */
     Export export(Context ctx, String q) throws Exception {
         List<Row> rows = list(q, 0);
-        String name = "StreetEye_export_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+        String name = publicDir(ctx) + "_export_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
         File dir = new File(ctx.getCacheDir(), "share");
         dir.mkdirs();
         File zip = new File(dir, name + ".zip");
@@ -390,6 +425,7 @@ final class PlateStore extends SQLiteOpenHelper {
          .append("td{padding:10px;border-top:1px solid #DCE2ED;vertical-align:middle;font-size:14px}tr:nth-child(even) td{background:#F8FAFD}\n")
          .append("img.full{width:240px;max-width:40vw;border-radius:8px;display:block}img.lp{width:180px;max-width:30vw;border-radius:6px;display:block;border:1px solid #DCE2ED}\n")
          .append(".text{font-size:20px;font-weight:700}.en{color:#5A6A86;font-size:13px;margin-top:2px}.none{color:#5A6A86;font-size:12px}\n")
+         .append(".kind{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:99px;background:#EEF2F8;color:#12305E;font-size:12px;font-weight:600}\n")
          .append("footer{color:#5A6A86;font-size:12px;text-align:center;padding:14px}\n</style>\n</head>\n<body>\n<header>\n<h1>Street Eye: saved plates</h1>\n<p>")
          .append(rows.size()).append(rows.size() == 1 ? " plate" : " plates").append(" &middot; exported ")
          .append(day.format(new Date(madeAt))).append(' ').append(time.format(new Date(madeAt)))
@@ -402,10 +438,20 @@ final class PlateStore extends SQLiteOpenHelper {
             imgCell(b, origs.get(i), "full", "Full picture");
             b.append("</td><td>");
             imgCell(b, crops.get(i), "lp", "Plate picture");
-            b.append("</td><td><div class=\"text\">").append(esc(r.text)).append("</div><div class=\"en\">").append(esc(r.english)).append("</div></td></tr>\n");
+            b.append("</td><td><div class=\"text\">").append(esc(r.text)).append("</div><div class=\"en\">").append(esc(r.english))
+             .append("</div><div class=\"kind\">").append(esc(kindWord(r))).append("</div></td></tr>\n");
         }
         return b.append("</tbody>\n</table>\n</main>\n<footer>Street Eye &middot; Student research prototype (NSU CSE498R) &middot; ")
                 .append("Readings can be wrong: check important plates by eye.</footer>\n</body>\n</html>\n").toString();
+    }
+
+    /** the reading's kind in English: status, Live Verified check, blurry (export page) */
+    static String kindWord(Row r) {
+        String s = "verified".equals(r.status) ? "Verified" : "likely".equals(r.status) ? "Likely" : "review".equals(r.status) ? "Check manually"
+                : r.status == null ? "" : r.status;
+        if (r.checks > 0) s += " · check " + r.checks + " of " + LiveChecks.MAX;
+        if (r.blurry) s += " · blurry";
+        return s;
     }
 
     private static void imgCell(StringBuilder b, String path, String cls, String alt) {
@@ -456,6 +502,10 @@ final class PlateStore extends SQLiteOpenHelper {
         return dst;
     }
 
+    /** the public folder name: StreetEye, or StreetEyeAuto for the Street Eye Auto app (its own package), so the
+     *  exports and cards of the two apps stay apart */
+    static String publicDir(Context ctx) { return ctx.getPackageName().endsWith(".auto") ? "StreetEyeAuto" : "StreetEye"; }
+
     /** a copy in the phone's public Download/StreetEye folder (Files app); null on Android 9 or older */
     static String toDownloads(Context ctx, File f, String mime) {
         if (Build.VERSION.SDK_INT < 29) return null;
@@ -463,11 +513,11 @@ final class PlateStore extends SQLiteOpenHelper {
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
             v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/StreetEye");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/" + publicDir(ctx));
             Uri u = ctx.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
             if (u == null) return null;
             try (OutputStream o = ctx.getContentResolver().openOutputStream(u); InputStream in = new FileInputStream(f)) { copy(in, o); }
-            return "Download/StreetEye/" + f.getName();
+            return "Download/" + publicDir(ctx) + "/" + f.getName();
         } catch (Exception e) { return null; }
     }
 
@@ -478,11 +528,11 @@ final class PlateStore extends SQLiteOpenHelper {
             ContentValues v = new ContentValues();
             v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
             v.put(MediaStore.MediaColumns.MIME_TYPE, "image/jpeg");
-            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/StreetEye");
+            v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/" + publicDir(ctx));
             Uri u = ctx.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
             if (u == null) return null;
             try (OutputStream o = ctx.getContentResolver().openOutputStream(u); InputStream in = new FileInputStream(f)) { copy(in, o); }
-            return "Pictures/StreetEye/" + f.getName();
+            return "Pictures/" + publicDir(ctx) + "/" + f.getName();
         } catch (Exception e) { return null; }
     }
 }

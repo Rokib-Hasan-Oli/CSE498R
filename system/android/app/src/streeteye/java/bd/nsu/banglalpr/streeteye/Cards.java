@@ -19,7 +19,8 @@ import bd.nsu.banglalpr.R;
 /**
  * The image card of one saved plate: one picture holding the original picture (plate box marked), the plate picture,
  * the plate number (Bangla + English) and the date and time, with the app name and the prototype note. Made on demand
- * (never stored with the records), 1080 px wide JPEG in the cache for the share sheet, or copied to Pictures/StreetEye.
+ * (never stored with the records), 1080 px wide JPEG in the cache for the share sheet, or copied to Pictures/StreetEye
+ * (Pictures/StreetEyeAuto in Street Eye Auto).
  */
 final class Cards {
     private Cards() { }
@@ -54,7 +55,7 @@ final class Cards {
         p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         p.setTextSize(56);
         p.setColor(gold);
-        cv.drawText("Street Eye", PAD + 160, 98, p);
+        cv.drawText(c.getString(R.string.app_name), PAD + 160, 98, p);
         p.setTypeface(Typeface.DEFAULT);
         p.setTextSize(30);
         p.setColor(Color.argb(210, 255, 255, 255));
@@ -124,7 +125,7 @@ final class Cards {
         // status chip
         p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
         p.setTextSize(28);
-        String stTxt = Ui.statusName(c, r.status) + (r.blurry ? " · " + c.getString(R.string.se_cam_blurry) : "") + (r.edited ? " · " + c.getString(R.string.se_card_edited) : "");
+        String stTxt = Ui.kind(c, r) + (r.edited ? " · " + c.getString(R.string.se_card_edited) : "");
         float tw = p.measureText(stTxt);
         p.setColor(Ui.statusSoft(c, r.status));
         cv.drawRoundRect(new RectF(W / 2f - tw / 2 - 26, y, W / 2f + tw / 2 + 26, y + 50), 25, 25, p);
@@ -161,7 +162,7 @@ final class Cards {
 
         File dir = new File(c.getCacheDir(), "share");
         dir.mkdirs();
-        File f = new File(dir, "StreetEye_card_" + String.format(java.util.Locale.US, "%06d", r.id) + "_" + PlateStore.slug(r.english) + ".jpg");
+        File f = new File(dir, PlateStore.publicDir(c) + "_card_" + String.format(java.util.Locale.US, "%06d", r.id) + "_" + PlateStore.slug(r.english) + ".jpg");
         try (FileOutputStream o = new FileOutputStream(f)) { out.compress(Bitmap.CompressFormat.JPEG, 92, o); }
         out.recycle();
         return f;

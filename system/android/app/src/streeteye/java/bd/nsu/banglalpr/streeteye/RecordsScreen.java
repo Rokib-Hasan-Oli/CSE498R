@@ -82,8 +82,10 @@ final class RecordsScreen extends Screen {
     static void bind(View v, PlateStore.Row r, PlateStore st) {
         ((TextView) v.findViewById(R.id.ri_text)).setText(r.text == null || r.text.isEmpty() ? v.getContext().getString(R.string.se_could_not_read) : r.text);
         ((TextView) v.findViewById(R.id.ri_en)).setText(r.english);
-        ((TextView) v.findViewById(R.id.ri_when)).setText(Ui.dateTime(r.ts) + "  ·  " + Ui.sourceName(v.getContext(), r.source)
-                + (r.blurry ? "  ·  " + v.getContext().getString(R.string.se_cam_blurry) : ""));
+        android.content.Context c = v.getContext();
+        ((TextView) v.findViewById(R.id.ri_when)).setText(Ui.dateTime(r.ts) + "  ·  " + Ui.sourceName(c, r.source)
+                + (r.checks > 0 ? "  ·  " + c.getString(R.string.se_check, Ui.num(r.checks), Ui.num(LiveChecks.MAX)) : "")
+                + (r.blurry ? "  ·  " + c.getString(R.string.se_cam_blurry) : ""));
         v.findViewById(R.id.ri_dot).setBackground(Ui.round(v.getContext(), Ui.statusColor(v.getContext(), r.status), 99));
         Ui.loadInto(v.findViewById(R.id.ri_crop), st.file(r.crop), 320);
     }

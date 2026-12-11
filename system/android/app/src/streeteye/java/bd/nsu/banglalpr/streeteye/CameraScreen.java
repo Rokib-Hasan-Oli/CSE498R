@@ -43,6 +43,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 import bd.nsu.banglalpr.core.FrameVote;
 import bd.nsu.banglalpr.core.Img;
@@ -50,8 +51,8 @@ import bd.nsu.banglalpr.core.Pipeline;
 import bd.nsu.banglalpr.core.Vocab;
 
 /**
- * The camera page: Live scan (each frame read, a plate saved once 2 Verified frames or 3 frames of the same box read the
- * same text, at most once per 10 s) and Photo (one picture, then the Result page). Live also has a side button that
+ * The camera page: Live scan (each frame read; every Verified reading saved at once as check 1, 2, 3 of its plate,
+ * other readings once 3 frames of the same box read the same text) and Photo (one picture, then the Result page). Live also has a side button that
  * takes a photo while Live goes on (10 Dec 2026).
  *
  * Smoothness on small phones:
@@ -62,7 +63,17 @@ import bd.nsu.banglalpr.core.Vocab;
  *  - the frame bitmaps and the pixel buffer are allocated once and reused.
  * Low light, as in the V5 app, all automatic: the phone light goes on after about 1 s of dark frames (or at the start
  * between 18:00 and 06:00), exposure up, the phone's night / long-exposure setting where offered, focus and exposure
- * on the found plate, auto zoom on a far plate; blurry frames are shown but do not vote.
+ * on the found plate; blurry frames are shown but do not vote.
+ * Zoom and frame rate by hand (user, 10 Dec 2026, after a street video where the auto zoom went to 4x and lost the
+ * passing car): + and − buttons and two fingers ({@link LiveZoom}), and an FPS button for Live: Auto, or 10, 15, 30,
+ * 45, 60 ({@link LiveFps}: the camera runs the nearest rate it offers, Live reads at most that many frames a second).
+ * The app no longer zooms by itself.
+ * Street Eye Auto only (BuildConfig.AUTO_PHOTO, 10 Dec 2026): when Live sees a plate it cannot verify, a full photo is
+ * taken by itself and read like Take photo ({@link AutoPhoto}); the switch under the side photo button turns it off.
+ * Street Eye only (BuildConfig.LIVE_V2, 11 Dec 2026; Street Eye Auto keeps the rules above): one record per plate
+ * number per 20 s, the best reading kept ({@link LiveBest}); "Moving cars": a 1/500 s shutter with a higher ISO where
+ * the camera allows it ({@link Shutter}); Live frames of 1920x1080 (1280x720 on low-memory phones), so the plate is
+ * found on the detector's small copy and read from the full-size frame.
  */
 final class CameraScreen extends Screen implements Engine.Listener {
     static final int LIVE = 0, PHOTO = 1;
@@ -77,61 +88,88 @@ final class CameraScreen extends Screen implements Engine.Listener {
      *  light, a sign) costs 2 small readers, not 5 (USB camera test in BlueStacks, 9 Dec 2026 evening: frames with 2-3
      *  such boxes took up to 958 ms) */
     static final boolean LIVE_HELPERS_ONLY_FOR_PLATES = true;
-    /** the Live save checks: a plate is saved after 2 frames that each read it as Verified (the two readers agree), or
-     *  after 3 sharp frames with the same text (the V5 rule). User, 10 Dec 2026: "verified image check will be 2 time
-     *  instead of 3 times", so Verified readings in blurry frames also need 2 now (were 3). A test with 2 for every
-     *  reading saved a wrong Check-manually text after 2 frames, so readings that are not Verified keep 3. */
-    static final int TEXT_FRAMES = 3, VERIFIED_FRAMES = 2;
-    /** blurry frames (user, 9 Dec 2026): 2 Verified readings of the same text in blurry frames (3 until 10 Dec) save the
-     *  plate marked blurry; a sharp Verified save of the same plate within 2 minutes deletes that blurry
-     *  record and its pictures */
-    static final long BLURRY_REPLACE_MS = 120_000;
+    /** the Live save rules (10 Dec 2026, user):
+     *  - a Verified reading (the two V5 readers agree), sharp or blurry, is saved at once with its own picture, as
+     *    check 1, 2, 3 of its plate number ({@link LiveChecks}); blurry ones are marked blurry and kept;
+     *  - a Likely or Check-manually reading is saved after 3 sharp frames with the same text (the V5 rule; the user
+     *    chose to keep 3 for these after a test with 2 saved a wrong text), at most once per 10 s. */
+    static final int TEXT_FRAMES = 3;
 
     private int mode;
     private PreviewView preview;
     private PlateOverlay overlay;
-    private TextView title, tip, stat, lastText, lastSub, count, modeLive, modePhoto, busyText;
+    private TextView title, tip, stat, lastText, lastSub, count, modeLive, modePhoto, busyText, zoomText, fpsBtn;
     private ImageView torchBtn, lastImg, shutterIcon;
-    private View lastBox, busy, flash, shutter, gallery, side, snap, snapBusy;
+    private View lastBox, busy, flash, shutter, gallery, side, snap, snapBusy, zoomCol, zoomIn, zoomOut;
     /** the side photo in Live: being taken or read; grabNext = use the next Live frame (no photo stream on this camera) */
     private volatile boolean snapping, grabNext;
 
     private ProcessCameraProvider provider;
     private volatile Camera camera;
-    private ImageCapture capture;
+    private volatile ImageCapture capture;
     private volatile boolean live;          // reading frames now (Live mode, page shown, not paused)
     private boolean paused, starting, askedPerm, torchOn, torchUserOff, expBoosted, sceneNightOK;
     private android.util.Range<Integer> slowFps;
     private String phoneNight;
     private volatile float lux = -1;
-    private int darkFrames, brightFrames, emptyFrames, smallFrames, sessionSaved;
+    private int darkFrames, brightFrames, emptyFrames, sessionSaved;
     /** when each streak began (uptime ms, 0 = none). The assist rules below were set in frames when a V5 Live frame took
      *  ~0.35 s; Live frames are now ~6x faster, so each rule also needs the time it took in V5 (9 Dec 2026), or the
      *  light, zoom and tips would change ~6x sooner (the zoom went in and out in the USB camera test) */
-    private long darkSince, brightSince, emptySince, smallSince;
+    private long darkSince, brightSince, emptySince;
 
     private static long streak(boolean on, long since, long now) { return on ? (since == 0 ? now : since) : 0; }
     private static boolean held(int frames, int n, long since, long ms) { return frames >= n && since != 0 && SystemClock.uptimeMillis() - since >= ms; }
-    private long lastZoom, lastMeter, lastFrameEnd;
-    private final FrameVote<Pipeline.Plate> vote = new FrameVote<>(TEXT_FRAMES, 8, 2000, 0.3f);
-    private final FrameVote<Pipeline.Plate> blurVote = new FrameVote<>(VERIFIED_FRAMES, 8, 2000, 0.3f);   // Verified readings, blurry or not
-    private final Map<String, Integer> verifiedSeen = new HashMap<>();        // "track|text" -> sharp Verified frames
-    private final java.util.Set<String> doneTracks = new java.util.HashSet<>();  // "track|text" already saved (or skipped)
-    private final Map<String, Saved> recent = new HashMap<>();                // text -> last save of it on this page
+    private long lastMeter, lastFrameEnd, lastReadAt, lastReadStart;
+    /** time between two read Live frames (smoothed, engine thread), shown as frames read a second */
+    private volatile float readMs;
+    /** the zoom the user chose (kept while the page is open; set again when the camera starts) */
+    private float zoomWant = 1f;
+    private boolean pinched;
+    /** Street Eye Auto: the auto photo is on (kept in "auto_photo"), one is being taken or read, when the last one ended */
+    private volatile boolean autoOn, autoBusy;
+    private volatile long autoEnd;
+    private TextView autoBtn;
+    /** Street Eye (LIVE_V2): one record per plate per 20 s */
+    private final LiveBest best = new LiveBest();
+    /** Street Eye (LIVE_V2), "Moving cars": the switch (kept in "moving_cars", On at first), whether this camera takes
+     *  a manual shutter and its ranges, the auto exposure's last choice and the last frame's values (camera thread),
+     *  the manual exposure now {ns, ISO} (null = the phone's auto exposure) and its feedback state (UI thread) */
+    private volatile boolean movingOn;
+    private boolean manualOK;
+    private long expMin, expMax;
+    private int isoMin, isoMax;
+    private volatile long aeNs, shotNs;
+    private volatile int aeIso, shotIso;
+    private volatile long[] manual;
+    private double manualLight;
+    private float manualWant;
+    private long shutterAt, manualOffUntil;
+    private TextView movingBtn;
+    private android.view.ScaleGestureDetector pinch;
+    /** the Live FPS the user chose (0 = Auto, the phone decides), the camera range used for it (null = none), the
+     *  ranges this camera offers, and the shortest time between two read frames for it */
+    private int userFps;
+    private android.util.Range<Integer> userRange;
+    private final List<android.util.Range<Integer>> camRanges = new ArrayList<>();
+    private volatile int readGapMs;
+    private final FrameVote<Pipeline.Plate> vote = new FrameVote<>(TEXT_FRAMES, 8, 2000, 0.3f);   // other readings, sharp frames
+    private final LiveChecks checks = new LiveChecks();                         // Verified readings: check 1, 2, 3
+    private final Map<String, Long> recent = new HashMap<>();                   // text -> last 3-frame save of it
 
-    /** one save of a text: when, blurry or not, and its record (set on the io thread) */
-    static final class Saved {
-        final long at; final boolean blurry; volatile long rowId = -1;
-        Saved(long at, boolean blurry) { this.at = at; this.blurry = blurry; }
-    }
-
-    /** a plate to save from this frame */
+    /** a plate to save from this frame; check = its Verified check number (0 = saved by the 3-frame rule). Street Eye
+     *  (LIVE_V2): rec = its 20 s record, better = replace that record, from = the record's grade before (Live card) */
     static final class Hit {
-        final String key, track; final Pipeline.Plate p; final boolean blurry;
-        Hit(String key, String track, Pipeline.Plate p, boolean blurry) { this.key = key; this.track = track; this.p = p; this.blurry = blurry; }
+        final Pipeline.Plate p; final boolean blurry; final int check;
+        LiveBest.Rec rec; boolean better; String from;
+        Hit(Pipeline.Plate p, boolean blurry, int check) { this.p = p; this.blurry = blurry; this.check = check; }
+        Hit(Pipeline.Plate p, boolean blurry, int check, LiveBest.Rec rec, boolean better, String from) {
+            this(p, blurry, check); this.rec = rec; this.better = better; this.from = from;
+        }
     }
 
-    private void clearVotes() { vote.clear(); blurVote.clear(); verifiedSeen.clear(); doneTracks.clear(); }
+    /** the box votes start again (turn, pause, camera bound); the Verified checks of each number run on by time */
+    private void clearVotes() { vote.clear(); }
     // reused frame memory (engine thread only)
     private Bitmap src, upright;
     private Canvas uprightCanvas;
@@ -151,6 +189,35 @@ final class CameraScreen extends Screen implements Engine.Listener {
         lastBox = find(R.id.cam_last); busy = find(R.id.cam_busy); flash = find(R.id.cam_flash); shutter = find(R.id.cam_shutter);
         gallery = find(R.id.cam_gallery); side = find(R.id.cam_side); snap = find(R.id.cam_snap); snapBusy = find(R.id.cam_snap_busy);
         snap.setOnClickListener(v -> snapInLive());
+        zoomCol = find(R.id.cam_zoom); zoomIn = find(R.id.cam_zoom_in); zoomOut = find(R.id.cam_zoom_out);
+        zoomText = find(R.id.cam_zoom_text); fpsBtn = find(R.id.cam_fps);
+        zoomIn.setOnClickListener(v -> setZoom(LiveZoom.next(zoomWant, +1)));
+        zoomOut.setOnClickListener(v -> setZoom(LiveZoom.next(zoomWant, -1)));
+        zoomText.setOnClickListener(v -> setZoom(1f));
+        fpsBtn.setOnClickListener(v -> chooseFps());
+        autoBtn = find(R.id.cam_auto);
+        autoOn = BuildConfig.AUTO_PHOTO && a.prefs.getBoolean("auto_photo", true);
+        autoBtn.setOnClickListener(v -> {
+            autoOn = !autoOn;
+            a.prefs.edit().putBoolean("auto_photo", autoOn).apply();
+            showAuto();
+            Ui.toast(a, str(autoOn ? R.string.se_cam_auto_toast_on : R.string.se_cam_auto_toast_off));
+        });
+        movingBtn = find(R.id.cam_moving);
+        movingOn = BuildConfig.LIVE_V2 && a.prefs.getBoolean("moving_cars", true);
+        movingBtn.setOnClickListener(v -> {
+            if (camera != null && !manualOK) { Ui.toast(a, str(R.string.se_cam_moving_none)); return; }
+            movingOn = !movingOn;
+            a.prefs.edit().putBoolean("moving_cars", movingOn).apply();
+            showMoving();
+            Ui.toast(a, str(movingOn ? R.string.se_cam_moving_toast_on : R.string.se_cam_moving_toast_off));
+            shutterAt = 0;
+        });
+        if (BuildConfig.LIVE_V2) lastSub.setText(R.string.se_cam_rule_v2);
+        pinch = new android.view.ScaleGestureDetector(a, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            @Override public boolean onScale(android.view.ScaleGestureDetector d) { pinched = true; setZoom(zoomWant * d.getScaleFactor()); return true; }
+        });
+        setZoom(zoomWant);
         root.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> placeSide());
         preview.setScaleType(PreviewView.ScaleType.FILL_CENTER);
         preview.setImplementationMode(PreviewView.ImplementationMode.PERFORMANCE);
@@ -163,8 +230,10 @@ final class CameraScreen extends Screen implements Engine.Listener {
         modePhoto.setOnClickListener(v -> setMode(PHOTO));
         shutter.setOnClickListener(v -> { if (mode == PHOTO) takePhoto(); else setPaused(!paused); });
         lastBox.setOnClickListener(v -> { Object id = lastBox.getTag(); if (id instanceof Long) a.push(new RecordScreen(a, (Long) id)); });
-        overlay.setOnTouchListener((v, e) -> {                   // tap to focus + meter on that spot
-            if (e.getAction() == MotionEvent.ACTION_UP && camera != null) {
+        overlay.setOnTouchListener((v, e) -> {                   // two fingers zoom; a tap focuses + meters on that spot
+            pinch.onTouchEvent(e);
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) pinched = false;
+            if (e.getActionMasked() == MotionEvent.ACTION_UP && !pinched && camera != null) {
                 meterAt(e.getX(), e.getY());
                 lastMeter = System.currentTimeMillis() + 3000;     // keep the user's spot for ~5 s
             }
@@ -208,6 +277,9 @@ final class CameraScreen extends Screen implements Engine.Listener {
         modePhoto.setTextColor(a.getColor(lv ? android.R.color.white : R.color.se_navy_950));
         lastBox.setVisibility(lv ? View.VISIBLE : View.INVISIBLE);
         side.setVisibility(lv ? View.VISIBLE : View.GONE);
+        showFps();
+        showAuto();
+        showMoving();
         shutterIcon.setImageResource(lv ? (paused ? R.drawable.ic_play : R.drawable.ic_pause) : R.drawable.ic_camera);
         shutter.setContentDescription(str(lv ? (paused ? R.string.se_cam_resume : R.string.se_cam_pause) : R.string.se_take_photo));
         overlay.clear();
@@ -220,11 +292,12 @@ final class CameraScreen extends Screen implements Engine.Listener {
         paused = p;
         live = mode == LIVE && !paused && camera != null;
         if (p) { overlay.clear(); clearVotes(); }
+        lastReadAt = 0; readMs = 0;
         showMode();
     }
 
     private void showNoPermission() {
-        tip.setText(R.string.se_cam_no_perm);
+        tip.setText(str(R.string.se_cam_no_perm, str(R.string.app_name)));
         tip.setVisibility(View.VISIBLE);
     }
 
@@ -321,15 +394,19 @@ final class CameraScreen extends Screen implements Engine.Listener {
             live = false;
             camera = null; capture = null;
             if (mode == LIVE) {
+                boolean full = BuildConfig.LIVE_V2 && !lowMemory();                  // Street Eye: the full-size frame
                 ResolutionSelector rs = new ResolutionSelector.Builder()          // the V5 Live scan size
                         .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
-                        .setResolutionStrategy(new ResolutionStrategy(new Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                        .setResolutionStrategy(full ? new ResolutionStrategy(new Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
+                                : new ResolutionStrategy(new Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
                         .build();
                 Preview pv = new Preview.Builder().setResolutionSelector(rs).setTargetRotation(displayRotation()).build();
                 pv.setSurfaceProvider(preview.getSurfaceProvider());
-                ImageAnalysis an = new ImageAnalysis.Builder().setResolutionSelector(rs).setTargetRotation(analysisRotation())
+                ImageAnalysis.Builder ab = new ImageAnalysis.Builder().setResolutionSelector(rs).setTargetRotation(analysisRotation())
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888).build();
+                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888);
+                if (BuildConfig.LIVE_V2) watchExposure(ab);
+                ImageAnalysis an = ab.build();
                 an.setAnalyzer(Engine.get().worker, this::analyze);
                 ImageCapture ic = new ImageCapture.Builder().setResolutionSelector(photoSize()).setTargetRotation(analysisRotation())
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
@@ -353,10 +430,15 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 camera = provider.bindToLifecycle(a, CameraSelector.DEFAULT_BACK_CAMERA, pv, capture);
                 pvUse = pv; anUse = null;
             }
-            darkFrames = brightFrames = emptyFrames = smallFrames = 0; expBoosted = false; lux = -1; phoneNight = null;
-            darkSince = brightSince = emptySince = smallSince = 0;
+            darkFrames = brightFrames = emptyFrames = 0; expBoosted = false; lux = -1; phoneNight = null;
+            darkSince = brightSince = emptySince = 0; lastReadAt = 0; readMs = 0; autoBusy = false;
+            manual = null; aeNs = shotNs = 0; shutterAt = manualOffUntil = 0;
             clearVotes();
             readNightCaps();
+            showMoving();
+            applyCaptureOptions();                    // the user's Live FPS; clears what Live set when Photo starts
+            showFps();
+            root.post(() -> setZoom(zoomWant));        // the chosen zoom, within what this camera offers
             boolean flashUnit = camera.getCameraInfo().hasFlashUnit();
             torchBtn.setVisibility(flashUnit ? View.VISIBLE : View.GONE);
             if (mode == LIVE && flashUnit && !torchUserOff && Engine.nightNow()) setTorch(true);   // V5 Light: Auto at night
@@ -365,6 +447,29 @@ final class CameraScreen extends Screen implements Engine.Listener {
             cameraError = null;
             showTip(null);
         } catch (Exception e) { cameraFailed(e); }
+    }
+
+    /** a phone with little memory (Android's low-RAM flag, or less than 192 MB for an app) keeps 1280x720 Live frames */
+    private boolean lowMemory() {
+        android.app.ActivityManager am = (android.app.ActivityManager) a.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+        return am == null || am.isLowRamDevice() || am.getMemoryClass() < 192;
+    }
+
+    /** Street Eye "Moving cars": the exposure time and ISO of every camera frame (camera thread). While the phone's
+     *  auto exposure runs, its choice is kept as the brightness to match by hand. */
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void watchExposure(ImageAnalysis.Builder ab) {
+        new androidx.camera.camera2.interop.Camera2Interop.Extender<>(ab).setSessionCaptureCallback(new android.hardware.camera2.CameraCaptureSession.CaptureCallback() {
+            @Override public void onCaptureCompleted(@NonNull android.hardware.camera2.CameraCaptureSession s, @NonNull android.hardware.camera2.CaptureRequest q,
+                                                     @NonNull android.hardware.camera2.TotalCaptureResult r) {
+                Long e = r.get(android.hardware.camera2.CaptureResult.SENSOR_EXPOSURE_TIME);
+                Integer iso = r.get(android.hardware.camera2.CaptureResult.SENSOR_SENSITIVITY);
+                Integer ae = r.get(android.hardware.camera2.CaptureResult.CONTROL_AE_MODE);
+                if (e == null || iso == null) return;
+                shotNs = e; shotIso = iso;
+                if (ae == null || ae != android.hardware.camera2.CameraMetadata.CONTROL_AE_MODE_OFF) { aeNs = e; aeIso = iso; }
+            }
+        });
     }
 
     /** ~3 MP photos: enough for the 1600 px photo cap */
@@ -389,7 +494,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
         if (grabNext) { grabNext = false; snapDone(null, null); }
         clearVotes();
         if (provider != null) provider.unbindAll();
-        camera = null; capture = null; torchOn = false; expBoosted = false; phoneNight = null;
+        camera = null; capture = null; torchOn = false; expBoosted = false; phoneNight = null; manual = null;
         overlay.clear();
         torchBtn.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
     }
@@ -417,38 +522,124 @@ final class CameraScreen extends Screen implements Engine.Listener {
     /** what the phone offers for night (V4): Camera2 scene NIGHT, and the AE fps range with the lowest minimum */
     @OptIn(markerClass = ExperimentalCamera2Interop.class)
     private void readNightCaps() {
-        sceneNightOK = false; slowFps = null;
+        sceneNightOK = false; slowFps = null; camRanges.clear(); manualOK = false;
         try {
             Camera2CameraInfo ci = Camera2CameraInfo.from(camera.getCameraInfo());
+            if (BuildConfig.LIVE_V2) {                                       // "Moving cars": a manual shutter?
+                int[] caps = ci.getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES);
+                android.util.Range<Long> er = ci.getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_EXPOSURE_TIME_RANGE);
+                android.util.Range<Integer> ir = ci.getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_SENSITIVITY_RANGE);
+                if (caps != null && er != null && ir != null)
+                    for (int c : caps) if (c == android.hardware.camera2.CameraMetadata.REQUEST_AVAILABLE_CAPABILITIES_MANUAL_SENSOR) manualOK = true;
+                if (manualOK) { expMin = er.getLower(); expMax = er.getUpper(); isoMin = ir.getLower(); isoMax = ir.getUpper(); }
+            }
             int[] modes = ci.getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.CONTROL_AVAILABLE_SCENE_MODES);
             if (modes != null) for (int m : modes) if (m == android.hardware.camera2.CameraMetadata.CONTROL_SCENE_MODE_NIGHT) sceneNightOK = true;
             android.util.Range<Integer>[] rs = ci.getCameraCharacteristic(android.hardware.camera2.CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES);
             if (rs != null) for (android.util.Range<Integer> r : rs)
                 if (r.getUpper() >= 15 && (slowFps == null || r.getLower() < slowFps.getLower())) slowFps = r;
+            if (rs != null) for (android.util.Range<Integer> r : rs)                                    // for the Live FPS
+                if (r.getUpper() >= LiveFps.MIN && r.getUpper() <= LiveFps.MAX && r.getLower() <= r.getUpper()) camRanges.add(r);
         } catch (Throwable e) { Log.e("StreetEye", "night caps", e); }
+        setFps(LiveFps.parse(a.prefs.getString("live_fps", "")));
     }
 
-    /** V4 phone night mode on a dark scene: scene NIGHT when the light is off, else only the slow auto-exposure range */
-    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    /** V4 phone night mode on a dark scene: scene NIGHT when the light is off, else only the slow auto-exposure range
+     *  (not when the user fixed the Live FPS: their rate wins) */
     private void setPhoneNight(boolean on) {
+        if (camera == null) return;
+        String want = !on ? null : (sceneNightOK && !torchOn) ? "night scene"
+                : userRange == null && slowFps != null && slowFps.getLower() < 15 ? "long exposure" : null;
+        if (java.util.Objects.equals(want, phoneNight)) return;
+        phoneNight = want;
+        applyCaptureOptions();
+    }
+
+    /** the Camera2 options: the phone's night scene (V4) and the frame rate, which is the user's Live FPS if set, else
+     *  the slow night range while the phone night mode is on, else the phone's own choice */
+    @OptIn(markerClass = ExperimentalCamera2Interop.class)
+    private void applyCaptureOptions() {
         Camera c = camera;
         if (c == null) return;
-        String want = !on ? null : (sceneNightOK && !torchOn) ? "night scene" : slowFps != null && slowFps.getLower() < 15 ? "long exposure" : null;
-        if (java.util.Objects.equals(want, phoneNight)) return;
         try {
             Camera2CameraControl cc = Camera2CameraControl.from(c.getCameraControl());
-            if (want == null) cc.clearCaptureRequestOptions();
-            else {
+            long[] m = manual;
+            if (BuildConfig.LIVE_V2 && mode == LIVE && m != null && phoneNight == null && !torchOn) {   // "Moving cars"
                 CaptureRequestOptions.Builder b = new CaptureRequestOptions.Builder();
-                if (want.equals("night scene")) {
-                    b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_MODE, android.hardware.camera2.CameraMetadata.CONTROL_MODE_USE_SCENE_MODE);
-                    b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_SCENE_MODE, android.hardware.camera2.CameraMetadata.CONTROL_SCENE_MODE_NIGHT);
-                }
-                if (slowFps != null) b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, slowFps);
+                b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_AE_MODE, android.hardware.camera2.CameraMetadata.CONTROL_AE_MODE_OFF);
+                b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.SENSOR_EXPOSURE_TIME, m[0]);
+                b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.SENSOR_SENSITIVITY, (int) m[1]);
+                long frameNs = 1_000_000_000L / (userFps > 0 ? userFps : 30);      // the user's Live FPS, else 30
+                b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.SENSOR_FRAME_DURATION, Math.max(frameNs, m[0]));
                 cc.setCaptureRequestOptions(b.build());
+                return;
             }
-            phoneNight = want;
-        } catch (Throwable e) { Log.e("StreetEye", "phone night", e); }
+            boolean scene = "night scene".equals(phoneNight);
+            android.util.Range<Integer> fps = mode == LIVE && userRange != null ? userRange : phoneNight != null ? slowFps : null;
+            if (!scene && fps == null) { cc.clearCaptureRequestOptions(); return; }
+            CaptureRequestOptions.Builder b = new CaptureRequestOptions.Builder();
+            if (scene) {
+                b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_MODE, android.hardware.camera2.CameraMetadata.CONTROL_MODE_USE_SCENE_MODE);
+                b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_SCENE_MODE, android.hardware.camera2.CameraMetadata.CONTROL_SCENE_MODE_NIGHT);
+            }
+            if (fps != null) b.setCaptureRequestOption(android.hardware.camera2.CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, fps);
+            cc.setCaptureRequestOptions(b.build());
+        } catch (Throwable e) { Log.e("StreetEye", "capture options", e); }
+    }
+
+    private static String fpsName(android.util.Range<Integer> r) {
+        return r.getLower().equals(r.getUpper()) ? Ui.num(r.getUpper()) : Ui.num(r.getLower()) + "–" + Ui.num(r.getUpper());
+    }
+
+    /** the camera range for n FPS ({@link LiveFps#pick}); null for Auto or a camera that lists none */
+    private android.util.Range<Integer> rangeFor(int n) {
+        if (n <= 0 || camRanges.isEmpty()) return null;
+        int[] lo = new int[camRanges.size()], hi = new int[camRanges.size()];
+        for (int i = 0; i < lo.length; i++) { lo[i] = camRanges.get(i).getLower(); hi[i] = camRanges.get(i).getUpper(); }
+        int i = LiveFps.pick(lo, hi, n);
+        return i < 0 ? null : camRanges.get(i);
+    }
+
+    /** n FPS (0 = Auto): the camera range and the read limit for it */
+    private void setFps(int n) {
+        userFps = n;
+        userRange = rangeFor(n);
+        readGapMs = LiveFps.gapMs(n);
+    }
+
+    /** the FPS button (Live): Auto, or the chosen rate */
+    private void showFps() {
+        if (fpsBtn == null) return;
+        fpsBtn.setVisibility(mode == LIVE ? View.VISIBLE : View.GONE);
+        fpsBtn.setText(userFps == 0 ? str(R.string.se_cam_fps_chip_auto) : str(R.string.se_cam_fps_chip, Ui.num(userFps)));
+    }
+
+    /** choose the Live FPS: Auto, 10, 15, 30, 45, 60 and the other rates this phone's camera lists (where the camera
+     *  cannot run a rate, the list says what it runs); kept for next time */
+    private void chooseFps() {
+        int[] tops = new int[camRanges.size()];
+        for (int i = 0; i < tops.length; i++) tops[i] = camRanges.get(i).getUpper();
+        final int[] steps = LiveFps.steps(tops);
+        String[] items = new String[steps.length + 1];
+        items[0] = str(R.string.se_cam_fps_auto_item);
+        int sel = 0;
+        for (int i = 0; i < steps.length; i++) {
+            int n = steps[i];
+            String t = str(n >= 30 ? R.string.se_cam_fps_fast : R.string.se_cam_fps_slow, Ui.num(n));
+            android.util.Range<Integer> r = rangeFor(n);
+            if (r != null && !(r.getLower() == n && r.getUpper() == n)) t += " " + str(R.string.se_cam_fps_cam, fpsName(r));
+            items[i + 1] = t;
+            if (n == userFps) sel = i + 1;
+        }
+        new android.app.AlertDialog.Builder(a).setTitle(R.string.se_cam_fps_t).setSingleChoiceItems(items, sel, (d, which) -> {
+            setFps(which == 0 ? 0 : steps[which - 1]);
+            a.prefs.edit().putString("live_fps", userFps == 0 ? "" : String.valueOf(userFps)).apply();
+            if (userRange != null && "long exposure".equals(phoneNight)) phoneNight = null;
+            applyCaptureOptions();
+            showFps();
+            lastReadAt = 0; readMs = 0;
+            d.dismiss();
+        }).setNegativeButton(android.R.string.cancel, null).show();
     }
 
     private void meterAt(float vx, float vy) {
@@ -472,23 +663,20 @@ final class CameraScreen extends Screen implements Engine.Listener {
         meterAt(((p.x1 + p.x2) / 2f - w / 2f) * s + vw / 2f, ((p.y1 + p.y2) / 2f - h / 2f) * s + vh / 2f);
     }
 
-    /** V4 auto zoom: a small plate for ~1 s -> zoom so it is ~12 % of the frame width (x4 at most); none for ~4 s -> out */
-    private void autoZoom(Pipeline.Plate small, int w) {
-        smallFrames = small != null ? smallFrames + 1 : 0;
-        smallSince = streak(small != null, smallSince, SystemClock.uptimeMillis());
+    /** zoom by hand (+ / −, two fingers, the number = 1x): z kept within 1x and what this camera offers ({@link LiveZoom}) */
+    private void setZoom(float z) {
         Camera c = camera;
-        if (c == null || System.currentTimeMillis() - lastZoom < 1500) return;
-        androidx.camera.core.ZoomState zs = c.getCameraInfo().getZoomState().getValue();
-        if (zs == null) return;
-        float z = zs.getZoomRatio(), zmax = Math.min(zs.getMaxZoomRatio(), 4f);
-        if (held(smallFrames, 3, smallSince, 1000) && small != null && z < zmax) {
-            float f = (small.x2 - small.x1) / w;
-            c.getCameraControl().setZoomRatio(Math.min(zmax, z * Math.max(1.25f, Math.min(2f, 0.12f / Math.max(f, 0.01f)))));
-            lastZoom = System.currentTimeMillis(); smallFrames = 0; smallSince = 0;
-        } else if (held(emptyFrames, 12, emptySince, 4000) && z > zs.getMinZoomRatio() + 0.01f) {
-            c.getCameraControl().setZoomRatio(Math.max(1f, zs.getMinZoomRatio()));
-            lastZoom = System.currentTimeMillis();
-        }
+        androidx.camera.core.ZoomState zs = c == null ? null : c.getCameraInfo().getZoomState().getValue();
+        float lo = zs == null ? 1f : LiveZoom.lowest(zs.getMinZoomRatio());
+        float hi = zs == null ? LiveZoom.MAX : LiveZoom.highest(zs.getMinZoomRatio(), zs.getMaxZoomRatio());
+        zoomWant = Math.max(lo, Math.min(hi, z));
+        if (c != null) c.getCameraControl().setZoomRatio(zoomWant);
+        zoomCol.setVisibility(zs != null && hi <= lo + 0.01f ? View.GONE : View.VISIBLE);    // a camera without zoom
+        zoomText.setText(str(R.string.se_cam_zoom_x, zoomWant));
+        zoomIn.setEnabled(zoomWant < hi - 0.01f);
+        zoomIn.setAlpha(zoomIn.isEnabled() ? 1f : 0.35f);
+        zoomOut.setEnabled(zoomWant > lo + 0.01f);
+        zoomOut.setAlpha(zoomOut.isEnabled() ? 1f : 0.35f);
     }
 
     // ------------------------------------------------------------------------------------------ Live scan (engine thread)
@@ -496,11 +684,14 @@ final class CameraScreen extends Screen implements Engine.Listener {
         try {
             if (grabNext && Engine.get().ready()) {                                   // the side photo, from this frame
                 grabNext = false;
-                readSnap(upright(proxy).copy(Bitmap.Config.ARGB_8888, true));
+                readSnap(upright(proxy).copy(Bitmap.Config.ARGB_8888, true), false);
                 return;
             }
             if (!live || !Engine.get().ready()) return;
             if (SystemClock.uptimeMillis() - lastFrameEnd < GAP_MS) return;          // frame skipping
+            int gap = readGapMs;                                                       // the user's FPS: at most
+            if (gap > 0 && SystemClock.uptimeMillis() - lastReadStart < gap) return;  // that many frames a second
+            lastReadStart = SystemClock.uptimeMillis();
             Bitmap frame = upright(proxy);
             int w = frame.getWidth(), h = frame.getHeight();
             int turn = screenTurn(proxy.getImageInfo().getRotationDegrees());
@@ -511,46 +702,54 @@ final class CameraScreen extends Screen implements Engine.Listener {
             Pipeline.Result r = Engine.get().lpr.process(Img.fromArgb(px, w, h), LIVE_NIGHT_READING && Engine.nightNow(), LIVE_RETRY,
                     LIVE_HELPERS_ONLY_FOR_PLATES);
             if (!live) return;
+            long t1 = SystemClock.uptimeMillis();                                      // frames read a second
+            if (lastReadAt > 0) { float dt = t1 - lastReadAt; readMs = readMs == 0 ? dt : readMs * 0.7f + dt * 0.3f; }
+            lastReadAt = t1;
             long now = System.currentTimeMillis();
-            if (verifiedSeen.size() > 500 || doneTracks.size() > 500) { verifiedSeen.clear(); doneTracks.clear(); }
-            List<FrameVote.Obs<Pipeline.Plate>> obs = new ArrayList<>(), bobs = new ArrayList<>();
-            for (Pipeline.Plate p : r.plates) {
-                String k = Vocab.normText(p.text);
-                obs.add(new FrameVote.Obs<>(p.x1, p.y1, p.x2, p.y2, p.valid && !Engine.blurry(p), k, p.text, p));   // a blurry frame is no vote
-                bobs.add(new FrameVote.Obs<>(p.x1, p.y1, p.x2, p.y2, p.valid && "verified".equals(p.status), k, p.text, p));
-            }
-            List<FrameVote.Done<Pipeline.Plate>> done = vote.update(obs, now), bdone = blurVote.update(bobs, now);
+            List<FrameVote.Obs<Pipeline.Plate>> obs = new ArrayList<>();
+            for (Pipeline.Plate p : r.plates)                                           // a blurry frame is no vote
+                obs.add(new FrameVote.Obs<>(p.x1, p.y1, p.x2, p.y2, p.valid && !Engine.blurry(p), Vocab.normText(p.text), p.text, p));
+            List<FrameVote.Done<Pipeline.Plate>> done = vote.update(obs, now);
             List<Hit> hits = new ArrayList<>();
-            for (FrameVote.Done<Pipeline.Plate> d : done) {                            // 3 sharp frames agree (V5 rule)
-                Pipeline.Plate p = d.best; String tr = null;
-                for (FrameVote.Obs<Pipeline.Plate> o : obs) if (o.confirmed && o.key.equals(d.key)) { p = o.payload; tr = o.track + "|" + o.key; }
-                hits.add(new Hit(d.key, tr, p, false));
+            java.util.Set<String> thisFrame = new java.util.HashSet<>();
+            if (BuildConfig.LIVE_V2) bestHits(obs, done, hits, now);                     // Street Eye: one record per 20 s
+            else for (FrameVote.Obs<Pipeline.Plate> o : obs) {                          // every Verified reading: check 1, 2, 3
+                Pipeline.Plate p = o.payload;
+                if (!verified(p) || !thisFrame.add(o.key)) continue;
+                int c = checks.next(o.key, now);
+                if (c > 0) hits.add(new Hit(p, Engine.blurry(p), c));
             }
-            for (FrameVote.Obs<Pipeline.Plate> o : obs) {                               // or 2 sharp Verified frames
-                if (!o.valid || o.confirmed || !"verified".equals(o.payload.status)) continue;
-                String tr = o.track + "|" + o.key;
-                if (verifiedSeen.merge(tr, 1, Integer::sum) >= VERIFIED_FRAMES) hits.add(new Hit(o.key, tr, o.payload, false));
-            }
-            for (FrameVote.Done<Pipeline.Plate> d : bdone) {                           // 2 Verified readings, blurry frames too
+            if (!BuildConfig.LIVE_V2) for (FrameVote.Done<Pipeline.Plate> d : done) {  // other readings: 3 sharp frames agree
+                if (checks.saved(d.key, now) > 0 || thisFrame.contains(d.key)) continue;   // saved as Verified already
+                Long prev = recent.get(d.key);
+                if (prev != null && now - prev < 10_000) continue;
                 Pipeline.Plate p = d.best;
-                for (FrameVote.Obs<Pipeline.Plate> o : bobs) if (o.confirmed && o.key.equals(d.key)) p = o.payload;
-                hits.add(new Hit(d.key, null, p, Engine.blurry(p)));
+                for (FrameVote.Obs<Pipeline.Plate> o : obs) if (o.confirmed && o.key.equals(d.key)) p = o.payload;
+                recent.put(d.key, now);
+                hits.add(new Hit(p, false, 0));
             }
+            if (recent.size() > 500) recent.clear();
             if (!hits.isEmpty()) save(hits, frame, r.night, now);
+            if (BuildConfig.AUTO_PHOTO) {                                               // Street Eye Auto
+                boolean want = false;
+                for (FrameVote.Obs<Pipeline.Plate> o : obs)
+                    if (AutoPhoto.wants(verified(o.payload), o.payload.detConf, checks.saved(o.key, now))) want = true;
+                if (AutoPhoto.due(autoOn, want, snapping || autoBusy, capture != null, now, autoEnd)) {
+                    autoBusy = true;
+                    a.runOnUiThread(this::autoSnap);
+                }
+            }
             List<PlateOverlay.Item> items = new ArrayList<>();
-            for (int i = 0; i < obs.size(); i++) {
-                FrameVote.Obs<Pipeline.Plate> o = obs.get(i), bo = bobs.get(i);
+            for (FrameVote.Obs<Pipeline.Plate> o : obs) {
                 Pipeline.Plate p = o.payload;
                 PlateOverlay.Item it = new PlateOverlay.Item();
                 float[] b = Rot.box(p.x1, p.y1, p.x2, p.y2, w, h, turn);       // to the screen's view
                 it.x1 = b[0]; it.y1 = b[1]; it.x2 = b[2]; it.y2 = b[3]; it.status = p.status;
-                String tr = o.track + "|" + o.key, tail;
-                if (Engine.blurry(p)) tail = "  · " + str(R.string.se_cam_blurry)
-                        + (bo.confirmed ? "  ✓" : bo.valid ? "  " + Ui.num(Math.min(bo.agree, bo.needed)) + "/" + Ui.num(bo.needed) : "");
-                else if (o.confirmed || doneTracks.contains(tr)) tail = "  ✓";
-                else if (o.valid && "verified".equals(p.status))
-                    tail = "  " + Ui.num(Math.min(verifiedSeen.getOrDefault(tr, 0), VERIFIED_FRAMES)) + "/" + Ui.num(VERIFIED_FRAMES);
-                else tail = p.valid ? "  " + Ui.num(Math.min(o.agree, o.needed)) + "/" + Ui.num(o.needed) : "";
+                String tail = Engine.blurry(p) ? "  · " + str(R.string.se_cam_blurry) : "";
+                if (verified(p)) tail += "  ✓ " + Ui.num(BuildConfig.LIVE_V2 ? best.verified(o.key, now) : checks.saved(o.key, now))
+                        + "/" + Ui.num(LiveChecks.MAX);                                // saved, check n of 3
+                else if (o.confirmed) tail += "  ✓";
+                else if (o.valid) tail += "  " + Ui.num(Math.min(o.agree, o.needed)) + "/" + Ui.num(o.needed);
                 it.label = (p.text.isEmpty() ? "?" : p.text) + tail;
                 items.add(it);
             }
@@ -593,63 +792,82 @@ final class CameraScreen extends Screen implements Engine.Listener {
         return upright;
     }
 
-    /** engine thread: the plates to save from this frame. The same text is saved at most once per 10 s (a blurry one once
-     *  per 30 s), except that a sharp Verified reading replaces a blurry record of the same plate from the last 2 minutes.
-     *  The frame is copied once and saved on the io thread. */
-    private void save(List<Hit> hits, Bitmap frame, boolean night, long now) {
-        List<Hit> keep = new ArrayList<>();
-        List<Saved> prevs = new ArrayList<>(), mine = new ArrayList<>();
-        for (Hit h : hits) {
-            if (h.track != null && doneTracks.contains(h.track)) continue;            // this text is done for this plate
-            boolean twice = false;
-            for (Hit k : keep) if (k.key.equals(h.key)) twice = true;
-            if (twice) continue;
-            if (h.track != null) doneTracks.add(h.track);
-            Saved prev = recent.get(h.key);
-            boolean upgrade = !h.blurry && prev != null && prev.blurry && "verified".equals(h.p.status) && now - prev.at < BLURRY_REPLACE_MS;
-            if (!upgrade && prev != null && now - prev.at < (h.blurry ? 30_000 : 10_000)) continue;
-            Saved s = new Saved(now, h.blurry);
-            recent.put(h.key, s);
-            keep.add(h); prevs.add(upgrade ? prev : null); mine.add(s);
+    static boolean verified(Pipeline.Plate p) { return p.valid && "verified".equals(p.status); }
+
+    /** Street Eye (LIVE_V2), engine thread: the plates of this frame to save as a new record, or to put in place of
+     *  their record's reading, by the 20 s rule ({@link LiveBest}): Verified readings, then other readings that 3
+     *  sharp frames agreed on */
+    private void bestHits(List<FrameVote.Obs<Pipeline.Plate>> obs, List<FrameVote.Done<Pipeline.Plate>> done, List<Hit> hits, long now) {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (FrameVote.Obs<Pipeline.Plate> o : obs) {
+            Pipeline.Plate p = o.payload;
+            if (!verified(p) || !seen.add(o.key)) continue;
+            boolean bl = Engine.blurry(p);
+            int d = best.offer(o.key, true, bl, p.sharpness, p.status, now);
+            if (d == LiveBest.NONE) continue;
+            LiveBest.Rec r = best.rec(o.key, now);
+            hits.add(new Hit(p, bl, LiveBest.checks(r.grade), r, d == LiveBest.BETTER, d == LiveBest.BETTER ? gradeName(r.prevGrade, r.prevStatus) : null));
         }
-        if (keep.isEmpty()) return;
+        for (FrameVote.Done<Pipeline.Plate> dn : done) {
+            if (seen.contains(dn.key)) continue;
+            Pipeline.Plate p = dn.best;
+            for (FrameVote.Obs<Pipeline.Plate> o : obs) if (o.confirmed && o.key.equals(dn.key)) p = o.payload;
+            int d = best.offer(dn.key, false, false, p.sharpness, p.status, now);
+            if (d == LiveBest.NONE) continue;
+            LiveBest.Rec r = best.rec(dn.key, now);
+            hits.add(new Hit(p, false, 0, r, d == LiveBest.BETTER, d == LiveBest.BETTER ? gradeName(r.prevGrade, r.prevStatus) : null));
+        }
+    }
+
+    /** a record's grade for the Live card: Verified 1-3, Verified blurry, or the status of another reading */
+    private String gradeName(int grade, String status) {
+        if (grade > 0) return str(R.string.se_grade_n, Ui.num(grade));
+        if (grade == LiveBest.BLURRY) return str(R.string.se_grade_blurry);
+        return Ui.statusName(a, status);
+    }
+
+    /** engine thread: save the plates of this frame. The frame is copied once and saved (one original picture for the
+     *  plates of the frame) on the io thread, then one row and plate picture per plate. */
+    private void save(List<Hit> hits, Bitmap frame, boolean night, long now) {
         final Bitmap original = frame.copy(Bitmap.Config.ARGB_8888, false);
-        Ui.vibrate(a, 60);
+        Ui.vibrate(a, 40);
         PlateStore st = PlateStore.get(a);
         Engine.get().io.execute(() -> {
-            String rel = st.saveOriginal(original, now);
-            try { saveRows(keep, prevs, mine, rel, night, now); }
-            catch (PlateStore.SaveFailed e) { a.runOnUiThread(() -> Ui.toast(a, Ui.err(e))); }
+            try {
+                String rel = st.saveOriginal(original, now);
+                for (Hit h : hits) {
+                    Bitmap crop = Engine.toBitmap(h.p.crop);
+                    PlateStore.Row prev = h.rec == null ? null : h.rec.row;
+                    boolean up = h.better && prev != null;                          // Street Eye: a better reading of
+                    PlateStore.Row row = up ? st.replace(prev.id, h.p, crop, rel, night, now, h.blurry, h.check)   // the same plate
+                            : st.add(h.p, crop, rel, "live", "live camera", night, now, h.blurry, h.check);
+                    if (row == null) continue;                                       // edited or deleted meanwhile
+                    if (h.rec != null) h.rec.row = row;
+                    final String from = up ? h.from : null;
+                    a.runOnUiThread(() -> showLast(row, crop, from));
+                }
+            } catch (PlateStore.SaveFailed e) { a.runOnUiThread(() -> Ui.toast(a, Ui.err(e))); }
         });
     }
 
-    /** io thread: the database rows of one save (a full phone stops here with SaveFailed) */
-    private void saveRows(List<Hit> keep, List<Saved> prevs, List<Saved> mine, String rel, boolean night, long now) {
-        PlateStore st = PlateStore.get(a);
-        for (int i = 0; i < keep.size(); i++) {
-            Hit h = keep.get(i);
-            Saved prev = prevs.get(i);
-            boolean replaced = prev != null && prev.rowId > 0;
-            Bitmap crop = Engine.toBitmap(h.p.crop);
-            PlateStore.Row row = replaced ? st.replaceBlurry(prev.rowId, h.p, crop, rel, "live", "live camera", night, now)
-                    : st.add(h.p, crop, rel, "live", "live camera", night, now, h.blurry);
-            mine.get(i).rowId = row.id;
-            a.runOnUiThread(() -> showLast(row, crop, replaced));
-        }
-    }
+    private void showLast(PlateStore.Row r, Bitmap crop) { showLast(r, crop, null); }
 
-    private void showLast(PlateStore.Row r, Bitmap crop, boolean replaced) {
-        if (!replaced) sessionSaved++;
+    /** from: the record's grade before a better reading took its place (Street Eye, e.g. "Verified 1 → Verified 3"; the
+     *  saved count stays), null for a new record */
+    private void showLast(PlateStore.Row r, Bitmap crop, String from) {
+        if (from == null) sessionSaved++;
         lastText.setText(r.text);
-        lastSub.setText(Ui.time(r.ts) + "  ·  " + Ui.statusName(a, r.status) + (r.blurry ? "  ·  " + str(R.string.se_cam_blurry) : "")
-                + "  ·  " + str(replaced ? R.string.se_cam_replaced : R.string.se_cam_tap_open));
+        String to = from == null ? null : gradeName(r.blurry ? LiveBest.BLURRY : r.checks > 0 ? r.checks : LiveBest.NOT_VERIFIED, r.status);
+        String kind = from == null ? Ui.kind(a, r) : from.equals(to) ? str(R.string.se_cam_sharper, to)   // same grade, sharper frame
+                : str(R.string.se_cam_upgrade, from, to);
+        lastSub.setText(Ui.time(r.ts) + "  ·  " + kind + "  ·  " + str(R.string.se_cam_tap_open));
         lastImg.setImageBitmap(crop);
         lastBox.setTag(r.id);
         count.setText(a.getResources().getQuantityString(R.plurals.se_cam_saved, sessionSaved, sessionSaved));
         lastBox.animate().scaleX(1.03f).scaleY(1.03f).setDuration(110).withEndAction(() -> lastBox.animate().scaleX(1f).scaleY(1f).setDuration(110).start()).start();
     }
 
-    /** UI thread after each frame: light, exposure, zoom, metering, one tip (V4 low-light assist, all automatic) */
+    /** UI thread after each frame: light, exposure, metering, one tip (V4 low-light assist, all automatic; no zoom) */
     private void assist(Pipeline.Result r, int w, int h, double ms) {
         if (!live) return;
         boolean dark = lux >= 0 && lux < Engine.DARK_LUX;
@@ -665,13 +883,13 @@ final class CameraScreen extends Screen implements Engine.Listener {
         if (hasFlash && !torchOn && !torchUserOff && darkHeld) { setTorch(true); Ui.toast(a, str(R.string.se_cam_dark_toast)); }
         if (darkHeld) { setExposure(true); setPhoneNight(true); }
         else if (held(brightFrames, 15, brightSince, 5000) && !torchOn) { setExposure(false); setPhoneNight(false); }
+        shutterStep();
         Pipeline.Plate small = null, review = null, blur = null;
         for (Pipeline.Plate p : r.plates) {
             if (p.x2 - p.x1 < 0.06f * w) small = p;
             if ("review".equals(p.status)) review = p;
             if (Engine.blurry(p)) blur = p;
         }
-        autoZoom(small, w);
         overlay.setAim(r.plates.isEmpty());
         String t = null;
         if (dark && !hasFlash && held(emptyFrames, 6, emptySince, 2000)) t = str(R.string.se_cam_tip_dark_nolight);
@@ -681,11 +899,51 @@ final class CameraScreen extends Screen implements Engine.Listener {
         else if (review != null) t = str(R.string.se_cam_tip_review);
         else if (!r.plates.isEmpty()) t = str(R.string.se_cam_tip_found);
         showTip(t);
-        androidx.camera.core.ZoomState zs = c == null ? null : c.getCameraInfo().getZoomState().getValue();
-        stat.setText(str(R.string.se_cam_ms, ms) + (r.night ? " · " + str(R.string.se_night_reading) : "") + (r.darkZoom ? " · " + str(R.string.se_cam_dark_zoom) : "")
-                + (zs != null && zs.getZoomRatio() > 1.01f ? " · " + str(R.string.se_cam_zoom, zs.getZoomRatio()) : ""));
+        float rm = readMs;
+        stat.setText(str(R.string.se_cam_rate, ms, rm > 0 ? 1000f / rm : 0f) + (r.night ? " · " + str(R.string.se_night_reading) : "")
+                + (r.darkZoom ? " · " + str(R.string.se_cam_dark_zoom) : "")
+                + (manual != null && shotNs > 0 ? " · " + str(R.string.se_cam_shutter, Ui.num(Shutter.oneOver(shotNs)), Ui.num(shotIso)) : ""));
         long now = System.currentTimeMillis();
         if (!r.plates.isEmpty() && now - lastMeter > 2000) { lastMeter = now; meterOnPlate(r.plates.get(0), w, h); }
+    }
+
+    /** Street Eye "Moving cars" (UI thread, after each Live frame, at most every 0.4 s): switch to a 1/500 s shutter
+     *  with the auto exposure's brightness ({@link Shutter#pick}), keep the frame's grey while it is set by hand
+     *  ({@link Shutter#adjust}), and give the camera back to the auto exposure when it is too dark for 1/125 s at the
+     *  highest ISO, when the light or the night mode is on, or when the switch is off */
+    private void shutterStep() {
+        if (!BuildConfig.LIVE_V2 || mode != LIVE || camera == null) return;
+        long up = SystemClock.uptimeMillis();
+        if (up - shutterAt < Shutter.STEP_MS) return;
+        boolean allowed = movingOn && manualOK && !torchOn && phoneNight == null && up >= manualOffUntil;
+        if (manual == null) {
+            if (!allowed || aeNs <= 0 || aeIso <= 0 || !Shutter.worth(aeNs) || (lux >= 0 && lux < Engine.DARK_LUX)) return;
+            double light = (double) aeNs * aeIso;
+            long[] m = Shutter.pick(light, expMin, expMax, isoMin, isoMax);
+            shutterAt = up;
+            if (m == null) { manualOffUntil = up + 5000; return; }          // too dark: auto, ask again in 5 s
+            manualLight = light; manualWant = Shutter.want(lux); manual = m;
+            applyCaptureOptions();
+            return;
+        }
+        if (!allowed) { manual = null; shutterAt = up; applyCaptureOptions(); return; }
+        if (up - shutterAt < 700 || lux < 0) return;                         // frames from before the last change
+        double light = Shutter.adjust(manualLight, lux, manualWant);
+        if (light == manualLight) return;
+        long[] m = Shutter.pick(light, expMin, expMax, isoMin, isoMax);
+        shutterAt = up;
+        if (m == null) { manual = null; manualOffUntil = up + 5000; applyCaptureOptions(); return; }
+        manualLight = light; manual = m;
+        applyCaptureOptions();
+    }
+
+    /** Street Eye: the "Moving cars" switch under the side photo button (Live only) */
+    private void showMoving() {
+        if (movingBtn == null) return;
+        movingBtn.setVisibility(BuildConfig.LIVE_V2 && mode == LIVE ? View.VISIBLE : View.GONE);
+        boolean on = movingOn && (camera == null || manualOK);
+        movingBtn.setText(on ? R.string.se_cam_moving_on : R.string.se_cam_moving_off);
+        movingBtn.setAlpha(on ? 1f : 0.6f);
     }
 
     // ------------------------------------------------------------------------------------------ Photo
@@ -729,6 +987,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
         float from = top.getTop() + stat.getBottom(), to = bottom.getTop() + lastBox.getTop();
         float y = Math.max(from, (from + to - side.getHeight()) / 2f);
         if (Math.abs(side.getTranslationY() - y) > 0.5f) side.setTranslationY(y);
+        float zy = Math.max(from, (from + to - zoomCol.getHeight()) / 2f);              // the zoom buttons, left
+        if (Math.abs(zoomCol.getTranslationY() - zy) > 0.5f) zoomCol.setTranslationY(zy);
     }
 
     /** Live: take a photo without leaving Live (user, 10 Dec 2026). The photo is read like Take photo (the full reading)
@@ -751,13 +1011,54 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 catch (Throwable e) { a.runOnUiThread(() -> snapFailed(e)); return; }
                 finally { img.close(); }
                 final Bitmap photo = bm;
-                Engine.get().worker.execute(() -> readSnap(photo));
+                Engine.get().worker.execute(() -> readSnap(photo, false));
             }
             @Override public void onError(@NonNull ImageCaptureException e) {
                 Log.w("StreetEye", "side photo: a Live frame instead", e);
                 a.runOnUiThread(() -> { if (camera == null) snapDone(null, null); else grabSoon(); });
             }
         });
+    }
+
+    /** Street Eye Auto: the auto photo switch under the side photo button (Live only) */
+    private void showAuto() {
+        if (autoBtn == null) return;
+        autoBtn.setVisibility(BuildConfig.AUTO_PHOTO && mode == LIVE ? View.VISIBLE : View.GONE);
+        autoBtn.setText(autoOn ? R.string.se_cam_auto_on : R.string.se_cam_auto_off);
+        autoBtn.setAlpha(autoOn ? 1f : 0.6f);
+    }
+
+    /** Street Eye Auto (UI thread): Live saw a plate it cannot verify, so take a full photo by itself (no flash, no
+     *  sound) and read it like Take photo on the engine thread; Live waits while it is read */
+    private void autoSnap() {
+        ImageCapture ic = capture;
+        if (ic == null || camera == null || !live || snapping) { autoBusy = false; return; }
+        snapBusy.setVisibility(View.VISIBLE);
+        ic.takePicture(Engine.get().io, new ImageCapture.OnImageCapturedCallback() {
+            @Override public void onCaptureSuccess(@NonNull ImageProxy img) {
+                Bitmap bm;
+                try { bm = photoBitmap(img); }
+                catch (Throwable e) { Log.w("StreetEye", "auto photo", e); a.runOnUiThread(() -> autoDone(null, null)); return; }
+                finally { img.close(); }
+                final Bitmap photo = bm;
+                Engine.get().worker.execute(() -> readSnap(photo, true));
+            }
+            @Override public void onError(@NonNull ImageCaptureException e) {
+                Log.w("StreetEye", "auto photo", e);
+                a.runOnUiThread(() -> autoDone(null, null));
+            }
+        });
+    }
+
+    /** UI thread: the auto photo is read; its saved plates (none = nothing new) */
+    private void autoDone(List<PlateStore.Row> rows, Bitmap lastCrop) {
+        autoBusy = false;
+        autoEnd = System.currentTimeMillis();
+        if (!snapping) snapBusy.setVisibility(View.GONE);
+        if (rows == null || rows.isEmpty()) return;
+        Ui.vibrate(a, 40);
+        sessionSaved += rows.size() - 1;
+        showLast(rows.get(rows.size() - 1), lastCrop);
     }
 
     /** the next Live frame becomes the photo; if none comes in 5 s (the camera stopped) the button is freed */
@@ -771,34 +1072,43 @@ final class CameraScreen extends Screen implements Engine.Listener {
         }, 5000);
     }
 
-    /** engine thread: read the side photo, mark its texts as just saved (Live does not save them again for 10 s), save
-     *  each plate with the photo on the io thread */
-    private void readSnap(Bitmap bm) {
+    /** engine thread: read the side photo (or the auto photo), save each plate with the photo on the io thread. The
+     *  side photo saves every plate in it; the auto photo only valid readings whose number was not saved in the last
+     *  10 s ({@link AutoPhoto#keep}), marked Auto photo. */
+    private void readSnap(Bitmap bm, boolean auto) {
         try {
             int w = bm.getWidth(), h = bm.getHeight();
             int[] p = new int[w * h];
             bm.getPixels(p, 0, w, 0, 0, w, h);
             Pipeline.Result r = Engine.get().lpr.process(Img.fromArgb(p, w, h), Engine.nightNow());
             long now = System.currentTimeMillis();
-            if (r.plates.isEmpty()) { a.runOnUiThread(() -> snapDone(new ArrayList<>(), null)); return; }
-            for (Pipeline.Plate pl : r.plates) recent.put(Vocab.normText(pl.text), new Saved(now, false));
+            List<Pipeline.Plate> keep = new ArrayList<>();
+            for (Pipeline.Plate pl : r.plates) {
+                if (!auto) { keep.add(pl); continue; }
+                String key = Vocab.normText(pl.text);
+                if (AutoPhoto.keep(pl.valid, checks.saved(key, now), recent.get(key), now)) { keep.add(pl); recent.put(key, now); }
+            }
+            if (keep.isEmpty()) { a.runOnUiThread(() -> { if (auto) autoDone(null, null); else snapDone(new ArrayList<>(), null); }); return; }
             PlateStore st = PlateStore.get(a);
             Engine.get().io.execute(() -> {
                 try {
                     String orig = st.saveOriginal(bm, now);
                     List<PlateStore.Row> rows = new ArrayList<>();
                     Bitmap crop = null;
-                    for (Pipeline.Plate pl : r.plates) {
+                    for (Pipeline.Plate pl : keep) {
                         crop = Engine.toBitmap(pl.crop);
-                        rows.add(st.add(pl, crop, orig, "photo", "camera photo", r.night, now));
+                        rows.add(st.add(pl, crop, orig, auto ? "auto" : "photo", auto ? "auto photo" : "camera photo", r.night, now));
                     }
                     final Bitmap last = crop;
-                    a.runOnUiThread(() -> snapDone(rows, last));
-                } catch (Throwable e) { Log.e("StreetEye", "side photo save", e); a.runOnUiThread(() -> snapFailed(e)); }
+                    a.runOnUiThread(() -> { if (auto) autoDone(rows, last); else snapDone(rows, last); });
+                } catch (Throwable e) {
+                    Log.e("StreetEye", "side photo save", e);
+                    a.runOnUiThread(() -> { if (auto) autoDone(null, null); else snapFailed(e); });
+                }
             });
         } catch (Throwable e) {
             Log.e("StreetEye", "side photo", e);
-            a.runOnUiThread(() -> snapFailed(e));
+            a.runOnUiThread(() -> { if (auto) autoDone(null, null); else snapFailed(e); });
         }
     }
 
@@ -809,7 +1119,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
         if (rows == null) return;
         if (rows.isEmpty()) { Ui.toast(a, str(R.string.se_cam_snap_none)); return; }
         sessionSaved += rows.size() - 1;
-        showLast(rows.get(rows.size() - 1), lastCrop, false);
+        showLast(rows.get(rows.size() - 1), lastCrop);
         Ui.toast(a, a.getResources().getQuantityString(R.plurals.se_cam_snap_saved, rows.size(), rows.size()));
     }
 
@@ -829,12 +1139,20 @@ final class CameraScreen extends Screen implements Engine.Listener {
             s.add(step(tip, R.drawable.ic_info, str(R.string.se_g_cam_tips_t),
                     str(R.string.se_g_cam_tips)));
             s.add(step(overlay, R.drawable.ic_live, str(R.string.se_g_cam_point_t),
-                    str(R.string.se_g_cam_point)));
+                    str(BuildConfig.LIVE_V2 ? R.string.se_g_cam_point_v2 : R.string.se_g_cam_point)));
             s.add(step(lastBox, R.drawable.ic_plate, str(R.string.se_g_cam_last_t),
                     str(R.string.se_g_cam_last)));
             s.add(step(shutter, R.drawable.ic_pause, str(R.string.se_g_cam_pause_t),
                     str(R.string.se_g_cam_pause)));
             s.add(step(snap, R.drawable.ic_camera, str(R.string.se_g_cam_snap_t), str(R.string.se_g_cam_snap)));
+            if (autoBtn.getVisibility() == View.VISIBLE)
+                s.add(step(autoBtn, R.drawable.ic_camera, str(R.string.se_g_cam_auto_t), str(R.string.se_g_cam_auto)));
+            if (movingBtn.getVisibility() == View.VISIBLE)
+                s.add(step(movingBtn, R.drawable.ic_live, str(R.string.se_g_cam_moving_t), str(R.string.se_g_cam_moving)));
+            if (zoomCol.getVisibility() == View.VISIBLE)
+                s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
+            if (fpsBtn.getVisibility() == View.VISIBLE)
+                s.add(step(fpsBtn, R.drawable.ic_clock, str(R.string.se_g_cam_fps_t), str(R.string.se_g_cam_fps)));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_camera, str(R.string.se_g_cam_modes_t),
                     str(R.string.se_g_cam_modes_live)));
             s.add(step(torchBtn, R.drawable.ic_torch, str(R.string.se_cam_light_desc), str(R.string.se_g_cam_light)));
@@ -842,6 +1160,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
             s.add(step(shutter, R.drawable.ic_camera, str(R.string.se_g_cam_shoot_t),
                     str(R.string.se_g_cam_shoot)));
             s.add(step(gallery, R.drawable.ic_gallery, str(R.string.se_from_gallery), str(R.string.se_g_cam_gallery)));
+            if (zoomCol.getVisibility() == View.VISIBLE)
+                s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(R.string.se_g_cam_modes_t),
                     str(R.string.se_g_cam_modes_photo)));
         }

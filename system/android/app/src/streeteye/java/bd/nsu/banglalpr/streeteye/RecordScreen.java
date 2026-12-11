@@ -100,7 +100,8 @@ final class RecordScreen extends Screen {
         fact(str(R.string.se_rd_date), Ui.date(r.ts));
         fact(str(R.string.se_rd_time), Ui.time(r.ts));
         fact(str(R.string.se_rd_source), Ui.sourceName(a, r.source));
-        if (r.fileName != null && !r.fileName.isEmpty() && !"live camera".equals(r.fileName) && !"camera photo".equals(r.fileName)) fact(str(R.string.se_rd_file), r.fileName);
+        if (r.fileName != null && !r.fileName.isEmpty() && !"live camera".equals(r.fileName) && !"camera photo".equals(r.fileName) && !"auto photo".equals(r.fileName)) fact(str(R.string.se_rd_file), r.fileName);
+        if (r.checks > 0) fact(str(R.string.se_rd_check), str(R.string.se_check, Ui.num(r.checks), Ui.num(LiveChecks.MAX)));
         if (r.blurry) fact(str(R.string.se_rd_picture), str(R.string.se_rd_blurry_val));
         if (r.night) fact(str(R.string.se_rd_reading), str(R.string.se_rd_night));
         if (r.edited && r.modelText != null) fact(str(R.string.se_rd_engine_read), r.modelText);

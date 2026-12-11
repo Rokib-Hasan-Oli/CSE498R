@@ -13,6 +13,11 @@
             android:orientation="horizontal" android:paddingLeft="6dp" android:paddingRight="8dp">
             <ImageView android:id="@+id/cam_back" style="@style/SE.TopIcon" android:src="@drawable/ic_back" android:contentDescription="@string/se_back" />
             <TextView android:id="@+id/cam_title" style="@style/SE.TopTitle" android:text="@string/se_live_camera" />
+            <TextView android:id="@+id/cam_fps" android:layout_width="wrap_content" android:layout_height="30dp"
+                android:layout_marginEnd="6dp" android:background="@drawable/fps_chip" android:gravity="center"
+                android:paddingLeft="11dp" android:paddingRight="11dp" android:text="@string/se_cam_fps_chip_auto"
+                android:textColor="@color/se_gold" android:textSize="12sp" android:textStyle="bold" android:visibility="gone"
+                android:clickable="true" android:focusable="true" android:contentDescription="@string/se_cam_fps_t" />
             <ImageView android:id="@+id/cam_torch" style="@style/SE.TopIcon" android:src="@drawable/ic_torch" android:contentDescription="@string/se_cam_light_desc" />
             <ImageView android:id="@+id/cam_info" style="@style/SE.TopIcon" android:src="@drawable/ic_info" android:contentDescription="@string/se_guide_desc" />
         </LinearLayout>
@@ -87,6 +92,36 @@
             android:background="@drawable/pill_dark" android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="3dp"
             android:paddingBottom="3dp" android:text="@string/se_cam_snap" android:textColor="@android:color/white"
             android:textSize="11.5sp" android:importantForAccessibility="no" />
+        <!-- Street Eye Auto only: the auto photo on / off (10 Dec 2026) -->
+        <TextView android:id="@+id/cam_auto" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/fps_chip" android:gravity="center"
+            android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:text="@string/se_cam_auto_on" android:textColor="@color/se_gold" android:textSize="11.5sp" android:textStyle="bold"
+            android:visibility="gone" android:clickable="true" android:focusable="true" android:contentDescription="@string/se_cam_auto_desc" />
+        <!-- Street Eye only: "Moving cars", a short shutter (11 Dec 2026) -->
+        <TextView android:id="@+id/cam_moving" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:background="@drawable/fps_chip" android:gravity="center"
+            android:paddingLeft="9dp" android:paddingRight="9dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:text="@string/se_cam_moving_on" android:textColor="@color/se_gold" android:textSize="11.5sp" android:textStyle="bold"
+            android:visibility="gone" android:clickable="true" android:focusable="true" android:contentDescription="@string/se_cam_moving_desc" />
+    </LinearLayout>
+
+    <!-- zoom in / out by hand (10 Dec 2026, user: no auto zoom), Live and Photo; placed in code like cam_side -->
+    <LinearLayout android:id="@+id/cam_zoom" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="start|top" android:layout_marginStart="14dp" android:background="@drawable/zoom_bar"
+        android:gravity="center_horizontal" android:orientation="vertical" android:padding="3dp">
+        <TextView android:id="@+id/cam_zoom_in" android:layout_width="46dp" android:layout_height="46dp"
+            android:background="@drawable/ripple_round" android:gravity="center" android:text="+" android:textColor="@android:color/white"
+            android:textSize="26sp" android:textStyle="bold" android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/se_cam_zoom_in" />
+        <TextView android:id="@+id/cam_zoom_text" android:layout_width="46dp" android:layout_height="wrap_content"
+            android:background="@drawable/ripple_round" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp"
+            android:text="1.0x" android:textColor="@color/se_gold" android:textSize="12.5sp" android:textStyle="bold"
+            android:clickable="true" android:focusable="true" android:contentDescription="@string/se_cam_zoom_reset" />
+        <TextView android:id="@+id/cam_zoom_out" android:layout_width="46dp" android:layout_height="46dp"
+            android:background="@drawable/ripple_round" android:gravity="center" android:text="−" android:textColor="@android:color/white"
+            android:textSize="26sp" android:textStyle="bold" android:clickable="true" android:focusable="true"
+            android:contentDescription="@string/se_cam_zoom_out" />
     </LinearLayout>
 
     <LinearLayout android:id="@+id/cam_busy" android:layout_width="match_parent" android:layout_height="match_parent"

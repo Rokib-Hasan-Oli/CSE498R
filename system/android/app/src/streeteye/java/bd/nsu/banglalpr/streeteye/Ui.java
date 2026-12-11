@@ -56,6 +56,7 @@ final class Ui {
     static String sourceName(Context c, String s) {
         if ("live".equals(s)) return c.getString(R.string.se_src_live);
         if ("photo".equals(s)) return c.getString(R.string.se_src_photo);
+        if ("auto".equals(s)) return c.getString(R.string.se_src_auto);
         if ("gallery".equals(s)) return c.getString(R.string.se_src_gallery);
         if ("video".equals(s)) return c.getString(R.string.se_src_video);
         if ("shared".equals(s)) return c.getString(R.string.se_src_shared);
@@ -84,6 +85,12 @@ final class Ui {
     static boolean bangla() { return "bn".equals(loc.getLanguage()); }
 
     static String num(long n) { return String.format(loc, "%d", n); }
+
+    /** a record's kind for the screens: status, Live Verified check n of 3, blurry */
+    static String kind(Context c, PlateStore.Row r) {
+        return statusName(c, r.status) + (r.checks > 0 ? " · " + c.getString(R.string.se_check, num(r.checks), num(LiveChecks.MAX)) : "")
+                + (r.blurry ? " · " + c.getString(R.string.se_cam_blurry) : "");
+    }
 
     static String date(long ts) { return new SimpleDateFormat("d MMM yyyy", loc).format(new Date(ts)); }
     static String time(long ts) { return new SimpleDateFormat("h:mm:ss a", loc).format(new Date(ts)); }

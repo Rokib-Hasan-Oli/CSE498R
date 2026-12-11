@@ -54,7 +54,9 @@ final class AboutScreen extends Screen {
             View v = inf.inflate(R.layout.item_manual, man, false);
             ((ImageView) v.findViewById(R.id.mn_icon)).setImageResource(m[0]);
             ((TextView) v.findViewById(R.id.mn_title)).setText(m[1]);
-            ((TextView) v.findViewById(R.id.mn_text)).setText(m[2]);
+            int text = m[2] == R.string.se_man_x1 && BuildConfig.LIVE_V2 ? R.string.se_man_x1_v2 : m[2];   // Street Eye: 11 Dec Live
+            ((TextView) v.findViewById(R.id.mn_text)).setText(m[2] == R.string.se_man_x1 && BuildConfig.AUTO_PHOTO
+                    ? str(text) + "\n\n" + str(R.string.se_man_auto) : str(text));          // Street Eye Auto: the auto photo
             man.addView(v);
         }
         LinearLayout devs = find(R.id.ab_devs);
@@ -100,7 +102,7 @@ final class AboutScreen extends Screen {
 
     private void mail(String to) {
         try {
-            Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + to)).putExtra(Intent.EXTRA_SUBJECT, "Street Eye");
+            Intent i = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + to)).putExtra(Intent.EXTRA_SUBJECT, str(R.string.app_name));
             a.startActivity(Intent.createChooser(i, str(R.string.se_email_to, to)));
         } catch (Exception e) { Ui.copy(a, to); }
     }

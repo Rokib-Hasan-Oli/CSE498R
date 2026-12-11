@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye Auto (10 Dec 2026): the Street Eye icon with a gold AUTO badge -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/se_navy_950" />
+    <foreground android:drawable="@mipmap/ic_launcher_auto_fg" />
+</adaptive-icon>

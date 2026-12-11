@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Street Eye (9 Dec 2026): the BanglaLPR V5 engine in a new app. Still no INTERNET permission: the app cannot send
+<!-- Street Eye (9 Dec 2026): the BanglaLPR V5 engine in a new app. Also the manifest of Street Eye Auto (10 Dec 2026;
+     same code, its own package and icon, seIcon in build.gradle). Still no INTERNET permission: the app cannot send
      anything off the phone. CAMERA and VIBRATE come from src/main. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
@@ -9,8 +10,9 @@
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="${seIcon}"
         tools:targetApi="31"
-        tools:replace="android:theme">
+        tools:replace="android:theme,android:icon">
         <activity android:name=".app.MainActivity" tools:node="remove" />
         <activity
             android:name=".streeteye.StreetEyeActivity"
