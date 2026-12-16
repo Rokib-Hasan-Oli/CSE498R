@@ -1,1 +1,1 @@
-﻿Street Eye unit tests: 89 of 89 passed
+﻿Street Eye unit tests: 110 of 110 passed

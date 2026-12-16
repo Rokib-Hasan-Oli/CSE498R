@@ -1,9 +1,11 @@
 package bd.nsu.banglalpr.streeteye;
 
-/** Street Eye unit tests on the PC (10 Dec 2026; LiveBest + Shutter added 11 Dec 2026): the landscape box mapping (Rot) and the CSV writer (PlateStore.q,
+/** Street Eye unit tests on the PC (10 Dec 2026; LiveBest + Shutter added 11 Dec 2026; place + note 16 Dec 2026): the landscape box mapping (Rot) and the CSV writer (PlateStore.q,
  *  formula injection and quoting). PlateStore is compiled against the Android SDK jar; q() uses no Android code.
+ *  Since 1.2 PlateStore reads BuildConfig.LOCATION_NOTES: build the app once (any streeteye task), then compile with
+ *  Street Eye's generated BuildConfig on the source path:
  *    javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/sdk/platforms/android-34/android.jar;D:/498R/_android/dl/onnxruntime-1.20.0.jar"
- *          -sourcepath "../app/src/main/java;../app/src/streeteye/java" -d out/ut
+ *          -sourcepath "../app/src/main/java;../app/src/streeteye/java;../app/build/generated/source/buildConfig/streeteye/release" -d out/ut
  *          ../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/Rot.java src/streeteye/StreetEyeUnitTest.java
  *    java -cp "out/ut;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.StreetEyeUnitTest
  *  Run 10 Dec 2026: unit_streeteye.txt */
@@ -91,8 +93,9 @@ public class StreetEyeUnitTest {
         k.status = "likely"; k.checks = 0; k.blurry = false;
         check("kind word likely", PlateStore.kindWord(k).equals("Likely"));
         k.id = 3; k.ts = 0; k.text = "x"; k.english = "x"; k.status = "verified"; k.checks = 3;
-        check("csv check column", PlateStore.csvLine(k, null, null).trim().endsWith(",3 of 3"));
-        check("csv header", PlateStore.header().trim().endsWith(",Blurry,Verified check"));
+        String[] cells11 = PlateStore.csvLine(k, null, null).trim().split(",", -1);
+        check("csv check column", cells11.length == PlateStore.COLS.length && cells11[PlateStore.COLS_1_1.length - 1].equals("3 of 3"));
+        check("csv header", PlateStore.header().trim().contains(",Blurry,Verified check"));
         check("html kind", PlateStore.html(java.util.Collections.singletonList(k), java.util.Collections.singletonList((String) null),
                 java.util.Collections.singletonList((String) null), 0).contains("<div class=\"kind\">Verified · check 3 of 3</div>"));
         // LiveZoom: zoom by hand, + / − steps (10 Dec 2026, no auto zoom)
@@ -158,6 +161,45 @@ public class StreetEyeUnitTest {
         check("shutter: feedback", Shutter.adjust(1000, 100, 104) == 1000 && Math.abs(Shutter.adjust(1000, 50, 100) - 1400) < 1e-6
                 && Math.abs(Shutter.adjust(1000, 200, 100) - 700) < 1e-6 && Math.abs(Shutter.adjust(1000, 0, 100) - 1400) < 1e-6);
         check("shutter: 1/n", Shutter.oneOver(2_000_000) == 500 && Shutter.oneOver(8_000_000) == 125 && Shutter.oneOver(0) == 0);
+        // Street Eye 1.2 (16 Dec 2026): the place and the note on a record
+        check("place: 10 s newer wins", Where.better(10_001, 60f, 5f) && !Where.better(-10_001, 5f, 60f));
+        check("place: more accurate wins", Where.better(-2_000, 5f, 30f) && !Where.better(-2_000, 30f, 5f));
+        check("place: newer, a little less accurate", Where.better(2_000, 20f, 8f) && !Where.better(2_000, 40f, 8f) && !Where.better(0, 8f, 8f));
+        java.util.Locale was = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(new java.util.Locale("bn", "BD"));          // Bangla phone: still dots and Latin digits
+        check("place: coords", Where.coords(23.8151, 90.4255).equals("23.815100, 90.425500"));
+        check("place: maps link", Where.mapsUrl(23.8151, 90.4255).equals("https://www.google.com/maps/search/?api=1&query=23.815100,90.425500"));
+        check("place: south/west", Where.coords(-33.5, -70.25).equals("-33.500000, -70.250000"));
+        java.util.Locale.setDefault(was);
+        check("place+note: 25 columns", PlateStore.COLS.length == 25 && PlateStore.COLS_1_1.length == 17);
+        check("place+note: header", PlateStore.header().trim().endsWith(",Verified check,Latitude,Longitude,Location accuracy (m),"
+                + "Location time,Location address,Google Maps link,Note,Note time"));
+        PlateStore.Row g = new PlateStore.Row(); g.id = 9; g.ts = 0; g.text = "ঢাকা মেট্রো-গ ১২-৩৪৫৬"; g.english = "Dhaka Metro-Ga 12-3456"; g.status = "verified";
+        String noPlace = PlateStore.csvLine(g, null, null).trim();
+        check("no place, no note: empty cells", noPlace.endsWith(",,,,,,,,") && noPlace.split(",", -1).length == 25);
+        g.lat = 23.8151; g.lon = 90.4255; g.acc = 7.6f; g.locTs = 0; g.address = "Road 11, Banani, Dhaka 1213, Bangladesh";
+        g.note = "=parked, on the footpath\nengine on"; g.noteTs = 60_000;
+        String line = PlateStore.csvLine(g, null, null);
+        check("place cells", line.contains(",23.815100,90.425500,8,"));
+        check("address quoted", line.contains(",\"Road 11, Banani, Dhaka 1213, Bangladesh\","));
+        check("maps link cell (quoted: it has a comma)", line.contains(",\"https://www.google.com/maps/search/?api=1&query=23.815100,90.425500\","));
+        check("note: formula guard + quoted", line.contains(",\"'=parked, on the footpath\nengine on\","));
+        check("note time", line.trim().endsWith(PlateStore.placeNoteCells(g)[7]) && PlateStore.placeNoteCells(g)[7].length() == 19);
+        g.note = null;
+        check("no note: empty cells", PlateStore.placeNoteCells(g)[6].isEmpty() && PlateStore.placeNoteCells(g)[7].isEmpty());
+        g.note = "<img src=x onerror=alert(1)> & \"x\"";
+        g.address = "<b>Road</b>";
+        String pg = PlateStore.html(java.util.Collections.singletonList(g), java.util.Collections.singletonList((String) null),
+                java.util.Collections.singletonList((String) null), 0);
+        check("html: place + note columns", pg.contains("<th>Location</th><th>Note</th>"));
+        check("html: note escaped", pg.contains("&lt;img src=x onerror=alert(1)&gt; &amp; &quot;x&quot;") && !pg.contains("<img src=x"));
+        check("html: address escaped", pg.contains("&lt;b&gt;Road&lt;/b&gt;") && !pg.contains("<b>Road"));
+        check("html: maps link", pg.contains("href=\"https://www.google.com/maps/search/?api=1&amp;query=23.815100,90.425500\""));
+        check("html: accuracy", pg.contains("about 8 m"));
+        PlateStore.Row h = new PlateStore.Row(); h.id = 10; h.text = "x"; h.status = "review";
+        String pg2 = PlateStore.html(java.util.Collections.singletonList(h), java.util.Collections.singletonList((String) null),
+                java.util.Collections.singletonList((String) null), 0);
+        check("html: no place", pg2.contains("no location") && !h.hasPlace());
         if (args.length > 0) sample(args[0]);
 
         System.out.println("Street Eye unit tests: " + (run - failed) + " of " + run + " passed");
@@ -175,6 +217,8 @@ public class StreetEyeUnitTest {
         for (int i = 0; i < Math.min(o.length, 3); i++) {
             PlateStore.Row r = new PlateStore.Row(); r.id = i + 1; r.ts = 1797000000000L + i * 61000L; r.text = t[i]; r.english = e[i];
             r.status = "verified"; r.checks = i + 1; r.blurry = i == 1;
+            if (i != 1) { r.lat = 23.7940 + i * 0.01; r.lon = 90.4043 + i * 0.01; r.acc = 6 + i; r.locTs = r.ts; r.address = "Sample address " + (i + 1) + ", Dhaka"; }
+            if (i == 0) { r.note = "Sample note: parked on the footpath"; r.noteTs = r.ts + 60_000; }
             rows.add(r); origs.add("original_images/" + o[i].getName()); crops.add("plate_images/" + c[i].getName());
         }
         try (java.io.Writer w = new java.io.OutputStreamWriter(new java.io.FileOutputStream(new java.io.File(dir, "results.html")), "UTF-8")) {
