@@ -56,7 +56,16 @@ final class RecordsScreen extends Screen {
         return root;
     }
 
-    @Override void onShow() { load(false); }
+    /** 16 Dec 2026 (1.3, Street Eye only, the team's choice): a ListView put back on screen marks its data as changed and
+     *  ignores taps on rows until its next layout. When the records had not changed, nothing asked for one at the same
+     *  window size (Records -> Home -> Records), so a tap on a record did nothing until the list was scrolled. Street Eye
+     *  Auto keeps its 10 Dec behaviour. */
+    private static final boolean RELAYOUT_ON_SHOW = "streeteye".equals(BuildConfig.FLAVOR);
+
+    @Override void onShow() {
+        if (RELAYOUT_ON_SHOW) list.requestLayout();       // lay the list out again, so its rows take taps at once
+        load(false);
+    }
 
     private void load(boolean force) {
         PlateStore st = PlateStore.get(a);
