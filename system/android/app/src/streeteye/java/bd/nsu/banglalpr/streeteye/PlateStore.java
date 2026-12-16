@@ -87,7 +87,7 @@ final class PlateStore extends SQLiteOpenHelper {
     private final Context app;
 
     private PlateStore(Context c) {
-        super(c, "streeteye.db", null, 4);           // 2 (9 Dec 2026): blurry column; 3 (10 Dec): checks column; 4 (16 Dec): place + note
+        super(c, "streeteye.db", null, SyncColumns.VERSION);   // 2 (9 Dec 2026): blurry; 3 (10 Dec): checks; 4 (16 Dec): place + note; 5 (1.3): SyncColumns
         app = c;
         // app-private storage (10 Dec 2026): other apps cannot read the plates, even on Android 9-10 with a storage
         // permission. Records from the first builds (external files folder) are moved in once.
@@ -127,6 +127,7 @@ final class PlateStore extends SQLiteOpenHelper {
                 "x1 REAL, y1 REAL, x2 REAL, y2 REAL, night INTEGER DEFAULT 0, edited INTEGER DEFAULT 0, model_text TEXT, blurry INTEGER DEFAULT 0, checks INTEGER DEFAULT 0, " +
                 "lat REAL, lon REAL, loc_acc REAL, loc_ts INTEGER, address TEXT, note TEXT, note_ts INTEGER)");
         db.execSQL("CREATE INDEX plates_norm ON plates(norm)");
+        SyncColumns.create(db, app);                  // 1.3: version 5 columns (ALTER TABLE; Street Eye only)
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int o, int n) {
@@ -136,6 +137,7 @@ final class PlateStore extends SQLiteOpenHelper {
             for (String c : new String[]{"lat REAL", "lon REAL", "loc_acc REAL", "loc_ts INTEGER", "address TEXT", "note TEXT", "note_ts INTEGER"})
                 db.execSQL("ALTER TABLE plates ADD COLUMN " + c);
         }
+        SyncColumns.upgrade(db, o, app);              // 1.3: version 5 columns (ALTER TABLE; Street Eye only)
     }
 
     static String firstLine(File f) {
@@ -214,6 +216,7 @@ final class PlateStore extends SQLiteOpenHelper {
         v.put("x1", p.x1); v.put("y1", p.y1); v.put("x2", p.x2); v.put("y2", p.y2); v.put("blurry", blurry ? 1 : 0);
         v.put("checks", checks);
         if (BuildConfig.LOCATION_NOTES) putPlace(v, fix);
+        SyncColumns.onInsert(v, app, ts);              // 1.3: uuid, captured_at, device_id, sync_status
         SQLiteDatabase db = getWritableDatabase();
         long id = db.insertOrThrow("plates", null, v);
         String rel = null;
@@ -254,7 +257,7 @@ final class PlateStore extends SQLiteOpenHelper {
         return get(id);
     }
 
-    /** Street Eye Live camera (11 Dec 2026, {@link LiveBest}): a better reading of the same plate within 20 s takes
+    /** Street Eye Live camera (11 Dec 2026, {@link LiveBest}): a better reading of the same plate within 45 s (20 s until 1.3) takes
      *  the record's place: the same row and No, the new reading, time and pictures. The old plate picture, and the old
      *  original picture when no other plate uses it, are deleted, and the CSV is written again, so it and the export
      *  hold only the final record. A record the user edited or deleted in the meantime is left alone (null). */
@@ -276,6 +279,7 @@ final class PlateStore extends SQLiteOpenHelper {
             v.put("x1", p.x1); v.put("y1", p.y1); v.put("x2", p.x2); v.put("y2", p.y2);
             v.put("blurry", blurry ? 1 : 0); v.put("checks", checks);
             if (BuildConfig.LOCATION_NOTES && fix != null) putPlace(v, fix);       // no new fix: the record keeps its place
+            SyncColumns.onReplace(v, ts);                                           // 1.3: same uuid, new captured_at
             String rel = null;
             if (crop != null) {
                 rel = "plate_images/" + day(ts) + "/" + String.format(Locale.US, "%06d", id) + "_" + slug(p.english) + ".jpg";
