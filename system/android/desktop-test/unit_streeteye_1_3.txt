@@ -1,0 +1,95 @@
+﻿PASS  key: Bangla digits -> English, no spaces or dashes
+PASS  key: the same plate in Bangla or English digits, with or without separators
+PASS  key: every Bangla digit
+PASS  key: en dash, em dash, minus, other dashes
+PASS  key: tab, new line, no-break space
+PASS  key: . : , _ dropped like the engine's own key
+PASS  key: letters kept (different plates stay apart)
+PASS  key: null and empty
+PASS  key: the same twice (idempotent)
+PASS  key: Unicode forms of য় are one key
+PASS  key: the plate text itself is not changed (stored text stays Bangla)
+PASS  key: groups plates exactly like the engine's vote key (Vocab.normText)
+PASS  key: works on the vote key too (LiveBest gets FrameVote's key)
+PASS  45 s: the window
+PASS  45 s: one record for the Bangla and the English-digit spelling
+PASS  45 s: the kept key is the normalized one
+PASS  45 s: still the same record at 44.999 s
+PASS  45 s: a new record at 45 s
+PASS  45 s: the old 20 s rule no longer splits a plate
+PASS  45 s: two plates in the same 45 s are two records
+PASS  conf: setup at Verified 3
+PASS  conf: same grade, clearly surer (+0.03) wins even when less sharp
+PASS  conf: same grade, clearly less sure (-0.03) loses even when twice as sharp
+PASS  conf: exactly +0.02 counts as surer
+PASS  conf: about as sure (+0.01): 15 % sharper wins
+PASS  conf: about as sure (-0.01): 10 % sharper does not win
+PASS  conf: about as sure (-0.01): 15 % sharper wins
+PASS  conf: grade still comes first (Verified 2 at 0.60 beats Verified 1 at 0.95)
+PASS  conf: a blurry reading never beats a sharp Verified one, whatever its confidence
+PASS  conf: unknown confidence falls back to sharpness
+PASS  conf: better() order
+PASS  rules: all 32 cases follow blocked > off > expired > limit full
+PASS  rules: expiry at exactly the server time = expired
+PASS  rules: lifetime ignores the expiry
+PASS  rules: a registered phone keeps working when the limit is lowered
+PASS  rules: unlimited = never full
+PASS  rules: max 0 (not unlimited) = full for a new phone
+PASS  rules: no server time = expiry not judged
+PASS  rules: locks()
+PASS  config: a good document
+PASS  config: extra fields are ignored
+PASS  config: bad data = no settings
+PASS  flow: a new phone registers (room left) and is open
+PASS  flow: new phone steps = sign in, config, own document, counter, register, read back
+PASS  flow: it sends ANDROID_ID, model and app version only (no plate, photo or place)
+PASS  flow: a registered phone reports in (last seen = server time) and is open
+PASS  flow: the report-in updates app version and model
+PASS  flow: a registered phone does not read or change the counter
+PASS  flow: blocked = locked (blocked)
+PASS  flow: is_blocked false = open
+PASS  flow: blocked + switched off + expired = blocked (first in order)
+PASS  flow: switched off (+ expired) = locked (switched off)
+PASS  flow: expiry = the server time of this check -> expired
+PASS  flow: 1 ms before the expiry = open
+PASS  flow: lifetime = open after the expiry date
+PASS  flow: the server's time decides, not the phone clock
+PASS  flow: limit full (2 of 2) and not registered = locked (limit full), nothing written
+PASS  flow: limit full + switched off = switched off
+PASS  flow: limit full but this phone registered = open
+PASS  flow: unlimited devices = registers past max
+PASS  flow: max 0 = a new phone is locked (limit full)
+PASS  flow: a removed phone registers again when there is room
+PASS  flow: an error at any step (new or registered phone) = no answer (never a lock)
+PASS  flow: no answer says why (for the log)
+PASS  flow: not seeded (no config) = no answer
+PASS  flow: bad config = no answer
+PASS  flow: no counter (new phone) = no answer
+PASS  flow: bad counter = no answer
+PASS  flow: registration refused by the rules (race for the last place) = no answer, not a lock
+PASS  flow: own document gone after the write = no answer
+PASS  flow: no server time in the answer = no answer
+PASS  flow: is_blocked not true/false = no answer (bad data never locks)
+PASS  flow: no user id = no answer
+PASS  state: a new install is open
+PASS  state: no answer changes nothing (open stays open)
+PASS  state: an answer 'blocked' locks
+PASS  state: offline for 10 checks: still locked (the lock persists offline)
+PASS  state: the admin re-enables: the next answer unlocks
+PASS  state: limit full (no server time) keeps the last server time and the counts
+PASS  state: each lock answer locks
+PASS  state: kept and read back (a restart) = the same
+PASS  state: an empty store = open
+PASS  state: odd stored values = defaults (never locked by a broken file)
+PASS  pacer: the launch check runs
+PASS  pacer: one check at a time
+PASS  pacer: network back within 30 s: no second check
+PASS  pacer: network back after 30 s: check
+PASS  pacer: the timer waits 60 min after the last check
+PASS  pacer: the timer at 60 min
+PASS  pacer: next timer in 60 min
+PASS  pacer: Check again always runs
+PASS  pacer: unknown reason = no check
+PASS  pacer: before any check the timer and network may run
+PASS  pacer: the emulator test build checks every 2 min
+Street Eye 1.3 unit tests: 94 of 94 passed

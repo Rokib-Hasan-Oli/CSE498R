@@ -1,0 +1,27 @@
+﻿PASS  the app's version is 5 and the steps are on (Street Eye)
+PASS  the steps are ALTER TABLE / UPDATE / CREATE INDEX only (no table rebuilt or dropped)
+PASS  version 4 columns stay in their places; 4 columns added at the end
+PASS  all 250 old records kept
+PASS  every old value unchanged (text, status, place, note, pictures, flags ...)
+PASS  every old record got a uuid
+PASS  the uuids are all different
+PASS  the uuids are version 4 uuids (8-4-4-4-12, 4, variant 8/9/a/b)
+PASS  the variant digit varies (random() & 3)
+PASS  captured_at = ts for old records
+PASS  device_id = this phone's ANDROID_ID
+PASS  sync_status = PENDING
+PASS  unique index on uuid, the norm index kept
+PASS  a second record with the same uuid is refused
+PASS  a new record without sync_status gets PENDING
+PASS  records without a uuid do not clash (only Street Eye Auto-style rows)
+PASS  the app's record query (old columns) still works
+PASS  a better Live reading keeps the record's uuid
+PASS  a new install has the same columns as an upgraded one
+PASS  a new install starts empty
+PASS  a new install has the uuid index
+PASS  the version 1 table could be rebuilt from the source
+PASS  1 -> 5: the same columns as a new install
+PASS  1 -> 5: the 40 records and their values kept
+PASS  1 -> 5: blurry 0, checks 0, no place or note on old records
+PASS  1 -> 5: uuids and PENDING filled
+Street Eye 1.3 database version 5 tests: 26 of 26 passed (SQLite 3.50.4)

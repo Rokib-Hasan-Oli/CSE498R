@@ -8,7 +8,8 @@ package bd.nsu.banglalpr.streeteye;
  *          -sourcepath "../app/src/main/java;../app/src/streeteye/java;../app/build/generated/source/buildConfig/streeteye/release" -d out/ut
  *          ../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/Rot.java src/streeteye/StreetEyeUnitTest.java
  *    java -cp "out/ut;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.StreetEyeUnitTest
- *  Run 10 Dec 2026: unit_streeteye.txt */
+ *  Run 10 Dec 2026: unit_streeteye.txt. 16 Dec 2026 (1.3): the LiveBest cases follow the 45 s rule with its confidence step;
+ *  the 1.3 cases (45 s key, confidence, online trial check, database version 5) are in OnlineUnitTest. */
 public class StreetEyeUnitTest {
     static int run, failed;
 
@@ -125,27 +126,28 @@ public class StreetEyeUnitTest {
         check("auto: not again in 10 s", !AutoPhoto.keep(true, 0, 5_000L, 14_999) && AutoPhoto.keep(true, 0, 5_000L, 15_000)
                 && !AutoPhoto.keep(true, 2, null, 0));
         check("auto: source word", PlateStore.sourceWord("auto").equals("Auto photo"));
-        // LiveBest: Street Eye Live, one record per plate per 20 s, the best reading kept (11 Dec 2026)
+        // LiveBest: Street Eye Live, one record per plate per window, the best reading kept (11 Dec 2026; 1.3, 16 Dec 2026:
+        // 45 s window, confidence step; the old cases below keep one confidence, 0.9, so the sharpness step decides as before)
         LiveBest b = new LiveBest();
-        check("best: first reading = new record", b.offer("A", true, false, 900, "verified", 0) == LiveBest.NEW
+        check("best: first reading = new record", b.offer("A", true, false, 0.9f, 900, "verified", 0) == LiveBest.NEW
                 && b.rec("A", 0).grade == 1 && b.verified("A", 0) == 1);
-        check("best: Verified 2 beats Verified 1", b.offer("A", true, false, 700, "verified", 1_000) == LiveBest.BETTER
+        check("best: Verified 2 beats Verified 1", b.offer("A", true, false, 0.9f, 700, "verified", 1_000) == LiveBest.BETTER
                 && b.rec("A", 1_000).grade == 2 && b.rec("A", 1_000).prevGrade == 1);
-        check("best: Verified 3, then the cap", b.offer("A", true, false, 700, "verified", 2_000) == LiveBest.BETTER
-                && b.offer("A", true, false, 700, "verified", 3_000) == LiveBest.NONE && b.rec("A", 3_000).grade == 3);
-        check("best: same grade, 15 % sharper wins", b.offer("A", true, false, 810, "verified", 4_000) == LiveBest.BETTER
-                && b.offer("A", true, false, 900, "verified", 5_000) == LiveBest.NONE);         // 810 x 1.15 = 931.5
-        check("best: blurry or other readings never beat Verified 3", b.offer("A", true, true, 5_000, "verified", 6_000) == LiveBest.NONE
-                && b.offer("A", false, false, 5_000, "likely", 7_000) == LiveBest.NONE);
-        check("best: window 20 s from the first reading", b.offer("A", true, false, 900, "verified", 19_999) == LiveBest.NONE
-                && b.offer("A", true, true, 300, "verified", 20_000) == LiveBest.NEW && b.rec("A", 20_000).grade == LiveBest.BLURRY);
+        check("best: Verified 3, then the cap", b.offer("A", true, false, 0.9f, 700, "verified", 2_000) == LiveBest.BETTER
+                && b.offer("A", true, false, 0.9f, 700, "verified", 3_000) == LiveBest.NONE && b.rec("A", 3_000).grade == 3);
+        check("best: same grade, 15 % sharper wins", b.offer("A", true, false, 0.9f, 810, "verified", 4_000) == LiveBest.BETTER
+                && b.offer("A", true, false, 0.9f, 900, "verified", 5_000) == LiveBest.NONE);         // 810 x 1.15 = 931.5
+        check("best: blurry or other readings never beat Verified 3", b.offer("A", true, true, 0.9f, 5_000, "verified", 6_000) == LiveBest.NONE
+                && b.offer("A", false, false, 0.9f, 5_000, "likely", 7_000) == LiveBest.NONE);
+        check("best: window 45 s from the first reading", b.offer("A", true, false, 0.9f, 900, "verified", 44_999) == LiveBest.NONE
+                && b.offer("A", true, true, 0.9f, 300, "verified", 45_000) == LiveBest.NEW && b.rec("A", 45_000).grade == LiveBest.BLURRY);
         check("best: blurry < Verified 1 (after a blurry one the next sharp reading is Verified 2)",
-                b.offer("A", true, false, 900, "verified", 21_000) == LiveBest.BETTER && b.rec("A", 21_000).grade == 2
-                && b.rec("A", 21_000).prevGrade == LiveBest.BLURRY);
-        check("best: other reading, then Verified", b.offer("B", false, false, 900, "likely", 0) == LiveBest.NEW
-                && b.rec("B", 0).grade == LiveBest.NOT_VERIFIED && b.offer("B", true, true, 100, "verified", 1_000) == LiveBest.BETTER
+                b.offer("A", true, false, 0.9f, 900, "verified", 46_000) == LiveBest.BETTER && b.rec("A", 46_000).grade == 2
+                && b.rec("A", 46_000).prevGrade == LiveBest.BLURRY);
+        check("best: other reading, then Verified", b.offer("B", false, false, 0.9f, 900, "likely", 0) == LiveBest.NEW
+                && b.rec("B", 0).grade == LiveBest.NOT_VERIFIED && b.offer("B", true, true, 0.9f, 100, "verified", 1_000) == LiveBest.BETTER
                 && b.rec("B", 1_000).prevStatus.equals("likely"));
-        check("best: plates kept apart", b.verified("C", 0) == 0 && b.rec("C", 0) == null && b.offer("C", true, false, 1, "verified", 0) == LiveBest.NEW);
+        check("best: plates kept apart", b.verified("C", 0) == 0 && b.rec("C", 0) == null && b.offer("C", true, false, 0.9f, 1, "verified", 0) == LiveBest.NEW);
         check("best: record check number", LiveBest.checks(3) == 3 && LiveBest.checks(LiveBest.BLURRY) == 0 && LiveBest.checks(LiveBest.NOT_VERIFIED) == 0);
         // Shutter: Moving cars, 1/500 s with a higher ISO (11 Dec 2026); a camera with 1/100000..1/2 s and ISO 100..3200
         long eMin = 10_000, eMax = 500_000_000;
