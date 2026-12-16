@@ -28,7 +28,7 @@ StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with
 
 | | |
 |---|---|
-| APK | `apk/StreetEye.apk`: **176.6 MB** (176,637,333 bytes = 168.5 MiB, built 16 Dec 2026, 14:19; 1.3, the Firebase libraries add 3.8 MB). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.6 MB. For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.2 build of 16 Dec 09:11 (172.8 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
+| APK | `apk/StreetEye.apk`: **176.6 MB** (176,637,333 bytes = 168.5 MiB, built 16 Dec 2026, 14:44; 1.3, the Firebase libraries add 3.8 MB). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.6 MB. For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.2 build of 16 Dec 09:11 (172.8 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
 | Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Camera and vibrate only. **Not changed on 11 or 16 Dec** (not rebuilt) |
 | Package | `bd.nsu.streeteye`, version **1.3** (V5 engine), versionCode 4, so it installs over the 1.0-1.2 builds and keeps their records (1.2: the database moves to version 4 with empty place and note columns; 1.3: to version 5, with a record id, capture time, device id and sync state filled in for old records). It installs next to BanglaLPR V1-V5 |
 | Phones | Android 7.0 or newer, ARM 64-bit or 32-bit. Home, Records and About stay upright; the camera, photo result and video pages also turn to landscape |
@@ -194,7 +194,8 @@ only.** The rule the app keeps:
 The server side (the Firestore security rules, the dashboard for Vercel, their tests and the setup steps) is in its own
 repository, **Street_Eye_Trial_Control** (`D:\Github\Street_Eye_Trial_Control`). This section is the app side.
 
-**What did not change.** No model file; no reading step, threshold, grade or Verified check; no screen; no CSV or
+**What did not change.** No model file; no reading step, threshold, grade or Verified check; no screen (one exception, the Records list fix in
+the table below); no CSV or
 `results.html` column; nothing in V1-V5 or Street Eye Auto. The engine read the same 87 pictures (every 11th val photo
 and the 5 USB camera test plates, by day, at night and as a Live frame) before and after the changes
 (`desktop-test/detect_before_1_3.txt`, `detect_after_1_3.txt`, made by `src/streeteye/DetectBaseline.java`): **the two
@@ -210,6 +211,7 @@ Existing files changed, each with the smallest hook (their 1.2 copies are in `D:
 | `LiveBest.java`, `CameraScreen.java` | the 45 s rule: the window, the normalized key and the confidence step (two `offer` calls get the confidence) |
 | `PlateStore.java` | database version 5: `SyncColumns` calls on create, upgrade and insert, and when a better Live reading replaces a record (it keeps its uuid) |
 | `src/streeteye/location/AndroidManifest.xml` | removes Firebase Authentication's two exported sign-in redirect activities (not needed for anonymous sign-in) |
+| `RecordsScreen.java` | added later on 16 Dec (the team's choice), Street Eye only: the Records list asks for a new layout each time the page is shown, so a tap on a row opens the record at once. Before, after Records → Home → Records (or About → Records) a tap did nothing until the list was scrolled. The bug is older than 1.3 (Street Eye Auto's 10 Dec build has it too); the line runs only when `BuildConfig.FLAVOR` is `streeteye`, so Street Eye Auto keeps its behaviour |
 | `res/values/strings.xml`, `res/values-bn/strings.xml` | the Live camera texts (the rule line, the page guide, the Home guide and the About manual) say 45 s instead of 20 s, and the Live card's *"…, sharper picture"* now says *"…, better reading"*, because a reading can now win on confidence, not only on sharpness. These texts show in Street Eye only |
 
 **1. The trial check** (`src/streeteyeOnline/`: `Online`, `TrialFlow`, `TrialRules`, `TrialState`, `TrialStore`,
@@ -308,7 +310,10 @@ project, the rules and the dashboard: the README of Street_Eye_Trial_Control.
     server…"; an empty server (no settings) did not unlock it; after *Seed*, *Check again* unlocked it;
   - **server stopped, app unlocked:** it stayed unlocked after a restart and a timer check, and Live camera (USB camera)
     and a gallery photo were read and saved;
-  - the final `StreetEye.apk` code (x86_64 copy, no Firebase settings) started over the test build with all 131 records.
+  - the final `StreetEye.apk` code (x86_64 copy, no Firebase settings) started over the test build with all 131 records;
+  - **Records list fix** (the final x86_64 build): Records → Home → Records, About → Records, Back from a record, two
+    more Home ↔ Records rounds, and a fresh start with the list scrolled down: every tap opened the right record at
+    once, and the list kept its scroll position (`D:\498R\StreetEyeBD\work\test_1_3\13_records_tap_after_home_fixed.png`).
 - **Not checked:** a real phone; a real Firebase project (not created yet: everything ran on the Firebase emulators);
   the Bangla lock texts on screen (built, not looked at); Take photo under R8 (Live, a gallery photo and export were).
 

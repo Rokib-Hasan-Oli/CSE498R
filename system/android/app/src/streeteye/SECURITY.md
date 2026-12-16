@@ -28,7 +28,7 @@ with `aapt2 dump badging` / `xmltree` and `apksigner`). This build **changes che
 - Only these flavours get the new permissions: the Street Eye manifest overlay is set for `streeteyeDebug` and
   `streeteyeRelease` in `build.gradle`. **Street Eye Auto is unchanged and was not rebuilt.**
 
-**16 Dec 2026 (afternoon), Street Eye 1.3: online trial control** (`StreetEye.apk` built 16 Dec 14:19, 176.6 MB,
+**16 Dec 2026 (afternoon), Street Eye 1.3: online trial control** (`StreetEye.apk` built 16 Dec 14:44, 176.6 MB,
 version code 4, checked with `aapt2 dump badging` / `xmltree` and `apksigner`: the same debug signing key,
 `allowBackup=false`, not debuggable). This build **changes checks 1, 10, 11 and 14** and adds check 17.
 
