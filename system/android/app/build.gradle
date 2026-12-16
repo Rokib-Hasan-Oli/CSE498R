@@ -8,6 +8,9 @@ plugins { id 'com.android.application' }
 def localProps = new Properties()
 if (rootProject.file('local.properties').exists()) rootProject.file('local.properties').withInputStream { localProps.load(it) }
 def mapsKey = (localProps.getProperty('MAPS_API_KEY') ?: '').trim()
+// Street Eye 1.3 (16 Dec 2026): the online trial check's Firebase project, also from local.properties (never uploaded):
+// FIREBASE_API_KEY, FIREBASE_APP_ID, FIREBASE_PROJECT_ID. Without them the check is off and the app never locks.
+def fbProp = { String k -> (localProps.getProperty(k) ?: '').trim() }
 
 android {
     namespace 'bd.nsu.banglalpr'
@@ -59,8 +62,8 @@ android {
         streeteye {                            // Street Eye (9 Dec 2026): the V5 engine and models in a new, simpler app
             dimension 'model'
             applicationId 'bd.nsu.streeteye'
-            versionCode 3                                     // 1.1, 11 Dec 2026: the new Live rules and logo
-            versionName '1.2 (V5 engine)'                     // 1.2, 16 Dec 2026: location + note on each record
+            versionCode 4                                     // 1.1 (3), 11 Dec 2026: the new Live rules and logo
+            versionName '1.3 (V5 engine)'                     // 1.2, 16 Dec: location + note; 1.3, 16 Dec: online trial check
             resValue 'string', 'app_name', 'Street Eye'
             buildConfigField 'String', 'MODEL', '"v5"'
             buildConfigField 'boolean', 'AUTO_PHOTO', 'false'
@@ -71,6 +74,8 @@ android {
             // a Google map of it on the record page, and the user's own note on each record
             buildConfigField 'boolean', 'LOCATION_NOTES', 'true'
             buildConfigField 'boolean', 'HAS_MAPS_KEY', mapsKey.isEmpty() ? 'false' : 'true'
+            // 16 Dec 2026, Street Eye 1.3 only: database version 5 (uuid, captured_at, device_id, sync_status)
+            buildConfigField 'boolean', 'SYNC_COLUMNS', 'true'
             manifestPlaceholders = [seIcon: '@mipmap/ic_launcher', mapsKey: mapsKey]
         }
         streeteyeauto {                        // Street Eye Auto (10 Dec 2026): Street Eye + the auto photo in Live, a separate app
@@ -84,6 +89,7 @@ android {
             buildConfigField 'boolean', 'LIVE_V2', 'false'      // Street Eye Auto keeps the 10 Dec Live rules
             buildConfigField 'boolean', 'LOCATION_NOTES', 'false' // and no location, map or notes (no new permission)
             buildConfigField 'boolean', 'HAS_MAPS_KEY', 'false'
+            buildConfigField 'boolean', 'SYNC_COLUMNS', 'false'   // database stays at version 4 (16 Dec 2026)
             manifestPlaceholders = [seIcon: '@mipmap/ic_launcher_auto']
         }
     }
@@ -97,15 +103,18 @@ android {
             assets.srcDirs = ['src/v2/assets', 'src/v3/assets', 'src/v5/assets']
         }
         streeteye {                            // own code, screens and manifest (src/streeteye); V2 + V5 model files, no vehicle model
-            res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_logo']      // res_logo: the 11 Dec 2026 logo
+            res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_logo', 'src/streeteyeOnline/res']   // res_logo: the 11 Dec 2026 logo
+            java.srcDirs += ['src/streeteyeOnline/java']    // 1.3 (16 Dec 2026): the online trial check (Firebase), Street Eye only
             assets.srcDirs = ['src/v2/assets', 'src/v5/assets']
         }
         // Street Eye only (16 Dec 2026): the location permissions and the Maps key are merged from a small extra
         // manifest, so Street Eye Auto (same main manifest) gets no new permission
         streeteyeDebug { manifest.srcFile 'src/streeteye/location/AndroidManifest.xml' }
         streeteyeRelease { manifest.srcFile 'src/streeteye/location/AndroidManifest.xml' }
+        streeteyeR8 { manifest.srcFile 'src/streeteye/location/AndroidManifest.xml' }        // 1.3: the R8 release build
+        streeteyeEmutest { manifest.srcFile 'src/streeteye/location/AndroidManifest.xml' }   // 1.3: the emulator test build
         streeteyeauto {                        // the Street Eye code, screens, manifest and model files (no copy)
-            java.srcDirs = ['src/streeteye/java']
+            java.srcDirs = ['src/streeteye/java', 'src/streeteyeOffline/java']   // 1.3: a do-nothing Online (stays offline)
             res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_auto']      // res_auto: its logo (10 Dec) and AUTO icon
             manifest.srcFile 'src/streeteye/AndroidManifest.xml'
             assets.srcDirs = ['src/v2/assets', 'src/v5/assets']
@@ -121,6 +130,20 @@ android {
         release {
             minifyEnabled false
             signingConfig signingConfigs.debug      // installable side-loaded APK (student project, not Play Store)
+        }
+        // Street Eye 1.3 (16 Dec 2026), Street Eye only (no other flavour gets these variants, see androidComponents):
+        // r8 = the release build shrunk and obfuscated by R8 (keep rules for ONNX Runtime's JNI in proguard-streeteye.pro);
+        // emutest = r8 that talks to the Firebase emulators on the PC (tests only, never shipped).
+        r8 {
+            initWith release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-streeteye.pro'
+            matchingFallbacks = ['release']
+        }
+        emutest {
+            initWith r8
+            versionNameSuffix ' emulator test'
+            matchingFallbacks = ['release']
         }
     }
 }
@@ -142,6 +165,25 @@ androidComponents {
     }
 }
 
+// Street Eye 1.3 (16 Dec 2026): the r8 and emutest build types exist only for Street Eye, and the trial check's
+// settings go into Street Eye's BuildConfig only (V1-V5 and Street Eye Auto are not touched).
+androidComponents {
+    beforeVariants(selector().withBuildType('r8')) { vb -> if (vb.flavorName != 'streeteye') vb.enable = false }
+    beforeVariants(selector().withBuildType('emutest')) { vb -> if (vb.flavorName != 'streeteye') vb.enable = false }
+    onVariants(selector().withFlavor(new kotlin.Pair('model', 'streeteye'))) { v ->
+        boolean emu = v.buildType == 'emutest'
+        def str = { String s -> '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+        def put = { String name, String type, String value, String note ->
+            v.buildConfigFields.put(name, new com.android.build.api.variant.BuildConfigField(type, value, note))
+        }
+        put('FB_API_KEY', 'String', str(emu ? 'demo-api-key' : fbProp('FIREBASE_API_KEY')), 'trial check: Firebase Web API key (local.properties)')
+        put('FB_APP_ID', 'String', str(emu ? '1:000000000000:android:0000000000000000' : fbProp('FIREBASE_APP_ID')), 'trial check: Firebase app id')
+        put('FB_PROJECT_ID', 'String', str(emu ? 'demo-streeteye' : fbProp('FIREBASE_PROJECT_ID')), 'trial check: Firebase project id')
+        put('FB_EMULATOR_HOST', 'String', str(emu ? (project.findProperty('emuHost') ?: '10.0.2.2').toString() : ''), 'emulator test build: the PC running the Firebase emulators')
+        put('TRIAL_EVERY_MIN', 'long', (emu ? (project.findProperty('emuEveryMin') ?: '2').toString() : '60') + 'L', 'minutes between trial checks while the app runs')
+    }
+}
+
 dependencies {
     implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')   // one kotlin-stdlib version for the AndroidX libraries
     implementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
@@ -158,4 +200,14 @@ dependencies {
     // BuildConfig.LOCATION_NOTES = false and never runs.
     streeteyeImplementation 'com.google.android.gms:play-services-maps:19.0.0'
     streeteyeautoCompileOnly 'com.google.android.gms:play-services-maps:19.0.0'
+    // Street Eye 1.3 (16 Dec 2026): the online trial check (Firebase Spark plan: Authentication + Firestore) and its
+    // encrypted state, in Street Eye only. Its code is in src/streeteyeOnline; Street Eye Auto compiles a do-nothing
+    // Online (src/streeteyeOffline) and gets none of these libraries (no Firebase, no INTERNET).
+    streeteyeImplementation platform('com.google.firebase:firebase-bom:33.1.2')
+    streeteyeImplementation 'com.google.firebase:firebase-auth'
+    streeteyeImplementation 'com.google.firebase:firebase-firestore'
+    streeteyeImplementation 'androidx.security:security-crypto:1.0.0'
+    // Firebase's Guava makes CameraX's listenablefuture 1.0 an empty jar, so ListenableFuture (CameraX's
+    // getInstance) left the compile classpath; this names the same Guava Firebase already puts in the app.
+    streeteyeImplementation 'com.google.guava:guava:32.0.1-android'
 }

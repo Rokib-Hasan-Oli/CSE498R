@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye 1.3 (16 Dec 2026), build type emutest only (Street Eye only; never shipped): the trial check talks to the
+     Firebase emulators on the PC over plain HTTP, which Android 9+ blocks unless the host is allowed here. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application android:networkSecurityConfig="@xml/se_emulator_network" tools:ignore="UnusedAttribute" />
+</manifest>
