@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye 1.2 (16 Dec 2026), Street Eye only (merged for streeteyeDebug / streeteyeRelease in build.gradle; Street
+     Eye Auto does not get it):
+     - location: the phone's place is saved with each plate the camera reads (Live, side photo, Take photo);
+     - INTERNET: only for the Google map on the record page (the Maps library also asks for it). Plate readings still
+       run on the phone, and no picture or plate number is sent anywhere.
+     The Maps key comes from local.properties (MAPS_API_KEY), never from the source files. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
+    <application>
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${mapsKey}" />
+    </application>
+</manifest>

@@ -1,6 +1,13 @@
 // BanglaLPR Android: one code base, two builds. "v1" carries the V1 models, "v2" the V2 models (src/<flavor>/assets).
-// Everything runs on the phone with ONNX Runtime; the app has no INTERNET permission.
+// Everything runs on the phone with ONNX Runtime; the apps have no INTERNET permission (except Street Eye 1.2, for its map).
 plugins { id 'com.android.application' }
+
+// Street Eye 1.2 (16 Dec 2026): the Google Maps key is read from local.properties (MAPS_API_KEY=...), which is never
+// uploaded, so the key is not in the public repo. Without it the app still saves and shows the location, only the map
+// picture on the record page is left out.
+def localProps = new Properties()
+if (rootProject.file('local.properties').exists()) rootProject.file('local.properties').withInputStream { localProps.load(it) }
+def mapsKey = (localProps.getProperty('MAPS_API_KEY') ?: '').trim()
 
 android {
     namespace 'bd.nsu.banglalpr'
@@ -52,15 +59,19 @@ android {
         streeteye {                            // Street Eye (9 Dec 2026): the V5 engine and models in a new, simpler app
             dimension 'model'
             applicationId 'bd.nsu.streeteye'
-            versionCode 2                                     // 1.1, 11 Dec 2026: the new Live rules and logo
-            versionName '1.1 (V5 engine)'
+            versionCode 3                                     // 1.1, 11 Dec 2026: the new Live rules and logo
+            versionName '1.2 (V5 engine)'                     // 1.2, 16 Dec 2026: location + note on each record
             resValue 'string', 'app_name', 'Street Eye'
             buildConfigField 'String', 'MODEL', '"v5"'
             buildConfigField 'boolean', 'AUTO_PHOTO', 'false'
             // 11 Dec 2026, Street Eye only (user: "update only StreetEye app not StreetEyeAuto"): one Live record per
             // plate per 20 s (the best kept), a short shutter for moving cars, plates read from the full-size frame
             buildConfigField 'boolean', 'LIVE_V2', 'true'
-            manifestPlaceholders = [seIcon: '@mipmap/ic_launcher']
+            // 16 Dec 2026, Street Eye only: the phone's location saved with each camera plate (date, time and place),
+            // a Google map of it on the record page, and the user's own note on each record
+            buildConfigField 'boolean', 'LOCATION_NOTES', 'true'
+            buildConfigField 'boolean', 'HAS_MAPS_KEY', mapsKey.isEmpty() ? 'false' : 'true'
+            manifestPlaceholders = [seIcon: '@mipmap/ic_launcher', mapsKey: mapsKey]
         }
         streeteyeauto {                        // Street Eye Auto (10 Dec 2026): Street Eye + the auto photo in Live, a separate app
             dimension 'model'
@@ -71,6 +82,8 @@ android {
             buildConfigField 'String', 'MODEL', '"v5"'
             buildConfigField 'boolean', 'AUTO_PHOTO', 'true'
             buildConfigField 'boolean', 'LIVE_V2', 'false'      // Street Eye Auto keeps the 10 Dec Live rules
+            buildConfigField 'boolean', 'LOCATION_NOTES', 'false' // and no location, map or notes (no new permission)
+            buildConfigField 'boolean', 'HAS_MAPS_KEY', 'false'
             manifestPlaceholders = [seIcon: '@mipmap/ic_launcher_auto']
         }
     }
@@ -87,6 +100,10 @@ android {
             res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_logo']      // res_logo: the 11 Dec 2026 logo
             assets.srcDirs = ['src/v2/assets', 'src/v5/assets']
         }
+        // Street Eye only (16 Dec 2026): the location permissions and the Maps key are merged from a small extra
+        // manifest, so Street Eye Auto (same main manifest) gets no new permission
+        streeteyeDebug { manifest.srcFile 'src/streeteye/location/AndroidManifest.xml' }
+        streeteyeRelease { manifest.srcFile 'src/streeteye/location/AndroidManifest.xml' }
         streeteyeauto {                        // the Street Eye code, screens, manifest and model files (no copy)
             java.srcDirs = ['src/streeteye/java']
             res.srcDirs = ['src/streeteye/res', 'src/streeteye/res_auto']      // res_auto: its logo (10 Dec) and AUTO icon
@@ -136,4 +153,9 @@ dependencies {
     implementation "androidx.camera:camera-extensions:$camerax"   // V4 (1 Dec 2026): the phone's own Night mode, where offered
     implementation 'androidx.activity:activity:1.9.1'
     implementation 'androidx.core:core:1.13.1'
+    // Street Eye 1.2 (16 Dec 2026): the map of a record's location. Street Eye Auto compiles the same code but does
+    // not carry the library (compileOnly: no Maps code, no INTERNET permission); its map code is switched off by
+    // BuildConfig.LOCATION_NOTES = false and never runs.
+    streeteyeImplementation 'com.google.android.gms:play-services-maps:19.0.0'
+    streeteyeautoCompileOnly 'com.google.android.gms:play-services-maps:19.0.0'
 }
