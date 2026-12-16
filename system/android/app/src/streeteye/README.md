@@ -1,7 +1,9 @@
 # Street Eye (Android): the BanglaLPR V5 engine in a new, simple app
 
 Street Eye is the `streeteye` flavour of this Android project (9 Dec 2026, updated 10 Dec; **version 1.1 on 11 Dec**:
-a new logo and three Live camera changes, see [11 Dec 2026](#11-dec-2026-street-eye-11-one-record-per-plate-per-20-s-moving-cars-full-size-live-frames-new-logo)). It uses the **V5 reading engine and
+a new logo and three Live camera changes, see [11 Dec 2026](#11-dec-2026-street-eye-11-one-record-per-plate-per-20-s-moving-cars-full-size-live-frames-new-logo);
+**version 1.2 on 16 Dec**: each camera plate saves the phone's place, and the user can add a note to a record, see
+[16 Dec 2026](#16-dec-2026-street-eye-12-place-and-note)). It uses the **V5 reading engine and
 the V5 models** behind a new navy and gold interface that has only the features listed here. Photos, gallery pictures
 and videos are read exactly as in V5. Live camera frames are read with a faster setting (see
 [Live camera: speed and blurry plates](#live-camera-speed-and-blurry-plates)). It was first built as "Street Eye BD"
@@ -11,8 +13,8 @@ and renamed to Street Eye the same day (app label, logo, screens, APK, package `
 the **auto photo** in Live (a full photo is taken by itself when Live sees a plate it cannot verify; see
 [Street Eye Auto](#10-dec-2026-1615-street-eye-auto-auto-photo)). It has its own name, icon (the logo with a gold
 AUTO badge), package `bd.nsu.streeteye.auto`, records and phone folders, and installs next to Street Eye. Street Eye
-itself has no auto photo. **The 11 Dec changes are in Street Eye only** (user: "update only StreetEye app not
-StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK.
+itself has no auto photo. **The 11 Dec and 16 Dec changes are in Street Eye only** (user: "update only StreetEye app not
+StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with no place, no note and no internet.
 
 > **Student research prototype (NSU CSE498R).** This line is shown on the splash, the first welcome page, Home,
 > About, every image card and the share text.
@@ -24,11 +26,11 @@ StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK.
 
 | | |
 |---|---|
-| APK | `apk/StreetEye.apk`: **172.3 MB** (172,333,709 bytes = 164.4 MiB, built 11 Dec 2026, 21:06). For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 10 Dec build (173.2 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-10` |
-| Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Same permissions (camera, vibrate). **Not changed on 11 Dec** (not rebuilt) |
-| Package | `bd.nsu.streeteye`, version **1.1** (V5 engine), versionCode 2, so it installs over the 1.0 build and keeps its records. It installs next to BanglaLPR V1-V5 |
+| APK | `apk/StreetEye.apk`: **172.8 MB** (172,832,402 bytes = 164.8 MiB, built 16 Dec 2026, 09:11; 1.2). For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.1 build of 11 Dec (172.3 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
+| Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Camera and vibrate only. **Not changed on 11 or 16 Dec** (not rebuilt) |
+| Package | `bd.nsu.streeteye`, version **1.2** (V5 engine), versionCode 3, so it installs over the 1.0 / 1.1 builds and keeps their records (the database moves to version 4 with empty place and note columns). It installs next to BanglaLPR V1-V5 |
 | Phones | Android 7.0 or newer, ARM 64-bit or 32-bit. Home, Records and About stay upright; the camera, photo result and video pages also turn to landscape |
-| Permissions | Camera and vibrate only. There is **no INTERNET permission**, so nothing can leave the phone unless the user shares it. Security review: [SECURITY.md](SECURITY.md) |
+| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used **only for the small Google map** on a record page: it sends the record's latitude and longitude to Google. Plate texts, pictures, notes and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (checks 1, 11, 14 and 16 changed on 16 Dec) |
 | Engine | `Pipeline("v5")` + `enableDarkZoom("v5_det60_v8n_576_s1.onnx", 576, 0.5, 60)`, the same as the V5 app. Live camera frames skip the night vote and the retry detector (below) |
 | Languages | English (the default) and Bangla (বাংলা). Switch on the welcome pages or in About; the choice is kept |
 
@@ -178,6 +180,77 @@ Live rules 3 of 10 plates were saved within 20 s (after 9.0-14.7 s); with the ne
   plate picture, and its original picture if no other plate uses it) is deleted and the new one is saved; the Live
   card says *replaced the blurry one*;
 - a blurry plate is not saved again within 30 s of any save of the same number.
+
+## 16 Dec 2026: Street Eye 1.2 (place and note)
+
+The user's request: *"when User take license plate image is also save there current location along side date and
+time. Also user can add note/ comment related that image when he check image"*, with a Google Maps API key.
+**Street Eye only**: everything sits behind `BuildConfig.LOCATION_NOTES` (true in `streeteye`, false in
+`streeteyeauto`). Only Street Eye's manifest gets the location and internet permissions and the Maps key
+(`src/streeteye/location/AndroidManifest.xml`, set for `streeteyeDebug` / `streeteyeRelease` in `build.gradle`).
+
+**1. The place of each camera plate** (`Where.java`).
+- The camera page (Live and Take photo) asks for location **once**, after the camera opens. If the user says no,
+  plates are still saved, with no place. A chip at the top shows the state: *Off*, *…* (waiting), *±N m* or *On*.
+  Tapping it asks again, opens the app's Android settings, or opens the location settings.
+- The phone's GPS and network places are read every 2 s while the camera page is open, and the better one is kept
+  (newer by more than 10 s wins; otherwise the more accurate one). Listening stops when the user leaves the page.
+- When a plate is saved (Live, side photo, Take photo), the newest place is saved with it: latitude, longitude,
+  accuracy (m) and the time of the fix. A place older than **2 minutes** is not saved. In Live, when a better reading
+  replaces a record (1.1 rule), the place is updated too, and the note is kept.
+- Plates from the **gallery, a video or Share get no place**: the phone's place now is not where that picture was taken.
+- A street address is looked up in English with Android's Geocoder, on its own thread, and stored once.
+
+**2. The record page.**
+- **Location** card: the address, the coordinates, *about N m*, and *fix at …* when the fix is more than
+  10 s older than the plate. It shows a small Google map with a pin (lite mode). Tap the map or *Open in Google Maps*
+  to open the Maps app, or the browser if Maps is not installed. *Copy location* copies the address, the coordinates
+  and a Maps link. If the map has not drawn after 10 s, the card says *The map did not load…*; the place is still saved.
+- **Note** card: *Add note* / *Edit note* opens a box (up to 1,000 characters) with *Save*, *Cancel* and *Delete note*.
+  The note's time is shown. Notes are kept in the same database.
+- **Records** and the Home *Recent plates* list show a second line with a pin (address or coordinates) and a note
+  icon (the start of the note). The search box now finds a plate, a **note or a place**.
+
+**3. Export and share.**
+- `plates.csv` gets 8 new columns at the end: *Latitude, Longitude, Location accuracy (m), Location time, Location
+  address, Google Maps link, Note, Note time*. The header changed, so the CSV is rewritten once.
+- `results.html` gets *Location* (address, link to Google Maps, accuracy) and *Note* columns, HTML-escaped.
+- The image card gets a LOCATION part (address and coordinates), and the share text gets the Maps link. The note is
+  **not** on the card or in the share text, because it may be private.
+- Texts in English and Bangla; the About manual has a new item and the page guides have new steps.
+
+**4. The Google Maps key.** The key is **not in the code or in git**. `build.gradle` reads `MAPS_API_KEY=…` from
+`android/local.properties` (git-ignored) into the manifest. Without that line the app builds with no map
+(`HAS_MAPS_KEY=false`). Everything else works the same. Checked from the PC on 16 Dec: the key is valid, but Google said
+*"You must enable Billing on the Google Cloud Project"* (Geocoding web API), and the Static Maps API was not turned on.
+So the map **did not draw in BlueStacks**: the card showed the grid and the *did not load* message. **To make the map
+work:** in Google Cloud Console, turn on billing for the key's project, enable **Maps SDK for Android**, and restrict
+the key to Android apps (package `bd.nsu.streeteye`, debug key SHA-1
+`7A:9D:31:09:24:10:BD:E8:BA:A7:59:8D:D2:30:F4:35:C1:BD:6D:54`) and to that one API (see [SECURITY.md](SECURITY.md),
+check 11). The place, address, *Open in Google Maps* and the note do not need the key.
+
+**How it was checked (16 Dec 2026).**
+- `compileStreeteyeReleaseJavaWithJavac compileStreeteyeautoReleaseJavaWithJavac`: both compile. Merged manifests:
+  Street Eye has location + internet + the key; Street Eye Auto still has camera and vibrate only.
+- Unit tests on the PC: **110 of 110 passed** (`desktop-test/unit_streeteye.txt`). The 21 new tests cover the place
+  rule, the coordinates and Maps link in a Bangla locale, the 25 CSV columns, quoting, the formula guard on a note, and
+  HTML escaping of the note and address on the export page.
+- BlueStacks (Android 9, the x86_64 build of the same code), installed over 1.1:
+  - The 118 old records were still there after the update (database 3 → 4).
+  - The camera chip showed *±1 m*. Live read a plate shown to the PC's USB camera and saved it. The record had a
+    street address, coordinates and *about 1 m*.
+  - *Open in Google Maps* opened the place (in the browser; BlueStacks has no Maps app).
+  - A note was added, edited and deleted, and its time shown. Records showed the place and note line; the search
+    found the record by a word of the note and by part of the address.
+  - The map stayed empty and the *did not load* message came up, as expected without billing.
+  - The place came from BlueStacks's own location, not a real GPS.
+- **Not checked:**
+  - a real phone (GPS outdoors, Android 10+ "only this time" / approximate location);
+  - the Android permission dialog itself (in BlueStacks location was already allowed);
+  - a map that draws (needs billing);
+  - *Take photo* with a place: in BlueStacks the still picture from the USB camera was a different, glare-filled
+    frame and no plate was found, so no record was made (Live was not affected);
+  - the Bangla texts on screen (built, not looked at).
 
 ## 11 Dec 2026: Street Eye 1.1 (one record per plate per 20 s, Moving cars, full-size Live frames, new logo)
 
@@ -513,12 +586,15 @@ test build, Android 9). It was pointed at the PC monitor.
 
 ## Rebuild
 
+For the map in Street Eye 1.2, put the Google Maps key in `android/local.properties` (this file is git-ignored; never
+commit the key): `MAPS_API_KEY=AIza...`. Without it the app builds and works, with no map on the record page.
+
 ```bat
 set JAVA_HOME=D:\498R\_android\jdk17
 set GRADLE_USER_HOME=D:\498R\_android\gradle-home
 cd D:\498R\BanglaLPR_System\android
 D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease assembleStreeteyeautoRelease
-rem (11 Dec: only assembleStreeteyeRelease was copied out; StreetEyeAuto.apk is the 10 Dec build)
+rem (11 and 16 Dec: only assembleStreeteyeRelease was copied out; StreetEyeAuto.apk is the 10 Dec build)
 rem emulator (x86_64) test copies:
 D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease assembleStreeteyeautoRelease -PstreeteyeX86
 ```
@@ -528,9 +604,12 @@ Degraded pictures and unit tests on the PC (from `desktop-test`, in PowerShell; 
 ```bat
 javac -encoding UTF-8 -cp D:/498R/_android/dl/onnxruntime-1.20.0.jar -d out/db ../app/src/main/java/bd/nsu/banglalpr/core/*.java src/DegradeBench.java
 java -Xmx6g -cp "out/db;D:/498R/_android/dl/onnxruntime-1.20.0.jar" DegradeBench ../onnx D:/498R/dataset/detection/images/val 150
-javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/sdk/platforms/android-34/android.jar;D:/498R/_android/dl/onnxruntime-1.20.0.jar" -sourcepath "../app/src/main/java;../app/src/streeteye/java" -d out/ut ../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/Rot.java src/streeteye/StreetEyeUnitTest.java
+javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/sdk/platforms/android-34/android.jar;D:/498R/_android/dl/onnxruntime-1.20.0.jar" -sourcepath "../app/src/main/java;../app/src/streeteye/java;../app/build/generated/source/buildConfig/streeteye/release" -d out/ut ../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/Rot.java src/streeteye/StreetEyeUnitTest.java
 java -cp "out/ut;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.StreetEyeUnitTest
 ```
+
+Since 1.2 (16 Dec), `PlateStore` reads `BuildConfig.LOCATION_NOTES`, so build any `streeteye` task once first: the
+unit test compiles against Street Eye's generated `BuildConfig` (the third `-sourcepath` folder).
 
 The unit test needs the Live rule files on its list (11 Dec): `Rot.java LiveChecks.java LiveZoom.java LiveFps.java
 AutoPhoto.java LiveBest.java Shutter.java` from `../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/`.
