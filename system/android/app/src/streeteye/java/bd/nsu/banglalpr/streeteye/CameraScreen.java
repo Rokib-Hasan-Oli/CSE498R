@@ -74,6 +74,9 @@ import bd.nsu.banglalpr.core.Vocab;
  * number per 20 s, the best reading kept ({@link LiveBest}); "Moving cars": a 1/500 s shutter with a higher ISO where
  * the camera allows it ({@link Shutter}); Live frames of 1920x1080 (1280x720 on low-memory phones), so the plate is
  * found on the detector's small copy and read from the full-size frame.
+ * Street Eye 1.2 (BuildConfig.LOCATION_NOTES, 16 Dec 2026): while this page is open the phone's location is followed
+ * ({@link Where}); every plate saved here (Live, the side photo, Take photo) keeps the newest fix of the last 2 min. The
+ * location chip in the top bar shows its accuracy, or Off (tap: allow it / switch it on).
  */
 final class CameraScreen extends Screen implements Engine.Listener {
     static final int LIVE = 0, PHOTO = 1;
@@ -146,6 +149,11 @@ final class CameraScreen extends Screen implements Engine.Listener {
     private float manualWant;
     private long shutterAt, manualOffUntil;
     private TextView movingBtn;
+    /** Street Eye 1.2: the location chip; it is refreshed with each fix and every 5 s (a fix gets too old) */
+    private TextView locChip;
+    private final Runnable locTick = new Runnable() {
+        @Override public void run() { showLoc(); if (visible && root != null) root.postDelayed(this, 5000); }
+    };
     private android.view.ScaleGestureDetector pinch;
     /** the Live FPS the user chose (0 = Auto, the phone decides), the camera range used for it (null = none), the
      *  ranges this camera offers, and the shortest time between two read frames for it */
@@ -214,6 +222,11 @@ final class CameraScreen extends Screen implements Engine.Listener {
             shutterAt = 0;
         });
         if (BuildConfig.LIVE_V2) lastSub.setText(R.string.se_cam_rule_v2);
+        locChip = find(R.id.cam_loc);
+        if (BuildConfig.LOCATION_NOTES) {
+            locChip.setVisibility(View.VISIBLE);
+            locChip.setOnClickListener(v -> locTap());
+        }
         pinch = new android.view.ScaleGestureDetector(a, new android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override public boolean onScale(android.view.ScaleGestureDetector d) { pinched = true; setZoom(zoomWant * d.getScaleFactor()); return true; }
         });
@@ -247,7 +260,14 @@ final class CameraScreen extends Screen implements Engine.Listener {
     @Override void onShow() {
         Engine.get().listen(this);
         listenOrientation(true);
-        if (!askedPerm) { askedPerm = true; a.needCamera(this::startCamera, this::showNoPermission); }
+        if (BuildConfig.LOCATION_NOTES) {
+            Where w = Where.get(a);
+            w.onChange = this::showLoc;
+            w.start();
+            root.removeCallbacks(locTick);
+            locTick.run();
+        }
+        if (!askedPerm) { askedPerm = true; a.needCamera(() -> { startCamera(); askLocationOnce(); }, this::showNoPermission); }
         else if (ContextCompat.checkSelfPermission(a, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) startCamera();
         else showNoPermission();
     }
@@ -256,6 +276,59 @@ final class CameraScreen extends Screen implements Engine.Listener {
         Engine.get().unlisten(this);
         listenOrientation(false);
         stopCamera();
+        if (BuildConfig.LOCATION_NOTES) {
+            root.removeCallbacks(locTick);
+            Where w = Where.get(a);
+            if (w.onChange != null) w.onChange = null;
+            w.stop();
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ location (1.2)
+    /** the place for a plate saved now (any thread): the newest fix of the last 2 min, or null */
+    private Where.Fix place() { return BuildConfig.LOCATION_NOTES ? Where.get(a).now() : null; }
+
+    /** the first time the camera opens (after the camera permission): ask for the location once; later only the chip asks */
+    private void askLocationOnce() {
+        if (!BuildConfig.LOCATION_NOTES || Where.allowed(a) || a.prefs.getBoolean("loc_asked", false)) return;
+        a.needLocation(() -> { Where.get(a).retry(); showLoc(); });
+    }
+
+    /** the chip: Off (no permission or location off), … (looking for a fix), or the fix's accuracy */
+    private void showLoc() {
+        if (!BuildConfig.LOCATION_NOTES || locChip == null) return;
+        Where w = Where.get(a);
+        Where.Fix f = w.now();
+        boolean on = Where.allowed(a) && w.enabled();
+        String t = !on ? str(R.string.se_loc_chip_off) : f == null ? str(R.string.se_loc_chip_wait)
+                : f.acc >= 0 ? str(R.string.se_loc_chip_acc, Ui.num(Math.max(1, Math.round(f.acc)))) : str(R.string.se_loc_chip_on);
+        locChip.setText(t);
+        locChip.setAlpha(on && f != null ? 1f : 0.7f);
+        locChip.setContentDescription(str(R.string.se_loc_chip_desc) + ": " + t);
+    }
+
+    private void locTap() {
+        Where w = Where.get(a);
+        if (!Where.allowed(a)) {
+            boolean ask = a.canAskLocation();
+            new android.app.AlertDialog.Builder(a).setTitle(R.string.se_loc_ask_t)
+                    .setMessage(ask ? R.string.se_loc_ask_msg : R.string.se_loc_denied_msg)
+                    .setPositiveButton(ask ? R.string.se_loc_allow : R.string.se_loc_open_settings, (d, x) -> {
+                        if (ask) a.needLocation(() -> { w.retry(); showLoc(); }); else a.openAppSettings();
+                    })
+                    .setNegativeButton(R.string.se_loc_not_now, null).show();
+        } else if (!w.enabled()) {
+            new android.app.AlertDialog.Builder(a).setTitle(R.string.se_loc_off_t).setMessage(R.string.se_loc_off_msg)
+                    .setPositiveButton(R.string.se_loc_open_settings, (d, x) -> {
+                        try { a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); }
+                        catch (Exception e) { Ui.toast(a, str(R.string.se_loc_off_msg)); }
+                    })
+                    .setNegativeButton(R.string.se_loc_not_now, null).show();
+        } else {
+            Where.Fix f = w.now();
+            Ui.toast(a, f == null ? str(R.string.se_loc_wait_toast)
+                    : str(R.string.se_loc_on_toast, f.acc >= 0 ? Ui.num(Math.max(1, Math.round(f.acc))) : "?"));
+        }
     }
 
     @Override public void onEngine(Engine e) { showTip(null); }
@@ -830,6 +903,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
      *  plates of the frame) on the io thread, then one row and plate picture per plate. */
     private void save(List<Hit> hits, Bitmap frame, boolean night, long now) {
         final Bitmap original = frame.copy(Bitmap.Config.ARGB_8888, false);
+        final Where.Fix fix = place();
         Ui.vibrate(a, 40);
         PlateStore st = PlateStore.get(a);
         Engine.get().io.execute(() -> {
@@ -839,8 +913,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
                     Bitmap crop = Engine.toBitmap(h.p.crop);
                     PlateStore.Row prev = h.rec == null ? null : h.rec.row;
                     boolean up = h.better && prev != null;                          // Street Eye: a better reading of
-                    PlateStore.Row row = up ? st.replace(prev.id, h.p, crop, rel, night, now, h.blurry, h.check)   // the same plate
-                            : st.add(h.p, crop, rel, "live", "live camera", night, now, h.blurry, h.check);
+                    PlateStore.Row row = up ? st.replace(prev.id, h.p, crop, rel, night, now, h.blurry, h.check, fix)   // the same plate
+                            : st.add(h.p, crop, rel, "live", "live camera", night, now, h.blurry, h.check, fix);
                     if (row == null) continue;                                       // edited or deleted meanwhile
                     if (h.rec != null) h.rec.row = row;
                     final String from = up ? h.from : null;
@@ -964,7 +1038,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
                     return;
                 } finally { img.close(); }
                 final Bitmap photo = bm;
-                a.runOnUiThread(() -> { busy.setVisibility(View.GONE); a.push(new ResultScreen(a, null, photo, "photo", "camera photo")); });
+                final Where.Fix fix = place();                 // where the phone was when the photo was taken
+                a.runOnUiThread(() -> { busy.setVisibility(View.GONE); a.push(new ResultScreen(a, null, photo, "photo", "camera photo", fix)); });
             }
             @Override public void onError(@NonNull ImageCaptureException e) {
                 a.runOnUiThread(() -> { busy.setVisibility(View.GONE); Ui.toast(a, str(R.string.se_cam_photo_failed, e.getMessage())); });
@@ -1080,6 +1155,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             int w = bm.getWidth(), h = bm.getHeight();
             int[] p = new int[w * h];
             bm.getPixels(p, 0, w, 0, 0, w, h);
+            Where.Fix fix = place();
             Pipeline.Result r = Engine.get().lpr.process(Img.fromArgb(p, w, h), Engine.nightNow());
             long now = System.currentTimeMillis();
             List<Pipeline.Plate> keep = new ArrayList<>();
@@ -1097,7 +1173,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
                     Bitmap crop = null;
                     for (Pipeline.Plate pl : keep) {
                         crop = Engine.toBitmap(pl.crop);
-                        rows.add(st.add(pl, crop, orig, auto ? "auto" : "photo", auto ? "auto photo" : "camera photo", r.night, now));
+                        rows.add(st.add(pl, crop, orig, auto ? "auto" : "photo", auto ? "auto photo" : "camera photo", r.night, now, fix));
                     }
                     final Bitmap last = crop;
                     a.runOnUiThread(() -> { if (auto) autoDone(rows, last); else snapDone(rows, last); });
@@ -1153,6 +1229,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
             if (fpsBtn.getVisibility() == View.VISIBLE)
                 s.add(step(fpsBtn, R.drawable.ic_clock, str(R.string.se_g_cam_fps_t), str(R.string.se_g_cam_fps)));
+            if (BuildConfig.LOCATION_NOTES)
+                s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_camera, str(R.string.se_g_cam_modes_t),
                     str(R.string.se_g_cam_modes_live)));
             s.add(step(torchBtn, R.drawable.ic_torch, str(R.string.se_cam_light_desc), str(R.string.se_g_cam_light)));
@@ -1160,6 +1238,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
             s.add(step(shutter, R.drawable.ic_camera, str(R.string.se_g_cam_shoot_t),
                     str(R.string.se_g_cam_shoot)));
             s.add(step(gallery, R.drawable.ic_gallery, str(R.string.se_from_gallery), str(R.string.se_g_cam_gallery)));
+            if (BuildConfig.LOCATION_NOTES)
+                s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
             if (zoomCol.getVisibility() == View.VISIBLE)
                 s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(R.string.se_g_cam_modes_t),

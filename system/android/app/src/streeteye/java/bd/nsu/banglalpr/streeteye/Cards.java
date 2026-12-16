@@ -14,6 +14,7 @@ import android.graphics.Typeface;
 import java.io.File;
 import java.io.FileOutputStream;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 
 /**
@@ -21,6 +22,8 @@ import bd.nsu.banglalpr.R;
  * the plate number (Bangla + English) and the date and time, with the app name and the prototype note. Made on demand
  * (never stored with the records), 1080 px wide JPEG in the cache for the share sheet, or copied to Pictures/StreetEye
  * (Pictures/StreetEyeAuto in Street Eye Auto).
+ * Street Eye 1.2: a record with a place also shows it (street address, or the coordinates) under the date and time,
+ * and the share text carries a Google Maps link. The user's note is not on the card (it may be private).
  */
 final class Cards {
     private Cards() { }
@@ -38,7 +41,8 @@ final class Cards {
         int headH = 190, cw = W - 2 * PAD;
         int origH = orig == null ? 0 : Math.min(Math.round(cw * (float) orig.getHeight() / orig.getWidth()), 720);
         int cropH = crop == null ? 0 : Math.min(Math.round(Math.min(cw, crop.getWidth() * 4f) * (float) crop.getHeight() / crop.getWidth()), 230);
-        int panelH = 60 + (cropH > 0 ? cropH + 40 : 0) + 120 + 60 + 70 + 150;
+        boolean place = BuildConfig.LOCATION_NOTES && r.hasPlace();
+        int panelH = 60 + (cropH > 0 ? cropH + 40 : 0) + 120 + 60 + 70 + 150 + (place ? 140 : 0);
         int H = headH + 36 + (origH > 0 ? origH + 32 : 0) + panelH + 50 + 40 + 44;
         Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(out);
@@ -149,6 +153,27 @@ final class Cards {
             fitText(p, cells[i][1], colW - 16, 34);
             cv.drawText(cells[i][1], cx, y + 104, p);
         }
+        if (place) {                                     // Street Eye 1.2: LOCATION, then the address or coordinates
+            float ly = y + 150;
+            p.setColor(c.getColor(R.color.se_line));
+            cv.drawRect(PAD + 40, ly - 10, PAD + cw - 40, ly - 8, p);
+            p.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+            p.setLetterSpacing(Ui.bangla() ? 0 : 0.1f);
+            p.setTextSize(24);
+            p.setColor(muted);
+            cv.drawText(c.getString(R.string.se_card_place), W / 2f, ly + 36, p);
+            p.setLetterSpacing(0);
+            p.setColor(ink);
+            String where = r.address != null ? r.address : Where.coords(r.lat, r.lon);
+            fitText(p, where, cw - 80, 32);
+            cv.drawText(where, W / 2f, ly + 82, p);
+            if (r.address != null) {
+                p.setTypeface(Typeface.MONOSPACE);
+                p.setColor(muted);
+                fitText(p, Where.coords(r.lat, r.lon), cw - 80, 24);
+                cv.drawText(Where.coords(r.lat, r.lon), W / 2f, ly + 114, p);
+            }
+        }
         y = panelTop + panelH + 50;
         // footer: the prototype note (a card can be passed on without the app)
         p.setTypeface(Typeface.DEFAULT);
@@ -177,7 +202,10 @@ final class Cards {
 
     /** the share-sheet text that goes with a card */
     static String shareText(Context c, PlateStore.Row r) {
-        return c.getString(R.string.se_card_share_text, r.text == null ? "" : r.text, r.english == null ? "" : r.english,
+        String t = c.getString(R.string.se_card_share_text, r.text == null ? "" : r.text, r.english == null ? "" : r.english,
                 Ui.dateTime(r.ts), Ui.sourceName(c, r.source));
+        if (BuildConfig.LOCATION_NOTES && r.hasPlace())
+            t += "\n" + c.getString(R.string.se_card_share_place, r.address != null ? r.address : Where.coords(r.lat, r.lon), Where.mapsUrl(r.lat, r.lon));
+        return t;
     }
 }

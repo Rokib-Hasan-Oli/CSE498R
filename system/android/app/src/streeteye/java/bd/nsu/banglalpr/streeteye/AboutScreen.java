@@ -34,6 +34,8 @@ final class AboutScreen extends Screen {
             {R.drawable.ic_share, R.string.se_man_t5, R.string.se_man_x5},
             {R.drawable.ic_info, R.string.se_man_t6, R.string.se_man_x6},
             {R.drawable.ic_language, R.string.se_man_t7, R.string.se_man_x7}};
+    /** Street Eye 1.2 (16 Dec 2026): the location and the note, after the others */
+    static final int[] MANUAL_PLACE_NOTE = {R.drawable.ic_place, R.string.se_man_t8, R.string.se_man_x8};
 
     AboutScreen(StreetEyeActivity a) { super(a); }
 
@@ -49,8 +51,11 @@ final class AboutScreen extends Screen {
         langChip(find(R.id.ab_lang_bn), bn);
         find(R.id.ab_lang_en).setOnClickListener(v -> a.setLanguage("en", "about"));
         find(R.id.ab_lang_bn).setOnClickListener(v -> a.setLanguage("bn", "about"));
+        if (BuildConfig.LOCATION_NOTES) ((TextView) find(R.id.ab_what)).setText(R.string.se_about_what_text_v2);
         LinearLayout man = find(R.id.ab_manual);
-        for (int[] m : MANUAL) {
+        java.util.List<int[]> manual = new java.util.ArrayList<>(java.util.Arrays.asList(MANUAL));
+        if (BuildConfig.LOCATION_NOTES) manual.add(MANUAL_PLACE_NOTE);
+        for (int[] m : manual) {
             View v = inf.inflate(R.layout.item_manual, man, false);
             ((ImageView) v.findViewById(R.id.mn_icon)).setImageResource(m[0]);
             ((TextView) v.findViewById(R.id.mn_title)).setText(m[1]);

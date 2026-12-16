@@ -42,6 +42,8 @@ public final class StreetEyeActivity extends ComponentActivity {
     RecordsScreen records;
     AboutScreen about;
     private ActivityResultLauncher<String> camPerm;
+    private ActivityResultLauncher<String[]> locPerm;          // Street Eye 1.2: precise + approximate location
+    private Runnable afterLocPerm;
     private ActivityResultLauncher<PickVisualMediaRequest> pickMedia;
     private Runnable afterCamPerm, onCamDenied;
     private Intent pendingShare;
@@ -63,6 +65,12 @@ public final class StreetEyeActivity extends ComponentActivity {
             afterCamPerm = null; onCamDenied = null;
             if (r != null) r.run();
             if (!ok) Ui.toast(this, getString(R.string.se_cam_perm_toast));
+        });
+        locPerm = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), res -> {
+            prefs.edit().putBoolean("loc_asked", true).apply();
+            Runnable r = afterLocPerm;
+            afterLocPerm = null;
+            if (r != null) r.run();
         });
         pickMedia = registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> { if (uri != null) openMedia(uri, null, "gallery"); });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -259,6 +267,26 @@ public final class StreetEyeActivity extends ComponentActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) { ok.run(); return; }
         afterCamPerm = ok; onCamDenied = denied;
         camPerm.launch(Manifest.permission.CAMERA);
+    }
+
+    /** Street Eye 1.2: ask Android for the location (precise or approximate), then run after (given or not) */
+    void needLocation(Runnable after) {
+        if (Where.allowed(this)) { after.run(); return; }
+        afterLocPerm = after;
+        try { locPerm.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}); }
+        catch (Exception e) { afterLocPerm = null; after.run(); }
+    }
+
+    /** Android would show the location question again (false after "Don't allow" twice: then only Settings helps) */
+    boolean canAskLocation() {
+        return !prefs.getBoolean("loc_asked", false) || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)
+                || shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION);
+    }
+
+    /** this app's page in Android settings (permissions) */
+    void openAppSettings() {
+        try { startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))); }
+        catch (Exception e) { Ui.toast(this, getString(R.string.se_loc_denied_msg)); }
     }
 
     void openCamera(int mode) {

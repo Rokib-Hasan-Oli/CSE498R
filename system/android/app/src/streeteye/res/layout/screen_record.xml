@@ -27,6 +27,52 @@
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="14dp" android:background="@color/se_line" />
                 <LinearLayout android:id="@+id/rd_facts" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
             </LinearLayout>
+            <!-- Street Eye 1.2 (16 Dec 2026): where the phone was when the camera read the plate; shown in code -->
+            <LinearLayout android:id="@+id/rd_place_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="16dp"
+                android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_place"
+                        android:tint="@color/se_navy_800" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+                        android:text="@string/se_loc_title" android:textColor="@color/se_ink" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/rd_place_acc" style="@style/SE.Chip" android:textColor="@color/se_navy_800" android:visibility="gone" />
+                </LinearLayout>
+                <TextView android:id="@+id/rd_place_addr" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:textColor="@color/se_ink" android:textSize="14.5sp" android:textIsSelectable="true" />
+                <TextView android:id="@+id/rd_place_coords" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:fontFamily="monospace" android:textColor="@color/se_muted" android:textSize="13sp"
+                    android:textIsSelectable="true" />
+                <FrameLayout android:id="@+id/rd_map_box" android:layout_width="match_parent" android:layout_height="170dp"
+                    android:layout_marginTop="10dp" android:background="@drawable/img_frame" android:padding="2dp" android:visibility="gone" />
+                <TextView android:id="@+id/rd_map_msg" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp" android:text="@string/se_loc_map_failed" android:textColor="@color/se_muted"
+                    android:textSize="12.5sp" android:visibility="gone" />
+                <LinearLayout android:id="@+id/rd_place_btns" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp" android:orientation="horizontal">
+                    <Button android:id="@+id/rd_place_open" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_weight="1.25"
+                        android:text="@string/se_loc_open" android:textSize="14sp" />
+                    <Button android:id="@+id/rd_place_copy" style="@style/SE.Button.Outline" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_marginStart="10dp" android:text="@string/se_loc_copy" android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <!-- Street Eye 1.2: the user's own note on this plate -->
+            <LinearLayout android:id="@+id/rd_note_card" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" android:background="@drawable/card" android:orientation="vertical" android:padding="16dp"
+                android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_note"
+                        android:tint="@color/se_navy_800" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+                        android:text="@string/se_note_title" android:textColor="@color/se_ink" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/rd_note_when" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:textColor="@color/se_muted" android:textSize="12sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/rd_note_text" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp" android:textColor="@color/se_ink" android:textSize="15sp" android:textIsSelectable="true" />
+                <Button android:id="@+id/rd_note_btn" style="@style/SE.Button.Outline" android:layout_width="match_parent"
+                    android:layout_marginTop="10dp" android:text="@string/se_note_add" android:textSize="14.5sp" />
+            </LinearLayout>
             <LinearLayout android:id="@+id/rd_actions" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="14dp" android:orientation="vertical">
                 <Button android:id="@+id/rd_share" style="@style/SE.Button" android:layout_width="match_parent" android:text="@string/se_share" />

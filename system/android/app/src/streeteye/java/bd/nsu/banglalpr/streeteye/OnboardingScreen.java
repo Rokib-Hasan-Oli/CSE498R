@@ -10,6 +10,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 
 /** The welcome guide for a first start: four short pages, Skip on every page, swipe or Next. */
@@ -67,7 +68,8 @@ final class OnboardingScreen extends Screen {
 
     private void bind(boolean anim) {
         title.setText(TITLES[page]);
-        text.setText(TEXTS[page]);
+        // Street Eye 1.2: the first page no longer says "no internet" for everything (the map uses it)
+        text.setText(page == 0 && BuildConfig.LOCATION_NOTES ? R.string.se_ob_x1_v2 : TEXTS[page]);
         note.setVisibility(page == 0 ? View.VISIBLE : View.GONE);
         logo.setVisibility(ICONS[page] == 0 ? View.VISIBLE : View.GONE);
         icon.setVisibility(ICONS[page] == 0 ? View.GONE : View.VISIBLE);

@@ -375,4 +375,53 @@
     <string name="se_card_source">SOURCE</string>
     <string name="se_card_footer">Read on the phone by Street Eye (BanglaLPR V5 engine). Readings can be wrong.</string>
     <string name="se_card_share_text">Plate %1$s (%2$s), %3$s, %4$s. Read by Street Eye, a student research prototype (NSU CSE498R).</string>
+
+    <!-- Street Eye 1.2 (16 Dec 2026): location with each camera plate, a map on the record page, the user's note -->
+    <string name="se_loc_chip_off">Off</string>
+    <string name="se_loc_chip_wait">…</string>
+    <string name="se_loc_chip_on">On</string>
+    <string name="se_loc_chip_acc">±%1$s m</string>
+    <string name="se_loc_chip_desc">Location saved with each plate</string>
+    <string name="se_loc_ask_t">Save the place with each plate?</string>
+    <string name="se_loc_ask_msg">Street Eye can save the phone\'s location with each plate the camera reads, next to the date and time. It stays on this phone with the record, and is in the CSV when you export.\n\nAllow location on the next screen. Without it, plates are saved without a place.</string>
+    <string name="se_loc_allow">Allow</string>
+    <string name="se_loc_not_now">Not now</string>
+    <string name="se_loc_denied_msg">Location is not allowed for Street Eye. Allow it in Android settings &gt; Apps &gt; Street Eye &gt; Permissions &gt; Location. Without it, plates are saved without a place.</string>
+    <string name="se_loc_open_settings">Open settings</string>
+    <string name="se_loc_off_t">Location is off on this phone</string>
+    <string name="se_loc_off_msg">Turn on location (GPS) in the phone\'s settings to save the place with each plate.</string>
+    <string name="se_loc_wait_toast">Finding the location… Plates saved before it is found have no place.</string>
+    <string name="se_loc_on_toast">Location on: saved with each plate (about %1$s m)</string>
+    <string name="se_loc_title">Location</string>
+    <string name="se_loc_none">No location saved</string>
+    <string name="se_loc_none_camera">Location was off or not found yet when this plate was saved, or it was saved before version 1.2.</string>
+    <string name="se_loc_none_media">Pictures and videos from the gallery, or shared to the app, have no location: where the phone is now is not where they were taken.</string>
+    <string name="se_loc_acc">about %1$s m</string>
+    <string name="se_loc_fix_at">fix at %1$s</string>
+    <string name="se_loc_addr_wait">Street address not found yet (it needs the internet)</string>
+    <string name="se_loc_open">Open in Google Maps</string>
+    <string name="se_loc_copy">Copy location</string>
+    <string name="se_loc_map_failed">The map did not load. It needs the internet and an active Google Maps key. The location above is saved anyway.</string>
+    <string name="se_loc_no_map_app">No map app or browser on this phone</string>
+    <string name="se_note_title">Note</string>
+    <string name="se_note_none">No note yet. Tap Add note to write what you saw, for example: parked on the footpath.</string>
+    <string name="se_note_add">Add note</string>
+    <string name="se_note_edit">Edit note</string>
+    <string name="se_note_hint">Write a note about this plate</string>
+    <string name="se_note_dialog_t">Note on %1$s</string>
+    <string name="se_note_delete">Delete note</string>
+    <string name="se_note_saved">Note saved</string>
+    <string name="se_note_deleted">Note deleted</string>
+    <string name="se_g_cam_loc_t">Location</string>
+    <string name="se_g_cam_loc">The phone\'s location: its accuracy in metres once found (… = still looking). Each plate saved here gets this place next to its date and time. Tap it if it says Off.</string>
+    <string name="se_g_rd_place">Where the phone was when the camera read this plate: street address, coordinates and a map. Tap the map or Open in Google Maps to see it there.</string>
+    <string name="se_g_rd_note">Your own note on this plate, such as what the vehicle was doing. It is saved with the record, is in the CSV and the export page, and search finds it.</string>
+    <string name="se_card_place">LOCATION</string>
+    <string name="se_card_share_place">Location: %1$s, %2$s</string>
+    <string name="se_rec_search_hint_v2">Search a plate, note or place</string>
+    <string name="se_g_rec_search_v2">Type part of a plate number (Bangla or English letters), or a word from a note or a street address.</string>
+    <string name="se_ob_x1_v2">Read Bangladeshi number plates with your phone. Plates are read on this phone, with no internet.</string>
+    <string name="se_about_what_text_v2">Street Eye reads Bangladeshi number plates (Bangla script) with the phone camera, from a photo, or from a photo or video in the gallery. Each plate it reads is saved on the phone with the original picture, the plate picture, the plate number, the date and time, and (for plates from the camera, when location is allowed) the place. You can add your own note to any plate. You can share one plate as an image card, or export all plates as a CSV file with their pictures.\n\nPlates are read on this phone. The internet is used only to show a plate\'s place: the map on the plate page and its street address. For those, Google gets the coordinates of the place, never the pictures or plate numbers. Records stay on this phone unless you share or export them.</string>
+    <string name="se_man_t8">8. Location and notes</string>
+    <string name="se_man_x8">When you allow location, each plate from the camera (Live, the side photo, Take photo) is saved with the phone\'s place next to its date and time. The chip at the top of the camera shows the accuracy (±8 m), … while it looks, or Off (tap it). Open a plate to see the street address, the coordinates and a small map; Open in Google Maps shows it there. Under the place, Add note lets you write your own note on the plate. Search on Records finds notes and addresses too, and the export CSV and page have both.</string>
 </resources>

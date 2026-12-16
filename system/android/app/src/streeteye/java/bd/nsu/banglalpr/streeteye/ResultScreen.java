@@ -35,9 +35,17 @@ final class ResultScreen extends Screen implements Engine.Listener {
     private TextView summary;
     private LinearLayout plates;
 
+    /** Street Eye 1.2: where the phone was when the camera photo was taken (null = no place; gallery and shared pictures) */
+    private final Where.Fix fix;
+
     ResultScreen(StreetEyeActivity a, Uri uri, Bitmap given, String source, String fileName) {
+        this(a, uri, given, source, fileName, null);
+    }
+
+    ResultScreen(StreetEyeActivity a, Uri uri, Bitmap given, String source, String fileName, Where.Fix fix) {
         super(a);
         this.uri = uri; this.given = given; this.source = source; this.fileName = fileName == null ? source : fileName;
+        this.fix = fix;
     }
 
     @Override String guideKey() { return "result"; }
@@ -94,7 +102,7 @@ final class ResultScreen extends Screen implements Engine.Listener {
                     for (Pipeline.Plate p : r.plates) {
                         Bitmap crop = Engine.toBitmap(p.crop);
                         crops.add(crop);
-                        rows.add(st.add(p, crop, orig, source, fileName, r.night, ts));
+                        rows.add(st.add(p, crop, orig, source, fileName, r.night, ts, fix));
                     }
                 }
                 Bitmap shown = annotate(a, Ui.fit(bm, 1280), r.plates, w);

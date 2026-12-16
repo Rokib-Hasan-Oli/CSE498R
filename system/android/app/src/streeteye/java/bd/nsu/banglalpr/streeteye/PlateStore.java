@@ -25,6 +25,7 @@ import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.core.Pipeline;
 import bd.nsu.banglalpr.core.Vocab;
 
@@ -38,11 +39,25 @@ import bd.nsu.banglalpr.core.Vocab;
  * The folder is the app's external files folder (Android/data/bd.nsu.streeteye/files/StreetEye), which a PC sees
  * over USB. SQLite (streeteye.db) indexes the rows for the list and search; the CSV is rewritten after a delete or an
  * edit so both always match. Export = one zip with plates.csv + both picture folders (copied to Download/StreetEye).
+ *
+ * Street Eye 1.2 (16 Dec 2026, BuildConfig.LOCATION_NOTES; Street Eye Auto keeps the 1.1 columns): each camera plate
+ * also keeps the phone's place (latitude, longitude, accuracy, fix time, street address; {@link Where}) and every
+ * record can hold the user's own note. Both are in the CSV, the export page and the search.
  */
 final class PlateStore extends SQLiteOpenHelper {
-    static final String[] COLS = {"No", "Date", "Time", "Plate number (Bangla)", "Plate number (English)", "Status",
+    static final String[] COLS_1_1 = {"No", "Date", "Time", "Plate number (Bangla)", "Plate number (English)", "Status",
             "Source", "File name", "Plate image", "Original image", "Plate box in original (x1 y1 x2 y2)",
             "Night mode", "Edited by user", "Engine reading", "Engine", "Blurry", "Verified check"};
+    /** Street Eye 1.2: the place and the note, after the 1.1 columns (so old column numbers stay the same) */
+    static final String[] COLS_PLACE_NOTE = {"Latitude", "Longitude", "Location accuracy (m)", "Location time",
+            "Location address", "Google Maps link", "Note", "Note time"};
+    static final String[] COLS = BuildConfig.LOCATION_NOTES ? join(COLS_1_1, COLS_PLACE_NOTE) : COLS_1_1;
+
+    static String[] join(String[] a, String[] b) {
+        String[] out = java.util.Arrays.copyOf(a, a.length + b.length);
+        System.arraycopy(b, 0, out, a.length, b.length);
+        return out;
+    }
     static final String ENGINE = "BanglaLPR V5";
 
     static final class Row {
@@ -51,6 +66,14 @@ final class PlateStore extends SQLiteOpenHelper {
         boolean valid, night, edited, blurry;      // blurry: Live camera saved it from a blurry frame (9 Dec 2026)
         int checks;                                // Live camera: Verified check 1, 2 or 3 of this plate (10 Dec 2026), 0 = none
         float conf, detConf, x1, y1, x2, y2;
+        // Street Eye 1.2 (16 Dec 2026): the phone's place when the camera saved it (null = none), and the user's note
+        Double lat, lon;
+        float acc = -1;                            // metres, -1 = unknown
+        long locTs;                                // the location fix's own time
+        String address, note;
+        long noteTs;
+
+        boolean hasPlace() { return lat != null && lon != null; }
     }
 
     private static PlateStore instance;
@@ -61,9 +84,11 @@ final class PlateStore extends SQLiteOpenHelper {
 
     final File folder, csv;
     private volatile int changes;          // bumped on every write: screens reload when it moved
+    private final Context app;
 
     private PlateStore(Context c) {
-        super(c, "streeteye.db", null, 3);           // 2 (9 Dec 2026): blurry column; 3 (10 Dec): checks column
+        super(c, "streeteye.db", null, 4);           // 2 (9 Dec 2026): blurry column; 3 (10 Dec): checks column; 4 (16 Dec): place + note
+        app = c;
         // app-private storage (10 Dec 2026): other apps cannot read the plates, even on Android 9-10 with a storage
         // permission. Records from the first builds (external files folder) are moved in once.
         folder = new File(c.getFilesDir(), "StreetEye");
@@ -99,13 +124,18 @@ final class PlateStore extends SQLiteOpenHelper {
     @Override public void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE plates (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, text TEXT, norm TEXT, english TEXT, " +
                 "status TEXT, valid INTEGER, conf REAL, det_conf REAL, source TEXT, file_name TEXT, crop TEXT, original TEXT, " +
-                "x1 REAL, y1 REAL, x2 REAL, y2 REAL, night INTEGER DEFAULT 0, edited INTEGER DEFAULT 0, model_text TEXT, blurry INTEGER DEFAULT 0, checks INTEGER DEFAULT 0)");
+                "x1 REAL, y1 REAL, x2 REAL, y2 REAL, night INTEGER DEFAULT 0, edited INTEGER DEFAULT 0, model_text TEXT, blurry INTEGER DEFAULT 0, checks INTEGER DEFAULT 0, " +
+                "lat REAL, lon REAL, loc_acc REAL, loc_ts INTEGER, address TEXT, note TEXT, note_ts INTEGER)");
         db.execSQL("CREATE INDEX plates_norm ON plates(norm)");
     }
 
     @Override public void onUpgrade(SQLiteDatabase db, int o, int n) {
         if (o < 2) db.execSQL("ALTER TABLE plates ADD COLUMN blurry INTEGER DEFAULT 0");
         if (o < 3) db.execSQL("ALTER TABLE plates ADD COLUMN checks INTEGER DEFAULT 0");
+        if (o < 4) {                                  // Street Eye 1.2: older records keep no place and no note
+            for (String c : new String[]{"lat REAL", "lon REAL", "loc_acc REAL", "loc_ts INTEGER", "address TEXT", "note TEXT", "note_ts INTEGER"})
+                db.execSQL("ALTER TABLE plates ADD COLUMN " + c);
+        }
     }
 
     static String firstLine(File f) {
@@ -139,7 +169,12 @@ final class PlateStore extends SQLiteOpenHelper {
     }
 
     synchronized Row add(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts) {
-        return add(p, crop, original, source, fileName, night, ts, false, 0);
+        return add(p, crop, original, source, fileName, night, ts, false, 0, null);
+    }
+
+    /** Street Eye 1.2: a camera plate with the phone's place (fix null = no place) */
+    synchronized Row add(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts, Where.Fix fix) {
+        return add(p, crop, original, source, fileName, night, ts, false, 0, fix);
     }
 
     /** a plate could not be saved (database full or not writable): the screens show se_save_failed */
@@ -149,13 +184,28 @@ final class PlateStore extends SQLiteOpenHelper {
 
     /** blurry: Live camera saved this plate from a blurry frame; checks: its Verified check number in Live (0 = none) */
     synchronized Row add(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts,
-                         boolean blurry, int checks) {
-        try { return addRow(p, crop, original, source, fileName, night, ts, blurry, checks); }
+                         boolean blurry, int checks, Where.Fix fix) {
+        try { return addRow(p, crop, original, source, fileName, night, ts, blurry, checks, fix); }
         catch (android.database.SQLException e) { throw new SaveFailed(e); }
     }
 
+    /** the place columns of one fix (null = no place); the address is looked up later ({@link Where#addressLater}) */
+    private static void putPlace(ContentValues v, Where.Fix fix) {
+        if (fix == null) { for (String k : new String[]{"lat", "lon", "loc_acc", "loc_ts", "address"}) v.putNull(k); return; }
+        v.put("lat", fix.lat); v.put("lon", fix.lon); v.put("loc_acc", fix.acc); v.put("loc_ts", fix.time); v.putNull("address");
+    }
+
+    private static void setPlace(Row r, Where.Fix fix) {
+        if (fix == null) return;
+        r.lat = fix.lat; r.lon = fix.lon; r.acc = fix.acc; r.locTs = fix.time;
+    }
+
+    private void lookUpAddress(long id, Where.Fix fix) {
+        if (BuildConfig.LOCATION_NOTES && fix != null) Where.get(app).addressLater(id, fix.lat, fix.lon, null);
+    }
+
     private Row addRow(Pipeline.Plate p, Bitmap crop, String original, String source, String fileName, boolean night, long ts,
-                       boolean blurry, int checks) {
+                       boolean blurry, int checks, Where.Fix fix) {
         String norm = Vocab.normText(p.text);
         ContentValues v = new ContentValues();
         v.put("ts", ts); v.put("text", p.text); v.put("norm", norm); v.put("english", p.english); v.put("status", p.status);
@@ -163,6 +213,7 @@ final class PlateStore extends SQLiteOpenHelper {
         v.put("file_name", fileName); v.put("original", original); v.put("night", night ? 1 : 0);
         v.put("x1", p.x1); v.put("y1", p.y1); v.put("x2", p.x2); v.put("y2", p.y2); v.put("blurry", blurry ? 1 : 0);
         v.put("checks", checks);
+        if (BuildConfig.LOCATION_NOTES) putPlace(v, fix);
         SQLiteDatabase db = getWritableDatabase();
         long id = db.insertOrThrow("plates", null, v);
         String rel = null;
@@ -181,9 +232,11 @@ final class PlateStore extends SQLiteOpenHelper {
         r.id = id; r.ts = ts; r.text = p.text; r.english = p.english; r.status = p.status; r.valid = p.valid; r.conf = p.conf;
         r.detConf = p.detConf; r.source = source; r.fileName = fileName; r.crop = rel; r.original = original; r.night = night;
         r.x1 = p.x1; r.y1 = p.y1; r.x2 = p.x2; r.y2 = p.y2; r.blurry = blurry; r.checks = checks;
+        if (BuildConfig.LOCATION_NOTES) setPlace(r, fix);
         try (OutputStream o = new FileOutputStream(csv, true)) { o.write(csvLine(r, rel, original).getBytes(StandardCharsets.UTF_8)); }
         catch (Exception ignored) { }
         changes++;
+        lookUpAddress(id, fix);
         return r;
     }
 
@@ -207,6 +260,12 @@ final class PlateStore extends SQLiteOpenHelper {
      *  hold only the final record. A record the user edited or deleted in the meantime is left alone (null). */
     synchronized Row replace(long id, Pipeline.Plate p, Bitmap crop, String original, boolean night, long ts,
                              boolean blurry, int checks) {
+        return replace(id, p, crop, original, night, ts, blurry, checks, null);
+    }
+
+    /** Street Eye 1.2: the better reading also brings its own place (the user's note stays with the record) */
+    synchronized Row replace(long id, Pipeline.Plate p, Bitmap crop, String original, boolean night, long ts,
+                             boolean blurry, int checks, Where.Fix fix) {
         try {
             Row old = get(id);
             if (old == null || old.edited) return null;
@@ -216,6 +275,7 @@ final class PlateStore extends SQLiteOpenHelper {
             v.put("original", original); v.put("night", night ? 1 : 0);
             v.put("x1", p.x1); v.put("y1", p.y1); v.put("x2", p.x2); v.put("y2", p.y2);
             v.put("blurry", blurry ? 1 : 0); v.put("checks", checks);
+            if (BuildConfig.LOCATION_NOTES && fix != null) putPlace(v, fix);       // no new fix: the record keeps its place
             String rel = null;
             if (crop != null) {
                 rel = "plate_images/" + day(ts) + "/" + String.format(Locale.US, "%06d", id) + "_" + slug(p.english) + ".jpg";
@@ -232,8 +292,34 @@ final class PlateStore extends SQLiteOpenHelper {
                 file(old.original).delete();
             rewriteCsv();
             changes++;
+            lookUpAddress(id, fix);
             return get(id);
         } catch (android.database.SQLException e) { throw new SaveFailed(e); }
+    }
+
+    /** Street Eye 1.2: the street address found for a record's place (database only; the CSV is written by the caller
+     *  after a batch, {@link Where#addressLater}) */
+    synchronized void setAddress(long id, String address) {
+        ContentValues v = new ContentValues();
+        v.put("address", address);
+        getWritableDatabase().update("plates", v, "id = ? AND lat IS NOT NULL", new String[]{String.valueOf(id)});
+        changes++;
+    }
+
+    /** Street Eye 1.2: the user's note on a record (empty = no note); the CSV is written again */
+    static final int NOTE_MAX = 1000;
+
+    synchronized Row setNote(long id, String note) {
+        String n = note == null ? "" : note.trim();
+        if (n.length() > NOTE_MAX) n = n.substring(0, NOTE_MAX);
+        ContentValues v = new ContentValues();
+        if (n.isEmpty()) { v.putNull("note"); v.putNull("note_ts"); }
+        else { v.put("note", n); v.put("note_ts", System.currentTimeMillis()); }
+        try { getWritableDatabase().update("plates", v, "id = ?", new String[]{String.valueOf(id)}); }
+        catch (android.database.SQLException e) { throw new SaveFailed(e); }
+        rewriteCsv();
+        changes++;
+        return get(id);
     }
 
     synchronized void delete(long id) {
@@ -274,12 +360,14 @@ final class PlateStore extends SQLiteOpenHelper {
     List<Row> query(String q, int limit, String extra) {
         List<Row> out = new ArrayList<>();
         StringBuilder sql = new StringBuilder("SELECT id, ts, text, english, status, valid, conf, det_conf, source, file_name, crop, original, " +
-                "x1, y1, x2, y2, night, edited, model_text, blurry, checks FROM plates WHERE 1=1");
+                "x1, y1, x2, y2, night, edited, model_text, blurry, checks, lat, lon, loc_acc, loc_ts, address, note, note_ts FROM plates WHERE 1=1");
         List<String> args = new ArrayList<>();
         if (q != null && !q.trim().isEmpty()) {
-            sql.append(" AND (norm LIKE ? OR english LIKE ?)");
+            // Street Eye 1.2: a search also finds words in the user's notes and in the street address
+            sql.append(BuildConfig.LOCATION_NOTES ? " AND (norm LIKE ? OR english LIKE ? OR note LIKE ? OR address LIKE ?)" : " AND (norm LIKE ? OR english LIKE ?)");
             args.add("%" + Vocab.normText(q.trim()) + "%");
             args.add("%" + q.trim() + "%");
+            if (BuildConfig.LOCATION_NOTES) { args.add("%" + q.trim() + "%"); args.add("%" + q.trim() + "%"); }
         }
         if (extra != null) sql.append(" AND ").append(extra);
         sql.append(" ORDER BY id DESC");
@@ -293,6 +381,12 @@ final class PlateStore extends SQLiteOpenHelper {
                 r.x1 = c.getFloat(12); r.y1 = c.getFloat(13); r.x2 = c.getFloat(14); r.y2 = c.getFloat(15);
                 r.night = c.getInt(16) == 1; r.edited = c.getInt(17) == 1; r.modelText = c.getString(18); r.blurry = c.getInt(19) == 1;
                 r.checks = c.getInt(20);
+                if (!c.isNull(21) && !c.isNull(22)) {
+                    r.lat = c.getDouble(21); r.lon = c.getDouble(22);
+                    r.acc = c.isNull(23) ? -1f : c.getFloat(23); r.locTs = c.isNull(24) ? 0 : c.getLong(24);
+                    r.address = c.getString(25);
+                }
+                r.note = c.getString(26); r.noteTs = c.isNull(27) ? 0 : c.getLong(27);
                 out.add(r);
             }
         }
@@ -347,9 +441,20 @@ final class PlateStore extends SQLiteOpenHelper {
                 r.x2 > r.x1 ? String.format(Locale.US, "%.0f %.0f %.0f %.0f", r.x1, r.y1, r.x2, r.y2) : "",
                 r.night ? "on" : "off", r.edited ? "yes" : "", r.edited && r.modelText != null ? r.modelText : "", ENGINE, r.blurry ? "yes" : "",
                 r.checks > 0 ? r.checks + " of " + LiveChecks.MAX : ""};
+        if (BuildConfig.LOCATION_NOTES) v = join(v, placeNoteCells(r));
         StringBuilder b = new StringBuilder();
         for (int i = 0; i < v.length; i++) b.append(i == 0 ? "" : ",").append(q(v[i]));
         return b.append("\r\n").toString();
+    }
+
+    /** Street Eye 1.2: Latitude, Longitude, accuracy, location time, address, Google Maps link, note, note time */
+    static String[] placeNoteCells(Row r) {
+        SimpleDateFormat full = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+        boolean p = r.hasPlace();
+        return new String[]{p ? String.format(Locale.US, "%.6f", r.lat) : "", p ? String.format(Locale.US, "%.6f", r.lon) : "",
+                p && r.acc >= 0 ? String.format(Locale.US, "%.0f", r.acc) : "", p && r.locTs > 0 ? full.format(new Date(r.locTs)) : "",
+                p && r.address != null ? r.address : "", p ? Where.mapsUrl(r.lat, r.lon) : "",
+                r.note == null ? "" : r.note, r.note != null && r.noteTs > 0 ? full.format(new Date(r.noteTs)) : ""};
     }
 
     static String header() { return "﻿" + String.join(",", COLS) + "\r\n"; }     // BOM: Excel shows Bangla
@@ -426,11 +531,13 @@ final class PlateStore extends SQLiteOpenHelper {
          .append("img.full{width:240px;max-width:40vw;border-radius:8px;display:block}img.lp{width:180px;max-width:30vw;border-radius:6px;display:block;border:1px solid #DCE2ED}\n")
          .append(".text{font-size:20px;font-weight:700}.en{color:#5A6A86;font-size:13px;margin-top:2px}.none{color:#5A6A86;font-size:12px}\n")
          .append(".kind{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:99px;background:#EEF2F8;color:#12305E;font-size:12px;font-weight:600}\n")
+         .append(".place a{color:#1C4382;font-weight:600}.note{white-space:pre-wrap;max-width:260px}\n")
          .append("footer{color:#5A6A86;font-size:12px;text-align:center;padding:14px}\n</style>\n</head>\n<body>\n<header>\n<h1>Street Eye: saved plates</h1>\n<p>")
          .append(rows.size()).append(rows.size() == 1 ? " plate" : " plates").append(" &middot; exported ")
          .append(day.format(new Date(madeAt))).append(' ').append(time.format(new Date(madeAt)))
          .append(" &middot; the same rows as plates.csv</p>\n</header>\n<main>\n<table>\n")
-         .append("<thead><tr><th>No</th><th>Date</th><th>Time</th><th>Full image</th><th>LP image</th><th>LP text</th></tr></thead>\n<tbody>\n");
+         .append("<thead><tr><th>No</th><th>Date</th><th>Time</th><th>Full image</th><th>LP image</th><th>LP text</th>")
+         .append(BuildConfig.LOCATION_NOTES ? "<th>Location</th><th>Note</th>" : "").append("</tr></thead>\n<tbody>\n");
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
             Date d = new Date(r.ts);
@@ -439,10 +546,29 @@ final class PlateStore extends SQLiteOpenHelper {
             b.append("</td><td>");
             imgCell(b, crops.get(i), "lp", "Plate picture");
             b.append("</td><td><div class=\"text\">").append(esc(r.text)).append("</div><div class=\"en\">").append(esc(r.english))
-             .append("</div><div class=\"kind\">").append(esc(kindWord(r))).append("</div></td></tr>\n");
+             .append("</div><div class=\"kind\">").append(esc(kindWord(r))).append("</div></td>");
+            if (BuildConfig.LOCATION_NOTES) placeNoteCells(b, r);
+            b.append("</tr>\n");
         }
         return b.append("</tbody>\n</table>\n</main>\n<footer>Street Eye &middot; Student research prototype (NSU CSE498R) &middot; ")
                 .append("Readings can be wrong: check important plates by eye.</footer>\n</body>\n</html>\n").toString();
+    }
+
+    /** Street Eye 1.2, export page: the place (address, coordinates as a Google Maps link, accuracy) and the note.
+     *  The link is the only web address on the page; it opens only when the reader taps it. */
+    static void placeNoteCells(StringBuilder b, Row r) {
+        b.append("<td class=\"place\">");
+        if (!r.hasPlace()) b.append("<span class=\"none\">no location</span>");
+        else {
+            if (r.address != null) b.append(esc(r.address)).append("<br>");
+            b.append("<a href=\"").append(esc(Where.mapsUrl(r.lat, r.lon))).append("\" target=\"_blank\" rel=\"noopener\">")
+             .append(esc(Where.coords(r.lat, r.lon))).append("</a>");
+            if (r.acc >= 0) b.append("<div class=\"en\">").append(esc(String.format(Locale.US, "about %.0f m", r.acc))).append("</div>");
+        }
+        b.append("</td><td>");
+        if (r.note == null) b.append("<span class=\"none\">&ndash;</span>");
+        else b.append("<div class=\"note\">").append(esc(r.note)).append("</div>");
+        b.append("</td>");
     }
 
     /** the reading's kind in English: status, Live Verified check, blurry (export page) */

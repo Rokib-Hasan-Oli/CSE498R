@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 
 /** Records: every saved plate (newest first), search, Export (CSV + pictures) and Delete all. */
@@ -50,6 +51,7 @@ final class RecordsScreen extends Screen {
             @Override public void afterTextChanged(Editable e) { root.removeCallbacks(doSearch); root.postDelayed(doSearch, 250); }
         });
         find(R.id.rec_export).setOnClickListener(v -> askExport());
+        if (BuildConfig.LOCATION_NOTES) search.setHint(R.string.se_rec_search_hint_v2);
         find(R.id.rec_info).setOnClickListener(v -> a.showGuide(this));
         return root;
     }
@@ -88,6 +90,41 @@ final class RecordsScreen extends Screen {
                 + (r.blurry ? "  ·  " + c.getString(R.string.se_cam_blurry) : ""));
         v.findViewById(R.id.ri_dot).setBackground(Ui.round(v.getContext(), Ui.statusColor(v.getContext(), r.status), 99));
         Ui.loadInto(v.findViewById(R.id.ri_crop), st.file(r.crop), 320);
+        TextView extra = v.findViewById(R.id.ri_extra);
+        if (extra != null) {
+            CharSequence x = BuildConfig.LOCATION_NOTES ? extraLine(c, r) : null;
+            extra.setVisibility(x == null ? View.GONE : View.VISIBLE);
+            extra.setText(x);
+        }
+    }
+
+    /** Street Eye 1.2: "(pin) street address  (page) note" for a list row, null when the record has neither */
+    static CharSequence extraLine(android.content.Context c, PlateStore.Row r) {
+        boolean note = r.note != null && !r.note.isEmpty();
+        if (!r.hasPlace() && !note) return null;
+        android.text.SpannableStringBuilder b = new android.text.SpannableStringBuilder();
+        if (r.hasPlace()) {
+            icon(c, b, R.drawable.ic_place_small);
+            b.append(r.address != null ? r.address : Where.coords(r.lat, r.lon));
+        }
+        if (note) {
+            if (b.length() > 0) b.append("    ");
+            icon(c, b, R.drawable.ic_note_small);
+            b.append(r.note.replace('\n', ' '));
+        }
+        return b;
+    }
+
+    private static void icon(android.content.Context c, android.text.SpannableStringBuilder b, int res) {
+        android.graphics.drawable.Drawable d = c.getDrawable(res);
+        if (d == null) return;
+        d = d.mutate();
+        d.setTint(c.getColor(R.color.se_navy_800));
+        int s = Ui.dp(c, 13);
+        d.setBounds(0, 0, s, s);
+        int at = b.length();
+        b.append("\u00A0\u00A0");
+        b.setSpan(new android.text.style.ImageSpan(d, android.text.style.ImageSpan.ALIGN_BOTTOM), at, at + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
     }
 
     private final class Adapter extends BaseAdapter {
@@ -150,7 +187,7 @@ final class RecordsScreen extends Screen {
     @Override List<CoachMarks.Step> guide() {
         List<CoachMarks.Step> s = new ArrayList<>();
         s.add(step(find(R.id.rec_search_box), R.drawable.ic_search, str(R.string.se_g_rec_search_t),
-                str(R.string.se_g_rec_search)));
+                str(BuildConfig.LOCATION_NOTES ? R.string.se_g_rec_search_v2 : R.string.se_g_rec_search)));
         s.add(step(find(R.id.rec_export), R.drawable.ic_csv, str(R.string.se_rec_export_t),
                 str(R.string.se_g_rec_export)));
         View first = list.getChildCount() > 0 && !rows.isEmpty() ? list.getChildAt(0) : null;

@@ -20,15 +20,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 
-/** One saved plate: original picture (plate marked), plate picture, number, facts; Share, image card, copy, edit, delete. */
+/** One saved plate: original picture (plate marked), plate picture, number, facts; Share, image card, copy, edit, delete.
+ *  Street Eye 1.2 (BuildConfig.LOCATION_NOTES, 16 Dec 2026): the place card (street address, coordinates, accuracy,
+ *  a small Google map, Open in Google Maps, Copy) and the note card (the user's own note: add, edit, delete). */
 final class RecordScreen extends Screen {
     private final long id;
     private PlateStore.Row row;
     private ImageView original, crop;
     private TextView text, en, status, edited, titleView;
     private LinearLayout facts;
+    private PlaceMap map;                       // Street Eye 1.2: the map of the record's place (null = none)
+    private boolean addressAsked;
 
     RecordScreen(StreetEyeActivity a, long id) { super(a); this.id = id; }
 
@@ -46,10 +51,30 @@ final class RecordScreen extends Screen {
         find(R.id.rd_copy).setOnClickListener(v -> { if (row != null) Ui.copy(a, row.text); });
         find(R.id.rd_edit).setOnClickListener(v -> edit());
         find(R.id.rd_delete).setOnClickListener(v -> delete());
+        if (BuildConfig.LOCATION_NOTES) {
+            find(R.id.rd_place_card).setVisibility(View.VISIBLE);
+            find(R.id.rd_note_card).setVisibility(View.VISIBLE);
+            find(R.id.rd_place_open).setOnClickListener(v -> openPlace());
+            find(R.id.rd_place_copy).setOnClickListener(v -> {
+                PlateStore.Row r = row;
+                if (r != null && r.hasPlace()) Ui.copy(a, (r.address != null ? r.address + "\n" : "") + Where.coords(r.lat, r.lon) + "\n" + Where.mapsUrl(r.lat, r.lon));
+            });
+            find(R.id.rd_note_btn).setOnClickListener(v -> editNote());
+            find(R.id.rd_note_text).setOnClickListener(v -> { if (row != null && row.note == null) editNote(); });
+        }
         return root;
     }
 
-    @Override void onShow() { load(); }
+    @Override void onShow() {
+        load();
+        if (map != null) map.resume();
+    }
+
+    @Override void onHide() { if (map != null) map.pause(); }
+
+    @Override void onDestroy() {
+        if (map != null) { map.destroy(); map = null; }
+    }
 
     private void load() {
         PlateStore st = PlateStore.get(a);
@@ -106,7 +131,134 @@ final class RecordScreen extends Screen {
         if (r.night) fact(str(R.string.se_rd_reading), str(R.string.se_rd_night));
         if (r.edited && r.modelText != null) fact(str(R.string.se_rd_engine_read), r.modelText);
         fact(str(R.string.se_plate_picture), r.crop == null ? "–" : r.crop);
+        if (BuildConfig.LOCATION_NOTES) { bindPlace(r); bindNote(r); }
         root.post(() -> a.autoGuide(this));
+    }
+
+    // ------------------------------------------------------------------------------------------ place (1.2)
+    private void bindPlace(PlateStore.Row r) {
+        TextView addr = find(R.id.rd_place_addr), coords = find(R.id.rd_place_coords), acc = find(R.id.rd_place_acc);
+        FrameLayout box = find(R.id.rd_map_box);
+        View msg = find(R.id.rd_map_msg), btns = find(R.id.rd_place_btns);
+        if (!r.hasPlace()) {
+            boolean media = "gallery".equals(r.source) || "video".equals(r.source) || "shared".equals(r.source);
+            acc.setVisibility(View.GONE);
+            addr.setText(R.string.se_loc_none);
+            addr.setTextColor(a.getColor(R.color.se_ink));
+            coords.setText(media ? R.string.se_loc_none_media : R.string.se_loc_none_camera);
+            coords.setTypeface(android.graphics.Typeface.DEFAULT);
+            box.setVisibility(View.GONE); msg.setVisibility(View.GONE); btns.setVisibility(View.GONE);
+            if (map != null) { map.destroy(); map = null; }
+            return;
+        }
+        String accText = r.acc >= 0 ? str(R.string.se_loc_acc, Ui.num(Math.max(1, Math.round(r.acc)))) : null;
+        if (r.locTs > 0 && Math.abs(r.ts - r.locTs) > 10_000) {           // the fix is older than the picture
+            String at = str(R.string.se_loc_fix_at, Ui.time(r.locTs));
+            accText = accText == null ? at : accText + " · " + at;
+        }
+        acc.setVisibility(accText == null ? View.GONE : View.VISIBLE);
+        acc.setText(accText);
+        acc.setBackground(Ui.round(a, a.getColor(R.color.se_navy_100), 99));
+        addr.setText(r.address != null ? r.address : str(R.string.se_loc_addr_wait));
+        addr.setTextColor(a.getColor(r.address != null ? R.color.se_ink : R.color.se_muted));
+        coords.setText(Where.coords(r.lat, r.lon));
+        coords.setTypeface(android.graphics.Typeface.MONOSPACE);
+        btns.setVisibility(View.VISIBLE);
+        if (r.address == null && !addressAsked) {          // saved offline: ask again now (needs the internet)
+            addressAsked = true;
+            Where.get(a).addressLater(r.id, r.lat, r.lon, this::reloadPlace);
+        }
+        if (!PlaceMap.available(a)) { box.setVisibility(View.GONE); msg.setVisibility(View.GONE); return; }
+        if (map != null && map.lat == r.lat && map.lon == r.lon) return;
+        if (map != null) map.destroy();
+        box.setVisibility(View.VISIBLE);
+        msg.setVisibility(View.GONE);
+        try {
+            map = new PlaceMap(a, box, r.lat, r.lon, r.text, this::openPlace, () -> { if (map != null && visible) msg.setVisibility(View.VISIBLE); });
+        } catch (Throwable e) {                             // Play services too old or missing parts: no map, the rest stays
+            android.util.Log.w("StreetEye", "map");
+            map = null;
+            box.setVisibility(View.GONE);
+        }
+    }
+
+    /** the address came in: show it (the pictures are not loaded again) */
+    private void reloadPlace() {
+        if (!visible) return;
+        Engine.get().io.execute(() -> {
+            PlateStore.Row r = PlateStore.get(a).get(id);
+            if (r != null) root.post(() -> { row = r; bindPlace(r); });
+        });
+    }
+
+    private void openPlace() {
+        PlateStore.Row r = row;
+        if (r != null && r.hasPlace()) openMap(a, r.lat, r.lon, r.text);
+    }
+
+    /** the place in the phone's map app (Google Maps when installed), else in the browser */
+    static void openMap(android.content.Context c, double lat, double lon, String label) {
+        String q = String.format(Locale.US, "%.6f,%.6f", lat, lon) + (label == null || label.isEmpty() ? "" : "(" + label + ")");
+        try {
+            c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("geo:0,0?q=" + android.net.Uri.encode(q))));
+        } catch (android.content.ActivityNotFoundException e) {
+            try { c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Where.mapsUrl(lat, lon)))); }
+            catch (android.content.ActivityNotFoundException e2) { Ui.toast(c, c.getString(R.string.se_loc_no_map_app)); }
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------ note (1.2)
+    private void bindNote(PlateStore.Row r) {
+        TextView t = find(R.id.rd_note_text), when = find(R.id.rd_note_when);
+        android.widget.Button b = find(R.id.rd_note_btn);
+        boolean has = r.note != null && !r.note.isEmpty();
+        t.setText(has ? r.note : str(R.string.se_note_none));
+        t.setTextColor(a.getColor(has ? R.color.se_ink : R.color.se_muted));
+        when.setText(has && r.noteTs > 0 ? Ui.dateTime(r.noteTs) : "");
+        b.setText(has ? R.string.se_note_edit : R.string.se_note_add);
+    }
+
+    private void editNote() {
+        PlateStore.Row r = row;
+        if (r == null) return;
+        boolean has = r.note != null && !r.note.isEmpty();
+        EditText in = new EditText(a);
+        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        in.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(PlateStore.NOTE_MAX)});
+        in.setMinLines(3);
+        in.setMaxLines(8);
+        in.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        in.setHint(R.string.se_note_hint);
+        if (has) { in.setText(r.note); in.setSelection(in.getText().length()); }
+        FrameLayout box = new FrameLayout(a);
+        int p = Ui.dp(a, 20);
+        box.setPadding(p, Ui.dp(a, 8), p, 0);
+        box.addView(in);
+        AlertDialog.Builder b = new AlertDialog.Builder(a)
+                .setTitle(str(R.string.se_note_dialog_t, r.text == null || r.text.isEmpty() ? str(R.string.se_could_not_read) : r.text))
+                .setView(box)
+                .setPositiveButton(R.string.se_save, (d, w) -> saveNote(r.id, in.getText().toString()))
+                .setNegativeButton(R.string.se_cancel, null);
+        if (has) b.setNeutralButton(R.string.se_note_delete, (d, w) -> saveNote(r.id, ""));
+        AlertDialog d = b.create();
+        if (d.getWindow() != null) d.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        d.show();
+        in.requestFocus();
+    }
+
+    private void saveNote(long rid, String note) {
+        boolean empty = note.trim().isEmpty();
+        Engine.get().io.execute(() -> {
+            try {
+                PlateStore.Row r = PlateStore.get(a).setNote(rid, note);
+                root.post(() -> {
+                    if (r == null) return;
+                    row = r;
+                    bindNote(r);
+                    Ui.toast(a, str(empty ? R.string.se_note_deleted : R.string.se_note_saved));
+                });
+            } catch (Throwable e) { root.post(() -> Ui.toast(a, Ui.err(e))); }
+        });
     }
 
     private void fact(String k, String v) {
@@ -191,6 +343,10 @@ final class RecordScreen extends Screen {
         s.add(step(find(R.id.rd_share), R.drawable.ic_share, str(R.string.se_share), str(R.string.se_g_rd_share)));
         s.add(step(find(R.id.rd_card), R.drawable.ic_card, str(R.string.se_rd_save_card), str(R.string.se_g_rd_card)));
         s.add(step(find(R.id.rd_edit), R.drawable.ic_edit, str(R.string.se_rd_edit), str(R.string.se_g_rd_edit)));
+        if (BuildConfig.LOCATION_NOTES) {
+            s.add(step(find(R.id.rd_place_card), R.drawable.ic_place, str(R.string.se_loc_title), str(R.string.se_g_rd_place)));
+            s.add(step(find(R.id.rd_note_card), R.drawable.ic_note, str(R.string.se_note_title), str(R.string.se_g_rd_note)));
+        }
         return s;
     }
 }

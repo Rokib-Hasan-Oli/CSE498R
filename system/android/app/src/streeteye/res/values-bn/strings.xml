@@ -368,4 +368,53 @@
     <string name="se_card_source">উৎস</string>
     <string name="se_card_footer">Street Eye (BanglaLPR V5 ইঞ্জিন) দিয়ে ফোনে পড়া। পড়া ভুল হতে পারে।</string>
     <string name="se_card_share_text">প্লেট %1$s (%2$s), %3$s, %4$s। Street Eye দিয়ে পড়া, শিক্ষার্থীদের গবেষণা প্রোটোটাইপ (NSU CSE498R)।</string>
+
+    <!-- Street Eye 1.2 (16 Dec 2026): প্রতিটি ক্যামেরা প্লেটের সাথে অবস্থান, রেকর্ড পাতায় ম্যাপ, ব্যবহারকারীর নোট -->
+    <string name="se_loc_chip_off">বন্ধ</string>
+    <string name="se_loc_chip_wait">…</string>
+    <string name="se_loc_chip_on">চালু</string>
+    <string name="se_loc_chip_acc">±%1$s মি.</string>
+    <string name="se_loc_chip_desc">প্রতিটি প্লেটের সাথে অবস্থান সংরক্ষণ হয়</string>
+    <string name="se_loc_ask_t">প্রতিটি প্লেটের সাথে জায়গা সংরক্ষণ করবেন?</string>
+    <string name="se_loc_ask_msg">ক্যামেরা যে প্লেট পড়ে, তার তারিখ ও সময়ের পাশে Street Eye ফোনের অবস্থানও সংরক্ষণ করতে পারে। এটি রেকর্ডের সাথে এই ফোনেই থাকে, আর এক্সপোর্ট করলে CSV-তে থাকে।\n\nপরের পর্দায় অবস্থানের অনুমতি দিন। অনুমতি না দিলে প্লেট জায়গা ছাড়াই সংরক্ষণ হবে।</string>
+    <string name="se_loc_allow">অনুমতি দিন</string>
+    <string name="se_loc_not_now">এখন না</string>
+    <string name="se_loc_denied_msg">Street Eye-এর অবস্থানের অনুমতি নেই। Android সেটিংস &gt; Apps &gt; Street Eye &gt; Permissions &gt; Location-এ চালু করুন। অনুমতি না থাকলে প্লেট জায়গা ছাড়াই সংরক্ষণ হয়।</string>
+    <string name="se_loc_open_settings">সেটিংস খুলুন</string>
+    <string name="se_loc_off_t">এই ফোনে অবস্থান (লোকেশন) বন্ধ</string>
+    <string name="se_loc_off_msg">প্রতিটি প্লেটের সাথে জায়গা সংরক্ষণ করতে ফোনের সেটিংসে লোকেশন (GPS) চালু করুন।</string>
+    <string name="se_loc_wait_toast">অবস্থান খোঁজা হচ্ছে… পাওয়ার আগে সংরক্ষিত প্লেটে জায়গা থাকবে না।</string>
+    <string name="se_loc_on_toast">অবস্থান চালু: প্রতিটি প্লেটের সাথে সংরক্ষণ হচ্ছে (প্রায় %1$s মি.)</string>
+    <string name="se_loc_title">অবস্থান</string>
+    <string name="se_loc_none">কোনো অবস্থান সংরক্ষণ হয়নি</string>
+    <string name="se_loc_none_camera">এই প্লেট সংরক্ষণের সময় লোকেশন বন্ধ ছিল বা তখনো পাওয়া যায়নি, অথবা এটি ১.২ সংস্করণের আগে সংরক্ষিত।</string>
+    <string name="se_loc_none_media">গ্যালারির বা অ্যাপে শেয়ার করা ছবি ও ভিডিওর অবস্থান থাকে না: ফোন এখন যেখানে আছে, ছবি সেখানে তোলা হয়নি।</string>
+    <string name="se_loc_acc">প্রায় %1$s মি.</string>
+    <string name="se_loc_fix_at">অবস্থান %1$s-এর</string>
+    <string name="se_loc_addr_wait">রাস্তার ঠিকানা এখনো পাওয়া যায়নি (ইন্টারনেট লাগে)</string>
+    <string name="se_loc_open">Google Maps-এ খুলুন</string>
+    <string name="se_loc_copy">অবস্থান কপি</string>
+    <string name="se_loc_map_failed">ম্যাপ লোড হয়নি। এর জন্য ইন্টারনেট আর সক্রিয় Google Maps কী লাগে। উপরের অবস্থান তবুও সংরক্ষিত আছে।</string>
+    <string name="se_loc_no_map_app">এই ফোনে কোনো ম্যাপ অ্যাপ বা ব্রাউজার নেই</string>
+    <string name="se_note_title">নোট</string>
+    <string name="se_note_none">এখনো কোনো নোট নেই। যা দেখেছেন লিখতে “নোট যোগ করুন” চাপুন, যেমন: ফুটপাতে পার্ক করা।</string>
+    <string name="se_note_add">নোট যোগ করুন</string>
+    <string name="se_note_edit">নোট বদলান</string>
+    <string name="se_note_hint">এই প্লেট নিয়ে একটি নোট লিখুন</string>
+    <string name="se_note_dialog_t">%1$s-এর নোট</string>
+    <string name="se_note_delete">নোট মুছুন</string>
+    <string name="se_note_saved">নোট সংরক্ষণ হয়েছে</string>
+    <string name="se_note_deleted">নোট মুছে ফেলা হয়েছে</string>
+    <string name="se_g_cam_loc_t">অবস্থান</string>
+    <string name="se_g_cam_loc">ফোনের অবস্থান: পাওয়া গেলে কত মিটার নির্ভুল তা দেখায় (… = এখনো খুঁজছে)। এখানে সংরক্ষিত প্রতিটি প্লেট তারিখ ও সময়ের পাশে এই জায়গা পায়। “বন্ধ” দেখালে এখানে চাপুন।</string>
+    <string name="se_g_rd_place">ক্যামেরা এই প্লেট পড়ার সময় ফোন কোথায় ছিল: রাস্তার ঠিকানা, স্থানাঙ্ক আর একটি ম্যাপ। সেখানে দেখতে ম্যাপে বা “Google Maps-এ খুলুন”-এ চাপুন।</string>
+    <string name="se_g_rd_note">এই প্লেট নিয়ে আপনার নিজের নোট, যেমন গাড়িটি কী করছিল। এটি রেকর্ডের সাথে সংরক্ষণ হয়, CSV ও এক্সপোর্ট পাতায় থাকে, আর খুঁজলে পাওয়া যায়।</string>
+    <string name="se_card_place">অবস্থান</string>
+    <string name="se_card_share_place">অবস্থান: %1$s, %2$s</string>
+    <string name="se_rec_search_hint_v2">প্লেট, নোট বা জায়গা খুঁজুন</string>
+    <string name="se_g_rec_search_v2">প্লেট নম্বরের কিছু অংশ (বাংলা বা ইংরেজি অক্ষরে), অথবা নোট বা রাস্তার ঠিকানার কোনো শব্দ লিখুন।</string>
+    <string name="se_ob_x1_v2">ফোন দিয়ে বাংলাদেশের নম্বর প্লেট পড়ুন। প্লেট এই ফোনেই পড়া হয়, ইন্টারনেট লাগে না।</string>
+    <string name="se_about_what_text_v2">Street Eye ফোনের ক্যামেরা, তোলা ছবি, অথবা গ্যালারির ছবি বা ভিডিও থেকে বাংলাদেশের নম্বর প্লেট (বাংলা লেখা) পড়ে। পড়া প্রতিটি প্লেট ফোনে সংরক্ষণ হয়, সাথে থাকে মূল ছবি, প্লেটের ছবি, প্লেট নম্বর, তারিখ ও সময়, আর (ক্যামেরার প্লেটে, অবস্থানের অনুমতি থাকলে) জায়গা। যেকোনো প্লেটে নিজের নোট যোগ করতে পারেন। একটি প্লেট ইমেজ কার্ড হিসেবে শেয়ার করতে পারেন, অথবা সব প্লেট ছবিসহ CSV ফাইলে এক্সপোর্ট করতে পারেন।\n\nপ্লেট এই ফোনেই পড়া হয়। ইন্টারনেট শুধু প্লেটের জায়গা দেখাতে লাগে: প্লেটের পাতায় ম্যাপ আর রাস্তার ঠিকানা। এর জন্য Google শুধু জায়গার স্থানাঙ্ক পায়, ছবি বা প্লেট নম্বর কখনো নয়। আপনি শেয়ার বা এক্সপোর্ট না করলে রেকর্ড এই ফোনেই থাকে।</string>
+    <string name="se_man_t8">৮. অবস্থান ও নোট</string>
+    <string name="se_man_x8">অবস্থানের অনুমতি দিলে ক্যামেরার প্রতিটি প্লেট (লাইভ, পাশের ছবি, ছবি তুলুন) তারিখ ও সময়ের পাশে ফোনের জায়গাসহ সংরক্ষণ হয়। ক্যামেরার উপরের চিপটি নির্ভুলতা (±৮ মি.), খোঁজার সময় …, অথবা “বন্ধ” দেখায় (চাপুন)। কোনো প্লেট খুললে রাস্তার ঠিকানা, স্থানাঙ্ক আর একটি ছোট ম্যাপ দেখবেন; “Google Maps-এ খুলুন” সেখানে দেখায়। জায়গার নিচে “নোট যোগ করুন” দিয়ে প্লেটে নিজের নোট লিখতে পারেন। রেকর্ডস-এর খোঁজে নোট ও ঠিকানাও পাওয়া যায়, আর এক্সপোর্টের CSV ও পাতায় দুটোই থাকে।</string>
 </resources>
