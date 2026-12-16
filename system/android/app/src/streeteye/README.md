@@ -3,7 +3,9 @@
 Street Eye is the `streeteye` flavour of this Android project (9 Dec 2026, updated 10 Dec; **version 1.1 on 11 Dec**:
 a new logo and three Live camera changes, see [11 Dec 2026](#11-dec-2026-street-eye-11-one-record-per-plate-per-20-s-moving-cars-full-size-live-frames-new-logo);
 **version 1.2 on 16 Dec**: each camera plate saves the phone's place, and the user can add a note to a record, see
-[16 Dec 2026](#16-dec-2026-street-eye-12-place-and-note)). It uses the **V5 reading engine and
+[16 Dec 2026](#16-dec-2026-street-eye-12-place-and-note); **version 1.3 the same afternoon**: an online trial switch
+that the development team controls from a web dashboard, and one Live record per plate per 45 s, see
+[Street Eye 1.3](#16-dec-2026-afternoon-street-eye-13-online-trial-control)). It uses the **V5 reading engine and
 the V5 models** behind a new navy and gold interface that has only the features listed here. Photos, gallery pictures
 and videos are read exactly as in V5. Live camera frames are read with a faster setting (see
 [Live camera: speed and blurry plates](#live-camera-speed-and-blurry-plates)). It was first built as "Street Eye BD"
@@ -14,7 +16,7 @@ the **auto photo** in Live (a full photo is taken by itself when Live sees a pla
 [Street Eye Auto](#10-dec-2026-1615-street-eye-auto-auto-photo)). It has its own name, icon (the logo with a gold
 AUTO badge), package `bd.nsu.streeteye.auto`, records and phone folders, and installs next to Street Eye. Street Eye
 itself has no auto photo. **The 11 Dec and 16 Dec changes are in Street Eye only** (user: "update only StreetEye app not
-StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with no place, no note and no internet.
+StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with no place, no note, no trial check and no internet.
 
 > **Student research prototype (NSU CSE498R).** This line is shown on the splash, the first welcome page, Home,
 > About, every image card and the share text.
@@ -26,11 +28,11 @@ StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with
 
 | | |
 |---|---|
-| APK | `apk/StreetEye.apk`: **172.8 MB** (172,832,402 bytes = 164.8 MiB, built 16 Dec 2026, 09:11; 1.2). For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.1 build of 11 Dec (172.3 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
+| APK | `apk/StreetEye.apk`: **176.6 MB** (176,637,333 bytes = 168.5 MiB, built 16 Dec 2026, 14:19; 1.3, the Firebase libraries add 3.8 MB). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.6 MB. For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.2 build of 16 Dec 09:11 (172.8 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
 | Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Camera and vibrate only. **Not changed on 11 or 16 Dec** (not rebuilt) |
-| Package | `bd.nsu.streeteye`, version **1.2** (V5 engine), versionCode 3, so it installs over the 1.0 / 1.1 builds and keeps their records (the database moves to version 4 with empty place and note columns). It installs next to BanglaLPR V1-V5 |
+| Package | `bd.nsu.streeteye`, version **1.3** (V5 engine), versionCode 4, so it installs over the 1.0-1.2 builds and keeps their records (1.2: the database moves to version 4 with empty place and note columns; 1.3: to version 5, with a record id, capture time, device id and sync state filled in for old records). It installs next to BanglaLPR V1-V5 |
 | Phones | Android 7.0 or newer, ARM 64-bit or 32-bit. Home, Records and About stay upright; the camera, photo result and video pages also turn to landscape |
-| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used **only for the small Google map** on a record page: it sends the record's latitude and longitude to Google. Plate texts, pictures, notes and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (checks 1, 11, 14 and 16 changed on 16 Dec) |
+| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used for the small Google map on a record page (it sends the record's latitude and longitude to Google) and, **since 1.3**, for the trial check, which sends only the device status (ANDROID_ID, model, app version, check times). The Firebase libraries add `READ_GSERVICES` (no prompt). Plate texts, pictures, notes and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (1.2: checks 1, 11, 14 and 16; 1.3: checks 1, 10, 11, 14 and 17) |
 | Engine | `Pipeline("v5")` + `enableDarkZoom("v5_det60_v8n_576_s1.onnx", 576, 0.5, 60)`, the same as the V5 app. Live camera frames skip the night vote and the retry detector (below) |
 | Languages | English (the default) and Bangla (বাংলা). Switch on the welcome pages or in About; the choice is kept |
 
@@ -180,6 +182,135 @@ Live rules 3 of 10 plates were saved within 20 s (after 9.0-14.7 s); with the ne
   plate picture, and its original picture if no other plate uses it) is deleted and the new one is saved; the Live
   card says *replaced the blurry one*;
 - a blurry plate is not saved again within 30 s of any save of the same number.
+
+## 16 Dec 2026 (afternoon): Street Eye 1.3 (online trial control)
+
+The team's request (16 Dec): a trial switch that the development team controls online from a simple web dashboard, on
+the Firebase free plan (Spark: Authentication + Firestore), and one Live record per plate per 45 s. **Street Eye
+only.** The rule the app keeps:
+
+> **Only device status goes online (ANDROID_ID, model, app version, times). Plates, photos and GPS stay on the phone.**
+
+The server side (the Firestore security rules, the dashboard for Vercel, their tests and the setup steps) is in its own
+repository, **Street_Eye_Trial_Control** (`D:\Github\Street_Eye_Trial_Control`). This section is the app side.
+
+**What did not change.** No model file; no reading step, threshold, grade or Verified check; no screen; no CSV or
+`results.html` column; nothing in V1-V5 or Street Eye Auto. The engine read the same 87 pictures (every 11th val photo
+and the 5 USB camera test plates, by day, at night and as a Live frame) before and after the changes
+(`desktop-test/detect_before_1_3.txt`, `detect_after_1_3.txt`, made by `src/streeteye/DetectBaseline.java`): **the two
+files are identical**, byte for byte (527 lines), and a third run on the final code matched too.
+
+Existing files changed, each with the smallest hook (their 1.2 copies are in `D:\498R\StreetEyeBD\work\pre_1_3`):
+
+| File | Why |
+|---|---|
+| `app/build.gradle` | version 1.3; the `streeteyeOnline` / `streeteyeOffline` source sets; Firebase, Security Crypto and Guava for Street Eye only; the `r8` and `emutest` build types (Street Eye only); the three Firebase settings read from `local.properties` |
+| `StreetEyeApp.java` | one call: start the trial check (`Online.start`) |
+| `StreetEyeActivity.java` | four one-line hooks: `Online.attach` (the lock page appears when a check locks the app), `Online.afterStart` (the lock page instead of Home at start), and `Online.blocked` before a page that reads plates opens and before the gallery picker |
+| `LiveBest.java`, `CameraScreen.java` | the 45 s rule: the window, the normalized key and the confidence step (two `offer` calls get the confidence) |
+| `PlateStore.java` | database version 5: `SyncColumns` calls on create, upgrade and insert, and when a better Live reading replaces a record (it keeps its uuid) |
+| `src/streeteye/location/AndroidManifest.xml` | removes Firebase Authentication's two exported sign-in redirect activities (not needed for anonymous sign-in) |
+| `res/values/strings.xml`, `res/values-bn/strings.xml` | the Live camera texts (the rule line, the page guide, the Home guide and the About manual) say 45 s instead of 20 s, and the Live card's *"…, sharper picture"* now says *"…, better reading"*, because a reading can now win on confidence, not only on sharpness. These texts show in Street Eye only |
+
+**1. The trial check** (`src/streeteyeOnline/`: `Online`, `TrialFlow`, `TrialRules`, `TrialState`, `TrialStore`,
+`TrialPacer`, `FirestoreServer`, `LockScreen`).
+- No login screen and no key. The app signs in to Firebase **anonymously**; that user id is the phone's document id
+  (`devices/{uid}`). Firebase is set up in code with `FirebaseOptions` (no `google-services.json`), as its own named app.
+- **When:** at start, every 60 minutes while the app is open, when the network comes back (not sooner than 30 s after
+  the last check) and on *Check again*. The app works fully offline, with no limit: only a check that the server
+  answers can change anything.
+- **One check:** read the admin's settings (`config/app`), then this phone's document. A known phone reports in
+  (`last_seen` = the server's time, with its model and app version). A new phone reads the counter (`stats/devices`);
+  if there is room it registers itself in one batch (its document with ANDROID_ID, model, app version, `first_seen` and
+  `last_seen`, and the counter + 1). Then it reads its document back: `last_seen` is **the server's time of this check**.
+- **Lock only on a server answer**, in this order: this phone is blocked > the trial is switched off (`is_active`
+  false) > the end date has passed (`lifetime` false and `expires_at` before the server's time; **the phone clock is
+  never used**) > all device places are taken (a new phone, `unlimited_devices` false, counter >= `max_devices`).
+  **Any error = no answer**: no network, a timeout (20 s per step), the free-plan quota, a refused write, a missing or
+  wrong document, Firebase not set up. The app then keeps its last state, so an error never locks.
+- **When locked,** Home, Live camera, Take photo, From gallery, a shared picture or video, and a photo's result show the
+  lock page instead: *"Trial period has ended. Please contact the development team to renew."*, the reason (blocked /
+  switched off / ended on … (server time) / all device places taken), the last check time, *Open records* and *Check
+  again*. Records, a record page (place, note) and About still open, and **old records can still be exported**. A
+  photo that is already being read when the lock arrives is finished and saved.
+- The lock state is kept in `EncryptedSharedPreferences`, so it stays after a restart, a reboot or with no network.
+  When the admin turns the phone or the trial back on, the next answered check unlocks it (*"Trial renewed. Plate
+  reading is on again."*) and opens Home.
+- Texts in English and Bangla (`src/streeteyeOnline/res/values*/strings_online.xml`, `layout/screen_lock.xml`).
+
+**2. Street Eye only.** The Firebase code is in its own source set, `src/streeteyeOnline/`, built only into Street Eye.
+Street Eye Auto compiles a do-nothing `Online` from `src/streeteyeOffline/` and gets no Firebase library and no new
+permission (still camera and vibrate only); the V1-V5 apps never compile any of this code. `INTERNET` was already in
+Street Eye 1.2, for the map.
+
+**3. One Live record per plate per 45 s** (was 20 s; `LiveBest`, `PlateKey`). The window is per **normalized plate
+number**: Bangla digits as English digits, no spaces or dashes, for the key only (the record keeps its Bangla text).
+The better reading is chosen by grade (Verified blurry < Verified 1 < 2 < 3), then reader confidence (at least 0.02
+surer wins, at least 0.02 less sure loses), then sharpness (at least 15 % sharper): the 1.1 order with the confidence
+step added.
+
+**4. Database version 5** (the request said "v4", but 1.2 already made it version 4). `ALTER TABLE` only
+(`SyncColumns`): `uuid` (a random id, unique), `captured_at` (= the record's time), `device_id` (ANDROID_ID) and
+`sync_status` (`PENDING`), filled in for old records. The 1.2 place columns `lat` and `lon` are used as they are (the
+request said `lat`, `lng`). Nothing is uploaded: there is no upload feature yet. Old records, the CSV and the export
+page are unchanged. Street Eye Auto stays at version 4.
+
+**5. Two new build types, Street Eye only.**
+- `r8`: the release build shrunk and obfuscated by R8, with keep rules for ONNX Runtime's JNI classes
+  (`proguard-streeteye.pro`): 171.6 MB instead of 176.6 MB. Tested in BlueStacks: the models load, Live reads and
+  saves, a gallery photo is read and saved, and export works. `StreetEye.apk` stays the plain release build.
+- `emutest`: the `r8` build pointed at the Firebase emulators on the PC (`10.0.2.2`, a check every 2 minutes), for
+  tests only and never shipped.
+
+**Firebase settings.** Three lines in `android/local.properties` (git-ignored), from the Firebase console (*Project
+settings → Your apps →* the Android app `bd.nsu.streeteye`, or its `google-services.json`):
+`FIREBASE_API_KEY=…` (`current_key`), `FIREBASE_APP_ID=…` (`mobilesdk_app_id`) and `FIREBASE_PROJECT_ID=…`
+(`project_id`). Then rebuild (below). **Without them the trial check is off and the app never locks.** The
+`StreetEye.apk` of 16 Dec is built that way, because the team's Firebase project does not exist yet. How to set up the
+project, the rules and the dashboard: the README of Street_Eye_Trial_Control.
+
+**Limits** (by design or not solved):
+- A phone that never goes online is never checked. A phone clock so wrong that secure connections fail counts as no
+  network too.
+- Clearing the app's data or reinstalling gives a new anonymous user id: the same phone (same ANDROID_ID) shows twice
+  in the dashboard and takes a second place. *Remove* the old row to free its place.
+- *Remove* deletes a phone's row and frees its place; the phone registers again at its next check if there is room.
+  To keep a phone out, use *Block*.
+- Phones can read the device counter (they need it for the limit), not the device list.
+- A rooted phone can change the app or its saved state: this is a trial switch, not copy protection.
+
+**How it was checked (16 Dec 2026).**
+- PC unit tests: the 1.2 tests **110 of 110** (`unit_streeteye.txt`) and the new 1.3 tests **94 of 94**
+  (`unit_streeteye_1_3.txt`: the plate key, the 45 s window and the confidence step, the lock rules, one check against
+  a fake server with an error at every step, the kept state, the timing of checks). Database version 5 on SQLite with
+  the app's own SQL: **26 of 26** (`db_v5_streeteye_1_3.txt`: 250 old records and every value kept, the new columns
+  filled, version 1 → 5).
+- Detection before and after: identical (above).
+- Server side (Street_Eye_Trial_Control): 158 of 158 tests, 47 of them for the security rules on the Firebase emulator.
+- APKs (`aapt2`, `apksigner`): version 1.3, versionCode 4, the same signing key, the model files the same as in 1.2;
+  Street Eye Auto still camera and vibrate only, with no Firebase class.
+- **BlueStacks** (Android 9, the x86_64 `emutest` build, the Firebase emulators on the PC), installed over 1.2 with its
+  129 records:
+  - the records were kept (database 4 → 5) and the models loaded under R8;
+  - the phone registered by itself (ANDROID_ID, model, app version) and showed in the dashboard;
+  - **Block** → locked at the next check ("This phone was blocked by the development team."). Live camera and From
+    gallery showed the lock page; Records and a record opened; **Export** made the zip (129 plates and their pictures)
+    while locked; *Check again* said "Still locked."; **Unblock** → *Check again* unlocked it;
+  - **Switch off** → locked at start. The Home tab also showed the lock page (fixed during this test: before, the Home
+    tab brought the reading buttons back). **On** → unlocked;
+  - **Expire now** while the phone had no network → locked 4 s after the network came back ("The trial ended on
+    16 Dec 2026, 2:01 PM (server time)."); **+1 month** → unlocked;
+  - the phone clock a year ahead (16 Dec 2027) with the trial running → stayed unlocked and reported in; the phone clock
+    a day behind (15 Dec 2026) after *Expire now* → locked. The end date is judged by the server's time;
+  - **device limit:** the phone removed and 2 places taken by test phones → "All device places are taken (2 of 2).";
+    3 places → *Check again* registered it again and unlocked it;
+  - the lock **stayed** with the server stopped and after the app was restarted; *Check again* said "No answer from the
+    server…"; an empty server (no settings) did not unlock it; after *Seed*, *Check again* unlocked it;
+  - **server stopped, app unlocked:** it stayed unlocked after a restart and a timer check, and Live camera (USB camera)
+    and a gallery photo were read and saved;
+  - the final `StreetEye.apk` code (x86_64 copy, no Firebase settings) started over the test build with all 131 records.
+- **Not checked:** a real phone; a real Firebase project (not created yet: everything ran on the Firebase emulators);
+  the Bangla lock texts on screen (built, not looked at); Take photo under R8 (Live, a gallery photo and export were).
 
 ## 16 Dec 2026: Street Eye 1.2 (place and note)
 
@@ -587,7 +718,9 @@ test build, Android 9). It was pointed at the PC monitor.
 ## Rebuild
 
 For the map in Street Eye 1.2, put the Google Maps key in `android/local.properties` (this file is git-ignored; never
-commit the key): `MAPS_API_KEY=AIza...`. Without it the app builds and works, with no map on the record page.
+commit the key): `MAPS_API_KEY=AIza...`. Without it the app builds and works, with no map on the record page. For the
+1.3 trial check, add `FIREBASE_API_KEY=…`, `FIREBASE_APP_ID=…` and `FIREBASE_PROJECT_ID=…` to the same file (see
+[Street Eye 1.3](#16-dec-2026-afternoon-street-eye-13-online-trial-control)). Without them the trial check is off.
 
 ```bat
 set JAVA_HOME=D:\498R\_android\jdk17
@@ -597,7 +730,14 @@ D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease assembleStre
 rem (11 and 16 Dec: only assembleStreeteyeRelease was copied out; StreetEyeAuto.apk is the 10 Dec build)
 rem emulator (x86_64) test copies:
 D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeRelease assembleStreeteyeautoRelease -PstreeteyeX86
+rem 1.3 (16 Dec), Street Eye only: the R8 build, and the emulator test build for the Firebase emulators on the PC
+D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeR8
+D:\498R\_android\gradle-8.7\bin\gradle.bat assembleStreeteyeEmutest -PstreeteyeX86 -PemuHost=10.0.2.2 -PemuEveryMin=2
 ```
+
+The R8 APK lands in `app/build/outputs/apk/streeteye/r8/`, the test build in `.../emutest/`. On 16 Dec Google's Maven
+server could not be reached from the team PC, so the builds added `-I D:\498R\_android\google-cdn-init.gradle`
+(Google's own download mirror for Google's libraries) and, once everything was downloaded, `--offline`.
 
 Degraded pictures and unit tests on the PC (from `desktop-test`, in PowerShell; Git Bash breaks the `;` class path):
 
@@ -613,6 +753,20 @@ unit test compiles against Street Eye's generated `BuildConfig` (the third `-sou
 
 The unit test needs the Live rule files on its list (11 Dec): `Rot.java LiveChecks.java LiveZoom.java LiveFps.java
 AutoPhoto.java LiveBest.java Shutter.java` from `../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/`.
+
+Street Eye 1.3 checks (16 Dec; PowerShell, from `desktop-test`): the trial check and 45 s rule tests, database version
+5 on SQLite with the app's own SQL, and the engine's results to compare before and after a change (35 s):
+
+```bat
+javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/sdk/platforms/android-34/android.jar;D:/498R/_android/dl/onnxruntime-1.20.0.jar" -sourcepath "../app/src/main/java;../app/src/streeteye/java;../app/src/streeteyeOnline/java;../app/build/generated/source/buildConfig/streeteye/release" -d out/ut13 src/streeteye/OnlineUnitTest.java
+java -cp "out/ut13;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.OnlineUnitTest
+javac -encoding UTF-8 -nowarn -cp D:/498R/_android/sdk/platforms/android-34/android.jar -sourcepath "../app/src/main/java;../app/src/streeteye/java;../app/build/generated/source/buildConfig/streeteye/release" -d out/sd src/streeteye/SyncSqlDump.java
+java -cp "out/sd;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.SyncSqlDump | Out-File -Encoding ascii out/sync_steps.json
+python sync_columns_test.py out/sync_steps.json ../app/src/streeteye/java/bd/nsu/banglalpr/streeteye/PlateStore.java
+javac -encoding UTF-8 -nowarn -cp "D:/498R/_android/dl/onnxruntime-1.20.0.jar;D:/498R/_android/sdk/platforms/android-34/android.jar" -sourcepath "../app/src/main/java;../app/src/streeteye/java" -d out/dbl src/streeteye/DetectBaseline.java
+java -Xmx3g -cp "out/dbl;D:/498R/_android/dl/onnxruntime-1.20.0.jar;D:/498R/_android/sdk/platforms/android-34/android.jar" bd.nsu.banglalpr.streeteye.DetectBaseline ../app/src D:/498R/dataset/detection/images/val D:/498R/StreetEyeBD/work/camera_plates | Out-File -Encoding utf8 out/detect_now.txt
+(Get-FileHash out/detect_now.txt).Hash -eq (Get-FileHash detect_after_1_3.txt).Hash
+```
 
 Moving plates on the PC (11 Dec; val pictures only; about 15 minutes, then 5 for still plates):
 
