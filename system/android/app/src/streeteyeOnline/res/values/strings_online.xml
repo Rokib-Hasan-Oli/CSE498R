@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye 1.3 (16 Dec 2026): the trial lock page (Street Eye only, src/streeteyeOnline) -->
+<resources>
+    <string name="se_trial_title">Trial</string>
+    <string name="se_trial_message">Trial period has ended. Please contact the development team to renew.</string>
+    <string name="se_trial_why_blocked">This phone was blocked by the development team.</string>
+    <string name="se_trial_why_off">The development team has switched the trial off.</string>
+    <string name="se_trial_why_expired">The trial ended on %1$s (server time).</string>
+    <string name="se_trial_why_ended">The trial has ended.</string>
+    <string name="se_trial_why_full">All device places are taken (%1$s of %2$s).</string>
+    <string name="se_trial_why_full_short">All device places are taken.</string>
+    <string name="se_trial_checked">Last checked with the server: %1$s</string>
+    <string name="se_trial_records_note">Your records stay on this phone. You can still open and export them.</string>
+    <string name="se_trial_open_records">Open records</string>
+    <string name="se_trial_again">Check again</string>
+    <string name="se_trial_checking">Checking…</string>
+    <string name="se_trial_renewed">Trial renewed. Plate reading is on again.</string>
+    <string name="se_trial_still">Still locked.</string>
+    <string name="se_trial_open">The trial is active.</string>
+    <string name="se_trial_no_answer">No answer from the server. Check the internet and try again.</string>
+</resources>

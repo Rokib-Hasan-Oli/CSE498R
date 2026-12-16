@@ -54,6 +54,7 @@ public final class StreetEyeActivity extends ComponentActivity {
         super.onCreate(b);
         prefs = getSharedPreferences("streeteye", MODE_PRIVATE);
         Engine.get().load(this);
+        Online.attach(this);                         // 1.3: the trial lock page shows here when a check locks the app
         setContentView(R.layout.activity_main);
         container = findViewById(R.id.container);
         nav = findViewById(R.id.nav);
@@ -155,6 +156,7 @@ public final class StreetEyeActivity extends ComponentActivity {
 
     /** show a screen; root = forget the back stack (the bottom-bar pages and the splash) */
     void show(Screen s, boolean root) {
+        if (Online.blocked(this, s)) return;         // 1.3: trial locked: no Live / photo / video page opens, the lock page does
         Screen old = stack.peek();
         if (old != null) leave(old);
         if (root) {
@@ -243,6 +245,7 @@ public final class StreetEyeActivity extends ComponentActivity {
     private void startApp() {
         started = true;
         tab(1);
+        Online.afterStart(this);                     // 1.3: trial locked = the lock page instead of Home
         if (pendingShare != null) { Intent i = pendingShare; pendingShare = null; handleShare(i); }
     }
 
@@ -296,6 +299,7 @@ public final class StreetEyeActivity extends ComponentActivity {
     }
 
     void openGallery() {
+        if (Online.blocked(this, null)) return;      // 1.3: trial locked: the picker does not open
         try {
             pickMedia.launch(new PickVisualMediaRequest.Builder()
                     .setMediaType(ActivityResultContracts.PickVisualMedia.ImageAndVideo.INSTANCE).build());

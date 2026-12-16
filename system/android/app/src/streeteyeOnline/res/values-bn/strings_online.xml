@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye 1.3 (16 Dec 2026): ট্রায়াল বন্ধের পাতা (শুধু Street Eye, src/streeteyeOnline) -->
+<resources>
+    <string name="se_trial_title">ট্রায়াল</string>
+    <string name="se_trial_message">ট্রায়ালের সময় শেষ হয়েছে। নবায়নের জন্য ডেভেলপমেন্ট টিমের সাথে যোগাযোগ করুন।</string>
+    <string name="se_trial_why_blocked">ডেভেলপমেন্ট টিম এই ফোনটি বন্ধ করেছে।</string>
+    <string name="se_trial_why_off">ডেভেলপমেন্ট টিম ট্রায়াল বন্ধ রেখেছে।</string>
+    <string name="se_trial_why_expired">ট্রায়াল শেষ হয়েছে %1$s (সার্ভারের সময়)।</string>
+    <string name="se_trial_why_ended">ট্রায়াল শেষ হয়েছে।</string>
+    <string name="se_trial_why_full">সব ডিভাইসের জায়গা ভরা (%2$s-এর মধ্যে %1$s)।</string>
+    <string name="se_trial_why_full_short">সব ডিভাইসের জায়গা ভরা।</string>
+    <string name="se_trial_checked">সার্ভারে শেষ যাচাই: %1$s</string>
+    <string name="se_trial_records_note">আপনার রেকর্ড এই ফোনেই থাকে। রেকর্ড খোলা আর এক্সপোর্ট এখনও চলবে।</string>
+    <string name="se_trial_open_records">রেকর্ড খুলুন</string>
+    <string name="se_trial_again">আবার যাচাই করুন</string>
+    <string name="se_trial_checking">যাচাই হচ্ছে…</string>
+    <string name="se_trial_renewed">ট্রায়াল নবায়ন হয়েছে। প্লেট পড়া আবার চালু।</string>
+    <string name="se_trial_still">এখনও বন্ধ।</string>
+    <string name="se_trial_open">ট্রায়াল চালু আছে।</string>
+    <string name="se_trial_no_answer">সার্ভার থেকে উত্তর আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</string>
+</resources>
