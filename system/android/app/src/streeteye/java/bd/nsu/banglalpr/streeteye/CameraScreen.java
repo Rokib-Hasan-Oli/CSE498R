@@ -71,7 +71,7 @@ import bd.nsu.banglalpr.core.Vocab;
  * Street Eye Auto only (BuildConfig.AUTO_PHOTO, 10 Dec 2026): when Live sees a plate it cannot verify, a full photo is
  * taken by itself and read like Take photo ({@link AutoPhoto}); the switch under the side photo button turns it off.
  * Street Eye only (BuildConfig.LIVE_V2, 11 Dec 2026; Street Eye Auto keeps the rules above): one record per plate
- * number per 20 s, the best reading kept ({@link LiveBest}); "Moving cars": a 1/500 s shutter with a higher ISO where
+ * number per 45 s (20 s until 1.3), the best reading kept ({@link LiveBest}); "Moving cars": a 1/500 s shutter with a higher ISO where
  * the camera allows it ({@link Shutter}); Live frames of 1920x1080 (1280x720 on low-memory phones), so the plate is
  * found on the detector's small copy and read from the full-size frame.
  * Street Eye 1.2 (BuildConfig.LOCATION_NOTES, 16 Dec 2026): while this page is open the phone's location is followed
@@ -133,7 +133,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
     private volatile boolean autoOn, autoBusy;
     private volatile long autoEnd;
     private TextView autoBtn;
-    /** Street Eye (LIVE_V2): one record per plate per 20 s */
+    /** Street Eye (LIVE_V2): one record per plate per 45 s (1.3; was 20 s) */
     private final LiveBest best = new LiveBest();
     /** Street Eye (LIVE_V2), "Moving cars": the switch (kept in "moving_cars", On at first), whether this camera takes
      *  a manual shutter and its ranges, the auto exposure's last choice and the last frame's values (camera thread),
@@ -166,7 +166,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
     private final Map<String, Long> recent = new HashMap<>();                   // text -> last 3-frame save of it
 
     /** a plate to save from this frame; check = its Verified check number (0 = saved by the 3-frame rule). Street Eye
-     *  (LIVE_V2): rec = its 20 s record, better = replace that record, from = the record's grade before (Live card) */
+     *  (LIVE_V2): rec = its 45 s record, better = replace that record, from = the record's grade before (Live card) */
     static final class Hit {
         final Pipeline.Plate p; final boolean blurry; final int check;
         LiveBest.Rec rec; boolean better; String from;
@@ -785,7 +785,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             List<FrameVote.Done<Pipeline.Plate>> done = vote.update(obs, now);
             List<Hit> hits = new ArrayList<>();
             java.util.Set<String> thisFrame = new java.util.HashSet<>();
-            if (BuildConfig.LIVE_V2) bestHits(obs, done, hits, now);                     // Street Eye: one record per 20 s
+            if (BuildConfig.LIVE_V2) bestHits(obs, done, hits, now);                     // Street Eye: one record per 45 s
             else for (FrameVote.Obs<Pipeline.Plate> o : obs) {                          // every Verified reading: check 1, 2, 3
                 Pipeline.Plate p = o.payload;
                 if (!verified(p) || !thisFrame.add(o.key)) continue;
@@ -868,7 +868,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
     static boolean verified(Pipeline.Plate p) { return p.valid && "verified".equals(p.status); }
 
     /** Street Eye (LIVE_V2), engine thread: the plates of this frame to save as a new record, or to put in place of
-     *  their record's reading, by the 20 s rule ({@link LiveBest}): Verified readings, then other readings that 3
+     *  their record's reading, by the 45 s rule ({@link LiveBest}): Verified readings, then other readings that 3
      *  sharp frames agreed on */
     private void bestHits(List<FrameVote.Obs<Pipeline.Plate>> obs, List<FrameVote.Done<Pipeline.Plate>> done, List<Hit> hits, long now) {
         java.util.Set<String> seen = new java.util.HashSet<>();
@@ -876,7 +876,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             Pipeline.Plate p = o.payload;
             if (!verified(p) || !seen.add(o.key)) continue;
             boolean bl = Engine.blurry(p);
-            int d = best.offer(o.key, true, bl, p.sharpness, p.status, now);
+            int d = best.offer(o.key, true, bl, p.conf, p.sharpness, p.status, now);
             if (d == LiveBest.NONE) continue;
             LiveBest.Rec r = best.rec(o.key, now);
             hits.add(new Hit(p, bl, LiveBest.checks(r.grade), r, d == LiveBest.BETTER, d == LiveBest.BETTER ? gradeName(r.prevGrade, r.prevStatus) : null));
@@ -885,7 +885,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             if (seen.contains(dn.key)) continue;
             Pipeline.Plate p = dn.best;
             for (FrameVote.Obs<Pipeline.Plate> o : obs) if (o.confirmed && o.key.equals(dn.key)) p = o.payload;
-            int d = best.offer(dn.key, false, false, p.sharpness, p.status, now);
+            int d = best.offer(dn.key, false, false, p.conf, p.sharpness, p.status, now);
             if (d == LiveBest.NONE) continue;
             LiveBest.Rec r = best.rec(dn.key, now);
             hits.add(new Hit(p, false, 0, r, d == LiveBest.BETTER, d == LiveBest.BETTER ? gradeName(r.prevGrade, r.prevStatus) : null));
