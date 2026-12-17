@@ -81,6 +81,10 @@ import bd.nsu.banglalpr.core.Vocab;
  * and stops a video with sound ({@link VideoRec}, saved in the phone gallery, Movies/Street Eye) while the frames are
  * read and plates saved as in Live; a camera that cannot do both records only (a tip says so). The plates saved since
  * the camera opened show under the Records button instead of in the Live card.
+ * Street Eye 1.5 (BuildConfig.PHONE_CAMERA_UI, 17 Dec 2026, user): laid out like a phone camera: no aim corners; a
+ * small button by the shutter takes a plain photo into the phone gallery (Pictures/Street Eye, {@link GalleryShots}),
+ * which is not read; the gallery button shows the newest photo or video Street Eye saved there and opens it; the zoom
+ * is a slider above the tabs ({@link ZoomBar}); "Moving cars" is a chip in the top bar.
  */
 final class CameraScreen extends Screen implements Engine.Listener {
     static final int LIVE = 0, PHOTO = 1, VIDEO = 2;    // VIDEO: Street Eye 1.4 only (BuildConfig.VIDEO_MODE)
@@ -164,6 +168,15 @@ final class CameraScreen extends Screen implements Engine.Listener {
     /** a record tap that asked for a permission first (the dialog pauses the app and stops the camera): when, so the
      *  camera starts the video once it is bound again (within 15 s) */
     private long recordAskedAt;
+    /** Street Eye 1.5 (PHONE_CAMERA_UI): the plain photo button by the shutter, its busy ring and its twin space left of
+     *  the shutter (so the shutter stays in the middle); the zoom bar; the newest gallery photo or video (null = none);
+     *  a photo being saved; grabPlain = save the next Live frame (no photo stream on this camera); shotAskedAt = a photo
+     *  tap that asked for the storage permission first, so the photo is taken once the camera is back (within 15 s) */
+    private View shot, shotBusy, shotSpace;
+    private ZoomBar zoomBar;
+    private GalleryShots.Item lastMedia;
+    private volatile boolean shooting, grabPlain;
+    private long shotAskedAt;
     private final Runnable locTick = new Runnable() {
         @Override public void run() { showLoc(); if (visible && root != null) root.postDelayed(this, 5000); }
     };
@@ -198,7 +211,10 @@ final class CameraScreen extends Screen implements Engine.Listener {
 
     CameraScreen(StreetEyeActivity a, int mode) { super(a); this.mode = mode; }
 
-    @Override String guideKey() { return mode == LIVE ? "camera_live" : mode == VIDEO ? "camera_video" : "camera_photo"; }
+    @Override String guideKey() {
+        String k = mode == LIVE ? "camera_live" : mode == VIDEO ? "camera_video" : "camera_photo";
+        return BuildConfig.PHONE_CAMERA_UI ? k + "_15" : k;            // 1.5: the new layout's guide runs once more
+    }
 
     /** frames are read in this mode: Live, and Video where the camera gives frames next to the video (1.4) */
     private boolean reads() { return mode == LIVE || (mode == VIDEO && !videoOnly); }
@@ -218,6 +234,13 @@ final class CameraScreen extends Screen implements Engine.Listener {
         zoomIn.setOnClickListener(v -> setZoom(LiveZoom.next(zoomWant, +1)));
         zoomOut.setOnClickListener(v -> setZoom(LiveZoom.next(zoomWant, -1)));
         zoomText.setOnClickListener(v -> setZoom(1f));
+        zoomBar = find(R.id.cam_zoombar);
+        shot = find(R.id.cam_shot); shotBusy = find(R.id.cam_shot_busy); shotSpace = find(R.id.cam_shot_space);
+        if (BuildConfig.PHONE_CAMERA_UI) {                             // Street Eye 1.5: the phone-camera layout
+            zoomBar.setListener(this::setZoom);
+            shot.setOnClickListener(v -> shotTap());
+            shotSpace.setVisibility(View.INVISIBLE);                   // keeps the shutter in the middle
+        }
         fpsBtn.setOnClickListener(v -> chooseFps());
         autoBtn = find(R.id.cam_auto);
         autoOn = BuildConfig.AUTO_PHOTO && a.prefs.getBoolean("auto_photo", true);
@@ -227,7 +250,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             showAuto();
             Ui.toast(a, str(autoOn ? R.string.se_cam_auto_toast_on : R.string.se_cam_auto_toast_off));
         });
-        movingBtn = find(R.id.cam_moving);
+        movingBtn = find(BuildConfig.PHONE_CAMERA_UI ? R.id.cam_moving_top : R.id.cam_moving);   // 1.5: in the top bar
         movingOn = BuildConfig.LIVE_V2 && a.prefs.getBoolean("moving_cars", true);
         movingBtn.setOnClickListener(v -> {
             if (camera != null && !manualOK) { Ui.toast(a, str(R.string.se_cam_moving_none)); return; }
@@ -266,7 +289,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             recordsCount.setContentDescription(str(R.string.se_cam_records_count_desc));
             showCount();
         }
-        gallery.setOnClickListener(v -> a.openGallery());
+        gallery.setOnClickListener(v -> galleryTap());
         torchBtn.setOnClickListener(v -> { torchUserOff = torchOn; setTorch(!torchOn); });
         modeLive.setOnClickListener(v -> setMode(LIVE));
         modePhoto.setOnClickListener(v -> setMode(PHOTO));
@@ -296,6 +319,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
             root.removeCallbacks(locTick);
             locTick.run();
         }
+        refreshThumb();
         if (!askedPerm) { askedPerm = true; a.needCamera(() -> { startCamera(); askLocationOnce(); }, this::showNoPermission); }
         else if (ContextCompat.checkSelfPermission(a, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) startCamera();
         else showNoPermission();
@@ -381,7 +405,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
         modeTab(modePhoto, mode == PHOTO);
         modeTab(modeVideo, vd);
         lastBox.setVisibility(lv || vd ? View.VISIBLE : View.INVISIBLE);
-        side.setVisibility(lv ? View.VISIBLE : View.GONE);
+        side.setVisibility(lv && !BuildConfig.PHONE_CAMERA_UI ? View.VISIBLE : View.GONE);
+        if (BuildConfig.PHONE_CAMERA_UI) shot.setVisibility(lv ? View.VISIBLE : View.INVISIBLE);   // 1.5: Live only
         showFps();
         showAuto();
         showMoving();
@@ -609,6 +634,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
             showTip(null);
             if (mode == VIDEO && recordAskedAt > 0 && SystemClock.uptimeMillis() - recordAskedAt < 15_000) root.post(this::startRecording);
             recordAskedAt = 0;
+            if (mode == LIVE && shotAskedAt > 0 && SystemClock.uptimeMillis() - shotAskedAt < 15_000) root.post(this::shoot);
+            shotAskedAt = 0;
         } catch (Exception e) { cameraFailed(e); }
     }
 
@@ -656,6 +683,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
         live = false;
         if (video != null) video.drop();                               // leaving the camera stops and saves a video
         if (grabNext) { grabNext = false; snapDone(null, null); }
+        if (grabPlain) { grabPlain = false; shotDone(false, null); }
         clearVotes();
         if (provider != null) provider.unbindAll();
         camera = null; capture = null; torchOn = false; expBoosted = false; phoneNight = null; manual = null;
@@ -835,7 +863,14 @@ final class CameraScreen extends Screen implements Engine.Listener {
         float hi = zs == null ? LiveZoom.MAX : LiveZoom.highest(zs.getMinZoomRatio(), zs.getMaxZoomRatio());
         zoomWant = Math.max(lo, Math.min(hi, z));
         if (c != null) c.getCameraControl().setZoomRatio(zoomWant);
-        zoomCol.setVisibility(zs != null && hi <= lo + 0.01f ? View.GONE : View.VISIBLE);    // a camera without zoom
+        boolean none = zs != null && hi <= lo + 0.01f;                                       // a camera without zoom
+        zoomCol.setVisibility(none || BuildConfig.PHONE_CAMERA_UI ? View.GONE : View.VISIBLE);
+        if (BuildConfig.PHONE_CAMERA_UI) {                                                   // 1.5: the zoom bar
+            String lab = str(R.string.se_cam_zoom_x, zoomWant);
+            zoomBar.setVisibility(none ? View.GONE : View.VISIBLE);
+            zoomBar.set(lo, hi, zoomWant, lab);
+            zoomBar.setContentDescription(str(R.string.se_cam_zoom_bar_desc, lab));
+        }
         zoomText.setText(str(R.string.se_cam_zoom_x, zoomWant));
         zoomIn.setEnabled(zoomWant < hi - 0.01f);
         zoomIn.setAlpha(zoomIn.isEnabled() ? 1f : 0.35f);
@@ -846,6 +881,15 @@ final class CameraScreen extends Screen implements Engine.Listener {
     // ------------------------------------------------------------------------------------------ Live scan (engine thread)
     private void analyze(ImageProxy proxy) {
         try {
+            if (grabPlain) {                                                          // 1.5: the gallery photo, from this frame
+                grabPlain = false;
+                Bitmap fr = upright(proxy).copy(Bitmap.Config.ARGB_8888, false);
+                Engine.get().io.execute(() -> {
+                    try { GalleryShots.saveJpeg(a, fr, () -> a.runOnUiThread(() -> shotDone(true, null))); }
+                    catch (Throwable e) { a.runOnUiThread(() -> shotDone(false, e)); }
+                });
+                return;
+            }
             if (grabNext && Engine.get().ready()) {                                   // the side photo, from this frame
                 grabNext = false;
                 readSnap(upright(proxy).copy(Bitmap.Config.ARGB_8888, true), false);
@@ -1108,7 +1152,10 @@ final class CameraScreen extends Screen implements Engine.Listener {
         if (movingBtn == null) return;
         movingBtn.setVisibility(BuildConfig.LIVE_V2 && mode == LIVE ? View.VISIBLE : View.GONE);
         boolean on = movingOn && (camera == null || manualOK);
-        movingBtn.setText(on ? R.string.se_cam_moving_on : R.string.se_cam_moving_off);
+        if (BuildConfig.PHONE_CAMERA_UI) {                             // 1.5: a car and On / Off in the top bar
+            movingBtn.setText(on ? R.string.se_cam_moving_chip_on : R.string.se_cam_moving_chip_off);
+            movingBtn.setContentDescription(str(on ? R.string.se_cam_moving_on : R.string.se_cam_moving_off));
+        } else movingBtn.setText(on ? R.string.se_cam_moving_on : R.string.se_cam_moving_off);
         movingBtn.setAlpha(on ? 1f : 0.6f);
     }
 
@@ -1158,6 +1205,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
         }
         @Override public void saved(long ns, boolean sound) {
             recDone();
+            refreshThumb();                                            // 1.5: the gallery button shows the new video
+            if (root != null) root.postDelayed(CameraScreen.this::refreshThumb, 1500);   // Android 9-: after the scanner
             Ui.toast(a, str(sound ? R.string.se_cam_video_saved : R.string.se_cam_video_saved_mute, VideoRec.clock(ns)));
         }
         @Override public void tooShort() { recDone(); Ui.toast(a, str(R.string.se_cam_video_short)); }
@@ -1183,14 +1232,25 @@ final class CameraScreen extends Screen implements Engine.Listener {
         ic.takePicture(Engine.get().io, new ImageCapture.OnImageCapturedCallback() {
             @Override public void onCaptureSuccess(@NonNull ImageProxy img) {
                 Bitmap bm;
-                try { bm = photoBitmap(img); }
+                byte[] jpeg = null;
+                int turn = 0;
+                try {
+                    if (BuildConfig.PHONE_CAMERA_UI) {       // 1.5: the full-size photo, for the gallery if no plate is found
+                        try { jpeg = GalleryShots.jpegBytes(img); } catch (Throwable e) { jpeg = null; }
+                        turn = img.getImageInfo().getRotationDegrees();
+                    }
+                    bm = photoBitmap(img);
+                }
                 catch (Throwable e) {
                     a.runOnUiThread(() -> { busy.setVisibility(View.GONE); Ui.toast(a, str(R.string.se_cam_photo_failed, Ui.err(e))); });
                     return;
                 } finally { img.close(); }
                 final Bitmap photo = bm;
+                final byte[] full = jpeg;
+                final int fullTurn = turn;
                 final Where.Fix fix = place();                 // where the phone was when the photo was taken
-                a.runOnUiThread(() -> { busy.setVisibility(View.GONE); a.push(new ResultScreen(a, null, photo, "photo", "camera photo", fix)); });
+                a.runOnUiThread(() -> { busy.setVisibility(View.GONE);
+                    a.push(new ResultScreen(a, null, photo, "photo", "camera photo", fix).keepForGallery(full, fullTurn)); });
             }
             @Override public void onError(@NonNull ImageCaptureException e) {
                 a.runOnUiThread(() -> { busy.setVisibility(View.GONE); Ui.toast(a, str(R.string.se_cam_photo_failed, e.getMessage())); });
@@ -1203,6 +1263,116 @@ final class CameraScreen extends Screen implements Engine.Listener {
         Bitmap bm = Ui.fit(Ui.rotate(img.toBitmap(), img.getImageInfo().getRotationDegrees()), Ui.MAX_PHOTO);
         if (!bm.isMutable() || bm.getConfig() != Bitmap.Config.ARGB_8888) bm = bm.copy(Bitmap.Config.ARGB_8888, true);
         return bm;
+    }
+
+    // ------------------------------------------------------------------------------------------ gallery photo (1.5)
+    /** the gallery button: the newest Street Eye photo or video opens in the phone's viewer (1.5); with none, it opens
+     *  From gallery as before */
+    private void galleryTap() {
+        if (BuildConfig.PHONE_CAMERA_UI && lastMedia != null) {
+            if (!GalleryShots.open(a, lastMedia)) Ui.toast(a, str(R.string.se_cam_open_none));
+            return;
+        }
+        a.openGallery();
+    }
+
+    /** Street Eye 1.5: look up the newest photo or video Street Eye saved in the gallery (io thread) and show it on the
+     *  gallery button, round, like a phone camera; with none (or none this app may read) the button keeps its icon */
+    private void refreshThumb() {
+        if (!BuildConfig.PHONE_CAMERA_UI) return;
+        final int px = Ui.dp(a, 96);
+        Engine.get().io.execute(() -> {
+            GalleryShots.Item it = GalleryShots.newest(a);
+            Bitmap bm = it == null ? null : GalleryShots.thumb(a, it, px);
+            a.runOnUiThread(() -> showThumb(bm == null ? null : it, bm));
+        });
+    }
+
+    private void showThumb(GalleryShots.Item it, Bitmap bm) {
+        if (root == null) return;
+        ImageView g = (ImageView) gallery;
+        lastMedia = it;
+        if (it == null || bm == null) {
+            int p = Ui.dp(a, 14);
+            g.setPadding(p, p, p, p);
+            g.setImageResource(R.drawable.ic_gallery);
+            g.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+            g.setContentDescription(str(R.string.se_from_gallery));
+            return;
+        }
+        int side = Math.min(bm.getWidth(), bm.getHeight());
+        Bitmap sq = Bitmap.createBitmap(bm, (bm.getWidth() - side) / 2, (bm.getHeight() - side) / 2, side, side);
+        androidx.core.graphics.drawable.RoundedBitmapDrawable r =
+                androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(a.getResources(), sq);
+        r.setCircular(true);
+        int p = Ui.dp(a, 2.5f);                                        // a thin ring of the button around the picture
+        g.setPadding(p, p, p, p);
+        g.setImageTintList(null);
+        g.setImageDrawable(r);
+        g.setContentDescription(str(it.video ? R.string.se_cam_thumb_video_desc : R.string.se_cam_thumb_desc));
+    }
+
+    /** Street Eye 1.5 (user, 17 Dec 2026): the button by the shutter takes a plain photo, saved in the phone gallery
+     *  (Pictures/Street Eye) and not read; Live goes on. Android 9 and older ask for storage the first time. */
+    private void shotTap() {
+        if (shooting || camera == null) return;
+        String[] need = GalleryShots.missing(a);
+        if (need.length == 0) { shoot(); return; }
+        a.needPermissions(need, res -> {
+            if (!GalleryShots.canSave(a)) { Ui.toast(a, str(R.string.se_cam_shot_storage)); return; }
+            if (visible && camera != null && mode == LIVE) shoot();
+            else shotAskedAt = SystemClock.uptimeMillis();             // the camera is starting again after the dialog
+        });
+    }
+
+    /** take it: the photo stream writes the JPEG straight into the gallery; a camera that gives Live no photo stream (or
+     *  a photo that fails) saves the next Live frame instead */
+    private void shoot() {
+        if (shooting || camera == null || mode != LIVE || !GalleryShots.canSave(a)) return;
+        shooting = true;
+        shotBusy.setVisibility(View.VISIBLE);
+        flash.setAlpha(0.6f);
+        flash.animate().alpha(0f).setDuration(220).start();
+        Ui.vibrate(a, 30);
+        ImageCapture ic = capture;
+        if (ic == null) { grabPlainSoon(); return; }
+        final GalleryShots.Target t;
+        try { t = GalleryShots.photoTarget(a); }
+        catch (Exception e) { shotDone(false, e); return; }
+        ic.takePicture(t.options, Engine.get().io, new ImageCapture.OnImageSavedCallback() {
+            @Override public void onImageSaved(@NonNull ImageCapture.OutputFileResults r) {
+                if (t.file != null) GalleryShots.scan(a, t.file, () -> a.runOnUiThread(() -> shotDone(true, null)));
+                else a.runOnUiThread(() -> shotDone(true, null));
+            }
+            @Override public void onError(@NonNull ImageCaptureException e) {
+                Log.w("StreetEye", "gallery photo: a Live frame instead", e);
+                a.runOnUiThread(() -> { if (camera == null) shotDone(false, null); else grabPlainSoon(); });
+            }
+        });
+    }
+
+    /** the next Live frame becomes the photo; if none comes in 5 s (the camera stopped) the button is freed */
+    private void grabPlainSoon() {
+        grabPlain = true;
+        root.postDelayed(() -> {
+            if (!grabPlain) return;
+            grabPlain = false;
+            shotDone(false, visible ? new IllegalStateException(str(R.string.se_cam_error)) : null);
+        }, 5000);
+    }
+
+    /** UI thread: the photo is saved (saved), failed (err) or given up (neither: the camera stopped) */
+    private void shotDone(boolean saved, Throwable err) {
+        shooting = false;
+        if (shotBusy != null) shotBusy.setVisibility(View.GONE);
+        if (err != null) {
+            Log.e("StreetEye", "gallery photo", err);
+            Ui.toast(a, str(R.string.se_cam_photo_failed, Ui.err(err)));
+            return;
+        }
+        if (!saved) return;
+        Ui.toast(a, str(R.string.se_cam_shot_saved));
+        refreshThumb();
     }
 
     // ------------------------------------------------------------------------------------------ side photo in Live
@@ -1360,6 +1530,10 @@ final class CameraScreen extends Screen implements Engine.Listener {
         src = null; upright = null; uprightCanvas = null; px = null;
     }
 
+    /** the zoom control the page shows (1.5: the bar) and its guide text */
+    private View zoomView() { return BuildConfig.PHONE_CAMERA_UI ? zoomBar : zoomCol; }
+    private String zoomGuide() { return str(BuildConfig.PHONE_CAMERA_UI ? R.string.se_g_cam_zoom_bar : R.string.se_g_cam_zoom); }
+
     @Override List<CoachMarks.Step> guide() {
         List<CoachMarks.Step> s = new ArrayList<>();
         if (mode == LIVE) {
@@ -1373,15 +1547,18 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 s.add(step(find(R.id.cam_records), R.drawable.ic_records, str(R.string.se_g_cam_count_t), str(R.string.se_g_cam_count)));
             s.add(step(shutter, R.drawable.ic_pause, str(R.string.se_g_cam_pause_t),
                     str(R.string.se_g_cam_pause)));
-            s.add(step(snap, R.drawable.ic_camera, str(R.string.se_g_cam_snap_t), str(R.string.se_g_cam_snap)));
+            if (BuildConfig.PHONE_CAMERA_UI) s.add(step(shot, R.drawable.ic_camera, str(R.string.se_g_cam_shot_t), str(R.string.se_g_cam_shot)));
+            else s.add(step(snap, R.drawable.ic_camera, str(R.string.se_g_cam_snap_t), str(R.string.se_g_cam_snap)));
             if (autoBtn.getVisibility() == View.VISIBLE)
                 s.add(step(autoBtn, R.drawable.ic_camera, str(R.string.se_g_cam_auto_t), str(R.string.se_g_cam_auto)));
             if (movingBtn.getVisibility() == View.VISIBLE)
                 s.add(step(movingBtn, R.drawable.ic_live, str(R.string.se_g_cam_moving_t), str(R.string.se_g_cam_moving)));
-            if (zoomCol.getVisibility() == View.VISIBLE)
-                s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
+            if (zoomView().getVisibility() == View.VISIBLE)
+                s.add(step(zoomView(), R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), zoomGuide()));
             if (fpsBtn.getVisibility() == View.VISIBLE)
                 s.add(step(fpsBtn, R.drawable.ic_clock, str(R.string.se_g_cam_fps_t), str(R.string.se_g_cam_fps)));
+            if (BuildConfig.PHONE_CAMERA_UI)
+                s.add(step(gallery, R.drawable.ic_gallery, str(R.string.se_g_cam_thumb_t), str(R.string.se_g_cam_thumb)));
             if (BuildConfig.LOCATION_NOTES)
                 s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_camera, str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_t3 : R.string.se_g_cam_modes_t),
@@ -1394,18 +1571,19 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 s.add(step(find(R.id.cam_records), R.drawable.ic_records, str(R.string.se_g_cam_count_t), str(R.string.se_g_cam_count)));
             if (BuildConfig.LOCATION_NOTES)
                 s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
-            if (zoomCol.getVisibility() == View.VISIBLE)
-                s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
+            if (zoomView().getVisibility() == View.VISIBLE)
+                s.add(step(zoomView(), R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), zoomGuide()));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(R.string.se_g_cam_modes_t3), str(R.string.se_g_cam_modes_video)));
             s.add(step(torchBtn, R.drawable.ic_torch, str(R.string.se_cam_light_desc), str(R.string.se_g_cam_light)));
         } else {
             s.add(step(shutter, R.drawable.ic_camera, str(R.string.se_g_cam_shoot_t),
-                    str(R.string.se_g_cam_shoot)));
-            s.add(step(gallery, R.drawable.ic_gallery, str(R.string.se_from_gallery), str(R.string.se_g_cam_gallery)));
+                    str(BuildConfig.PHONE_CAMERA_UI ? R.string.se_g_cam_shoot_v15 : R.string.se_g_cam_shoot)));
+            if (BuildConfig.PHONE_CAMERA_UI) s.add(step(gallery, R.drawable.ic_gallery, str(R.string.se_g_cam_thumb_t), str(R.string.se_g_cam_thumb)));
+            else s.add(step(gallery, R.drawable.ic_gallery, str(R.string.se_from_gallery), str(R.string.se_g_cam_gallery)));
             if (BuildConfig.LOCATION_NOTES)
                 s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
-            if (zoomCol.getVisibility() == View.VISIBLE)
-                s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
+            if (zoomView().getVisibility() == View.VISIBLE)
+                s.add(step(zoomView(), R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), zoomGuide()));
             s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_t3 : R.string.se_g_cam_modes_t),
                     str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_photo_v : R.string.se_g_cam_modes_photo)));
         }

@@ -27,4 +27,20 @@ final class LiveZoom {
     static float lowest(float camMin) { return Math.max(1f, camMin); }
 
     static float highest(float camMin, float camMax) { return Math.max(lowest(camMin), Math.min(MAX, camMax)); }
+
+    /** Street Eye 1.5, the zoom bar ({@link ZoomBar}): where z sits on the bar, 0 (left, lo) to 1 (right, hi), on a log
+     *  scale, so 1x-2x gets as much room as 5x-10x */
+    static float toPos(float z, float lo, float hi) {
+        if (hi <= lo + 0.01f) return 0f;
+        float t = (float) (Math.log(Math.max(z, lo) / lo) / Math.log(hi / lo));
+        return Math.max(0f, Math.min(1f, t));
+    }
+
+    /** the zoom at a place on the bar (0..1), to 0.1x, kept within lo and hi */
+    static float fromPos(float t, float lo, float hi) {
+        if (hi <= lo + 0.01f) return lo;
+        t = Math.max(0f, Math.min(1f, t));
+        float z = Math.round((float) (lo * Math.exp(t * Math.log(hi / lo))) * 10f) / 10f;
+        return Math.max(lo, Math.min(hi, z));
+    }
 }

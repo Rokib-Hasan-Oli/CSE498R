@@ -19,12 +19,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import bd.nsu.banglalpr.BuildConfig;
 import bd.nsu.banglalpr.R;
 import bd.nsu.banglalpr.core.Img;
 import bd.nsu.banglalpr.core.Pipeline;
 
 /** One picture (camera photo, gallery photo or a picture shared to the app): read on the engine thread, every plate
- *  saved (original picture once + plate picture + row), then shown with the plates marked. */
+ *  saved (original picture once + plate picture + row), then shown with the plates marked.
+ *  Street Eye 1.5 (17 Dec 2026, user): a camera photo (the Photo tab) in which no plate is found, or which could not be
+ *  read, is not lost: it goes to the phone gallery, Pictures/Street Eye, like a phone camera's photo (the camera's own
+ *  full-size JPEG when it gave one, else the picture that was read). A note under the result says so. Android 9 and
+ *  older ask for the storage permission first. Gallery and shared pictures are not copied. */
 final class ResultScreen extends Screen implements Engine.Listener {
     private final Uri uri;
     private Bitmap given;
@@ -38,6 +43,16 @@ final class ResultScreen extends Screen implements Engine.Listener {
     /** Street Eye 1.2: where the phone was when the camera photo was taken (null = no place; gallery and shared pictures) */
     private final Where.Fix fix;
 
+    /** 1.5: the camera's own JPEG (full size; null = save the picture that was read) and how far it turns to stand upright */
+    private volatile byte[] jpeg;
+    private int jpegTurn;
+    /** 1.5: the picture that was read, kept for the gallery while the storage question is open (no JPEG) */
+    private volatile Bitmap keep;
+    /** 1.5: the note under the result (0 = none) and its error text */
+    private int galleryNote;
+    private String galleryErr;
+    private TextView galleryText;
+
     ResultScreen(StreetEyeActivity a, Uri uri, Bitmap given, String source, String fileName) {
         this(a, uri, given, source, fileName, null);
     }
@@ -47,6 +62,12 @@ final class ResultScreen extends Screen implements Engine.Listener {
         this.uri = uri; this.given = given; this.source = source; this.fileName = fileName == null ? source : fileName;
         this.fix = fix;
     }
+
+    /** 1.5: the camera's own JPEG of this photo, for the gallery if no plate is found */
+    ResultScreen keepForGallery(byte[] jpeg, int turn) { this.jpeg = jpeg; this.jpegTurn = turn; return this; }
+
+    /** 1.5: camera photos only (Street Eye); gallery and shared pictures are in the gallery already */
+    private boolean galleryWanted() { return BuildConfig.PHONE_CAMERA_UI && "photo".equals(source); }
 
     @Override String guideKey() { return "result"; }
     @Override boolean guideOnOpen() { return false; }      // started in show(), when the plates are on screen
@@ -85,8 +106,9 @@ final class ResultScreen extends Screen implements Engine.Listener {
     private void run() {
         PlateStore st = PlateStore.get(a);
         Engine.get().worker.execute(() -> {
+            Bitmap bm = null;
             try {
-                Bitmap bm = given != null ? given : Ui.decode(a, uri);
+                bm = given != null ? given : Ui.decode(a, uri);
                 given = null;
                 int w = bm.getWidth(), h = bm.getHeight();
                 int[] px = new int[w * h];
@@ -105,13 +127,86 @@ final class ResultScreen extends Screen implements Engine.Listener {
                         rows.add(st.add(p, crop, orig, source, fileName, r.night, ts, fix));
                     }
                 }
+                boolean toGallery = r.plates.isEmpty() && galleryWanted() && forGallery(bm);
                 Bitmap shown = annotate(a, Ui.fit(bm, 1280), r.plates, w);
                 root.post(() -> show(shown, r, rows, crops, light));
+                if (toGallery) startGallery();
             } catch (Throwable e) {
                 Log.e("StreetEye", "photo", e);
-                root.post(() -> { busyView.setVisibility(View.GONE); summary.setText(str(R.string.se_res_failed, Ui.err(e))); });
+                boolean toGallery = galleryWanted() && forGallery(bm);      // 1.5: a photo that could not be read is kept too
+                root.post(() -> { busyView.setVisibility(View.GONE); summary.setText(str(R.string.se_res_failed, Ui.err(e))); showGallery(); });
+                if (toGallery) startGallery();
             }
         });
+    }
+
+    // ------------------------------------------------------------------------------------------ to the gallery (1.5)
+    /** engine thread: is there a photo for the gallery? Sets the first note (saving, or the storage question) */
+    private boolean forGallery(Bitmap bm) {
+        if (jpeg == null) keep = bm;
+        if (jpeg == null && keep == null) return false;
+        galleryNote = GalleryShots.canSave(a) ? R.string.se_res_gallery_saving : R.string.se_res_gallery_ask;
+        return true;
+    }
+
+    /** save it now, unless the storage question must come first (asked by showGallery) */
+    private void startGallery() {
+        if (galleryNote == R.string.se_res_gallery_saving) Engine.get().io.execute(this::saveGallery);
+    }
+
+    /** io thread: the camera's JPEG (or the read picture) into Pictures/Street Eye, then the note says how it went */
+    private void saveGallery() {
+        byte[] j = jpeg;
+        Bitmap bm = keep;
+        jpeg = null; keep = null;
+        int note = R.string.se_res_gallery_saved;
+        String err = null;
+        try {
+            if (j != null) GalleryShots.saveCameraJpeg(a, j, jpegTurn);
+            else if (bm != null) GalleryShots.saveJpeg(a, bm, () -> { });
+            else return;
+        } catch (Throwable e) {
+            Log.w("StreetEye", "gallery photo", e);
+            note = R.string.se_res_gallery_failed;
+            err = Ui.err(e);
+        }
+        final int n = note;
+        final String er = err;
+        root.post(() -> setGalleryNote(n, er));
+    }
+
+    /** UI thread: the note card under the result; asks for the storage permission when Android needs it (9 and older) */
+    private void showGallery() {
+        if (galleryNote == 0 || galleryText != null) return;
+        galleryText = new TextView(a);
+        galleryText.setBackgroundResource(R.drawable.card);
+        int p = Ui.dp(a, 16);
+        galleryText.setPadding(p, p, p, p);
+        galleryText.setTextAppearance(R.style.SE_Body);
+        galleryText.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_gallery, 0, 0, 0);
+        galleryText.setCompoundDrawablePadding(Ui.dp(a, 12));
+        galleryText.setCompoundDrawableTintList(galleryText.getTextColors());     // the icon is white: the text colour
+        galleryText.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = Ui.dp(a, 12);
+        plates.addView(galleryText, lp);
+        setGalleryNote(galleryNote, galleryErr);
+        if (galleryNote == R.string.se_res_gallery_ask) {
+            a.needPermissions(GalleryShots.missing(a), res -> {
+                if (GalleryShots.canSave(a) && (jpeg != null || keep != null)) {
+                    setGalleryNote(R.string.se_res_gallery_saving, null);
+                    Engine.get().io.execute(this::saveGallery);
+                } else {
+                    jpeg = null; keep = null;
+                    setGalleryNote(R.string.se_res_gallery_no_perm, null);
+                }
+            });
+        }
+    }
+
+    private void setGalleryNote(int note, String err) {
+        galleryNote = note; galleryErr = err;
+        if (galleryText != null) galleryText.setText(err == null ? str(note) : str(note, err));
     }
 
     /** boxes and texts drawn on a display copy (the saved original stays clean); w = width the boxes refer to */
@@ -158,6 +253,7 @@ final class ResultScreen extends Screen implements Engine.Listener {
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
             lp.topMargin = Ui.dp(a, 12);
             plates.addView(t, lp);
+            showGallery();                       // 1.5: the photo went to the gallery
             return;
         }
         summary.setText(a.getResources().getQuantityString(R.plurals.se_res_found, rows.size(), rows.size(), r.msTotal / 1000)

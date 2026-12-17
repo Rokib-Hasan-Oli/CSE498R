@@ -63,8 +63,11 @@ final class AboutScreen extends Screen {
             ((ImageView) v.findViewById(R.id.mn_icon)).setImageResource(m[0]);
             ((TextView) v.findViewById(R.id.mn_title)).setText(m[1]);
             int text = m[2] == R.string.se_man_x1 && BuildConfig.LIVE_V2 ? R.string.se_man_x1_v2 : m[2];   // Street Eye: 11 Dec Live
-            ((TextView) v.findViewById(R.id.mn_text)).setText(m[2] == R.string.se_man_x1 && BuildConfig.AUTO_PHOTO
-                    ? str(text) + "\n\n" + str(R.string.se_man_auto) : str(text));          // Street Eye Auto: the auto photo
+            String body = m[2] == R.string.se_man_x1 && BuildConfig.AUTO_PHOTO
+                    ? str(text) + "\n\n" + str(R.string.se_man_auto) : str(text);              // Street Eye Auto: the auto photo
+            if (m[2] == R.string.se_man_x2 && BuildConfig.PHONE_CAMERA_UI)
+                body += "\n\n" + str(R.string.se_man_x2_gallery);                             // Street Eye 1.5: no plate -> gallery
+            ((TextView) v.findViewById(R.id.mn_text)).setText(body);
             man.addView(v);
         }
         LinearLayout devs = find(R.id.ab_devs);

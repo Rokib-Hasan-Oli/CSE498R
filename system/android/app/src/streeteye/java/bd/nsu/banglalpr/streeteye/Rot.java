@@ -30,6 +30,17 @@ final class Rot {
                 swap ? h : w, swap ? w : h};
     }
 
+    /** Street Eye 1.5 (17 Dec 2026): the EXIF orientation tag of a camera JPEG that must turn clockwise by turn degrees
+     *  to stand upright (CameraX's rotation degrees): 1 = as it is, 6 = 90, 3 = 180, 8 = 270 */
+    static int exifOrientation(int turn) {
+        switch (((turn % 360) + 360) % 360) {
+            case 90: return 6;
+            case 180: return 3;
+            case 270: return 8;
+            default: return 1;
+        }
+    }
+
     static float[] pt(float x, float y, int w, int h, int k) {
         switch (k) {
             case 90: return new float[]{h - y, x};

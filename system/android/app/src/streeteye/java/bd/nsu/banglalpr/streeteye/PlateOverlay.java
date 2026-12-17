@@ -12,6 +12,8 @@ import android.view.View;
 import java.util.ArrayList;
 import java.util.List;
 
+import bd.nsu.banglalpr.BuildConfig;
+
 /**
  * Over the camera preview: gold corner marks (aim here) and one rounded box per plate in the status colour, with its
  * text and the vote count (1/3, 2/3, then a tick when saved). Frame pixels are mapped like PreviewView FILL_CENTER.
@@ -24,7 +26,7 @@ public final class PlateOverlay extends View {
             pill = new Paint(Paint.ANTI_ALIAS_FLAG), aim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private volatile List<Item> items = new ArrayList<>();
     private volatile int imgW = 1, imgH = 1;
-    private boolean showAim = true;
+    private boolean showAim = !BuildConfig.PHONE_CAMERA_UI;     // Street Eye 1.5: no aim corners (user)
     private final float d;
 
     public PlateOverlay(Context c, AttributeSet a) {
@@ -45,7 +47,7 @@ public final class PlateOverlay extends View {
 
     void clear() { items = new ArrayList<>(); postInvalidate(); }
 
-    void setAim(boolean on) { showAim = on; invalidate(); }
+    void setAim(boolean on) { showAim = on && !BuildConfig.PHONE_CAMERA_UI; invalidate(); }
 
     @Override protected void onDraw(Canvas c) {
         int W = getWidth(), H = getHeight();
