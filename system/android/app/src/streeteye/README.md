@@ -7,7 +7,10 @@ a new logo and three Live camera changes, see [11 Dec 2026](#11-dec-2026-street-
 that the development team controls from a web dashboard, and one Live record per plate per 45 s, see
 [Street Eye 1.3](#16-dec-2026-afternoon-street-eye-13-online-trial-control); **version 1.4 the same evening**: a
 Video tab in the camera that records with sound while Live reads, and the saved count under the Records button, see
-[Street Eye 1.4](#16-dec-2026-evening-street-eye-14-video-tab-and-saved-count)). It uses the **V5 reading engine and
+[Street Eye 1.4](#16-dec-2026-evening-street-eye-14-video-tab-and-saved-count); **version 1.5 on 17 Dec**: the camera
+page works like a phone camera (no corner marks, a photo button for the gallery by the shutter, the last photo on the
+gallery button, a zoom bar, Moving cars in the top bar), and a *Take photo* picture with no plate goes to the phone
+gallery, see [Street Eye 1.5](#17-dec-2026-street-eye-15-a-camera-page-like-a-phone-camera)). It uses the **V5 reading engine and
 the V5 models** behind a new navy and gold interface that has only the features listed here. Photos, gallery pictures
 and videos are read exactly as in V5. Live camera frames are read with a faster setting (see
 [Live camera: speed and blurry plates](#live-camera-speed-and-blurry-plates)). It was first built as "Street Eye BD"
@@ -31,11 +34,11 @@ Video tab and no internet.
 
 | | |
 |---|---|
-| APK | `apk/StreetEye.apk`: **176.7 MB** (176,656,397 bytes = 168.5 MiB, built 16 Dec 2026, 20:50; 1.4, with the Firebase settings of the team's live project, so the trial check is on; 19 KB more than 1.3, with the CameraX video library). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.8 MB. For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.3 builds of 16 Dec 14:44 (176.6 and 171.6 MB, trial check off) are kept in `D:\498R\StreetEyeBD\work\old_apk_1_3`, the 1.2 build of 16 Dec 09:11 (172.8 MB) in `old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
+| APK | `apk/StreetEye.apk`: **176.7 MB** (176,687,825 bytes = 168.5 MiB, built 17 Dec 2026, 17:14; 1.5, with the Firebase settings of the team's live project, so the trial check is on; 31 KB more than 1.4). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.8 MB (171,837,527 bytes). For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.4 builds of 16 Dec 20:50 (176.7 and 171.8 MB) are kept in `D:\498R\StreetEyeBD\work\old_apk_1_4`, the 1.3 builds of 16 Dec 14:44 (176.6 and 171.6 MB, trial check off) are kept in `D:\498R\StreetEyeBD\work\old_apk_1_3`, the 1.2 build of 16 Dec 09:11 (172.8 MB) in `old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
 | Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Camera and vibrate only. **Not changed on 11 or 16 Dec** (not rebuilt) |
-| Package | `bd.nsu.streeteye`, version **1.4** (V5 engine), versionCode 5, signed with the same key, so it installs over the 1.0-1.3 builds and keeps their records (1.2: the database moves to version 4 with empty place and note columns; 1.3: to version 5, with a record id, capture time, device id and sync state filled in for old records). It installs next to BanglaLPR V1-V5 |
+| Package | `bd.nsu.streeteye`, version **1.5** (V5 engine), versionCode 6, signed with the same key, so it installs over the 1.0-1.4 builds and keeps their records (1.2: the database moves to version 4 with empty place and note columns; 1.3: to version 5, with a record id, capture time, device id and sync state filled in for old records). It installs next to BanglaLPR V1-V5 |
 | Phones | Android 7.0 or newer, ARM 64-bit or 32-bit. Home, Records and About stay upright; the camera, photo result and video pages also turn to landscape |
-| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used for the small Google map on a record page (it sends the record's latitude and longitude to Google) and, **since 1.3**, for the trial check, which sends only the device status (ANDROID_ID, model, app version, check times). The Firebase libraries add `READ_GSERVICES` (no prompt). **Since 1.4**: the microphone (asked the first time a video is recorded; without it the video has no sound) and, on Android 9 and older only, storage (to write the video in `Movies/Street Eye`). Plate texts, pictures, notes, videos and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (1.2: checks 1, 11, 14 and 16; 1.3: checks 1, 10, 11, 14 and 17; 1.4: checks 1, 11, 14 and 18) |
+| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used for the small Google map on a record page (it sends the record's latitude and longitude to Google) and, **since 1.3**, for the trial check, which sends only the device status (ANDROID_ID, model, app version, check times). The Firebase libraries add `READ_GSERVICES` (no prompt). **Since 1.4**: the microphone (asked the first time a video is recorded; without it the video has no sound) and, on Android 9 and older only, storage (to write the video in `Movies/Street Eye`). **1.5 adds none:** the camera's photos for the gallery (`Pictures/Street Eye`) use the same storage permission on Android 9 and older, asked when a photo is saved. Plate texts, pictures, notes, videos, gallery photos and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (1.2: checks 1, 11, 14 and 16; 1.3: checks 1, 10, 11, 14 and 17; 1.4: checks 1, 11, 14 and 18; 1.5: checks 1, 14 and 19) |
 | Engine | `Pipeline("v5")` + `enableDarkZoom("v5_det60_v8n_576_s1.onnx", 576, 0.5, 60)`, the same as the V5 app. Live camera frames skip the night vote and the retry detector (below) |
 | Languages | English (the default) and Bangla (বাংলা). Switch on the welcome pages or in About; the choice is kept |
 
@@ -50,15 +53,19 @@ Video tab and no internet.
      readers agree; green) is saved at once with its own picture, up to 3 times per plate: **check 1, 2, 3** (the box
      shows ✓ 1/3, ✓ 2/3, ✓ 3/3). Readings from blurry frames are saved too, marked **blurry**. A plate not read as
      Verified for 10 s starts again at check 1. A Likely or Check-manually reading is saved when 3 sharp frames read
-     the same text (1/3, 2/3; the V5 rule), at most once every 10 s. The phone vibrates on each save. Pause is at the bottom. The **Photo** button on the right side
-     takes a photo while Live goes on: the photo is read like *Take photo*, and each plate in it is saved with it
-     (source *Camera photo*). In the dark, the phone light turns on by itself (V4/V5 low-light rules). Tap the picture
+     the same text (1/3, 2/3; the V5 rule), at most once every 10 s. The phone vibrates on each save. Pause is at the bottom.
+     **Since 1.5** the small camera button next to Pause takes a plain photo for the phone gallery (`Pictures/Street Eye`;
+     it is not read and makes no record), the round picture at the bottom left shows the newest photo or video Street
+     Eye saved (a tap opens it), zoom is the bar above the tabs, and *Moving cars* is the car chip at the top. Before
+     1.5 (and still in Street Eye Auto) a **Photo** button on the right side took a photo that was read like *Take
+     photo*, each plate saved with it (source *Camera photo*). In the dark, the phone light turns on by itself (V4/V5 low-light rules). Tap the picture
      to focus on a spot. **Since 1.4** the number of plates saved since the camera opened shows under the Records
      button (bottom right), not in the Live card.
    - **Video (1.4):** the third tab at the bottom of the camera. The red button starts a video with sound and the square
      stops it (the time shows at the top). Plates are read and saved while it records, as in Live. The video goes to
      the phone gallery, `Movies/Street Eye`.
-   - **Take photo:** one picture. Every plate in it is read and saved.
+   - **Take photo:** one picture. Every plate in it is read and saved. **Since 1.5** a picture with no plate (or one that
+     cannot be read) goes to the phone gallery, `Pictures/Street Eye`, so it is not lost.
    - **From gallery:** a photo or a video. A video is read at 4 frames a second, and a plate is saved when 3 frames agree.
      A picture or video can also be shared to Street Eye from another app.
 4. **Each saved plate** keeps the original picture, the plate picture, the plate number (Bangla and English), its
@@ -189,6 +196,97 @@ Live rules 3 of 10 plates were saved within 20 s (after 9.0-14.7 s); with the ne
   plate picture, and its original picture if no other plate uses it) is deleted and the new one is saved; the Live
   card says *replaced the blurry one*;
 - a blurry plate is not saved again within 30 s of any save of the same number.
+
+## 17 Dec 2026: Street Eye 1.5 (a camera page like a phone camera)
+
+The user's request (17 Dec, with three marked screenshots of the Live page and a sample camera app): *"1st image remove
+those border, 2nd image change the position of the camara near that "Live Camara" location (when anyone click that
+camara is take image and save in gallery, no need instead detection ) , also image in the gallery button show show like
+real mobile camara. 3 rd image removed that zoom icon make new one like in the sample."* Their answers to three
+questions: a tap on the gallery picture **opens the last photo**; the photo button goes to the **bottom row, by the
+shutter**; *Moving cars* becomes a **chip in the top bar**. Later the same afternoon: *"in photo mode any image capture
+that don't detected in license plate save in gallery"*. **Street Eye only**, behind one new build switch,
+`PHONE_CAMERA_UI` (true in `streeteye`, false in `streeteyeauto`, which keeps its 10 Dec camera page).
+
+**1. No corner marks.** The four gold corners in the middle of the Live picture are gone (`PlateOverlay`). Plate boxes
+are drawn as before.
+
+**2. A photo button by the shutter, for the gallery.** The side *Photo* button and the *Moving cars* line under it are
+gone. A small round camera button sits right of the big Live button (Live tab only; an empty space of the same size on
+the left keeps the big button in the middle). A tap takes a **plain photo that is not read** and saves it in the phone
+gallery, `Pictures/Street Eye/StreetEye_yyyyMMdd_HHmmss.jpg`; a toast says *Photo saved in Pictures/Street Eye*. It
+is the camera's full photo (CameraX writes it straight to the gallery); a camera that gives no photo stream next to Live
+gives the next Live frame instead (JPEG, quality 92). Live goes on, and the photo makes no record. Android 10 and newer:
+MediaStore, no permission. Android 9 and older: a file plus the media scanner, with the storage permission (asked on the
+first tap; the photo is then taken by itself when the camera is back, within 15 s).
+
+**3. The gallery button shows the last photo**, like a phone camera: a round picture of the newest photo or video
+Street Eye saved (`Pictures/Street Eye` or `Movies/Street Eye`). A tap opens it in the phone's own photo viewer or video
+player. With none (or, on Android 9 and older, without the storage permission, which the app needs to see the gallery)
+it shows the old icon and opens *From gallery* as before. It is updated when the camera page opens, after a photo and
+after a video.
+
+**4. Moving cars in the top bar:** the same switch, now a chip with a car icon and *On* / *Off*, next to the location
+and FPS chips (Live only). It works as before (a camera that cannot set its shutter shows the same message).
+
+**5. A zoom bar like a phone camera.** The + / 1.0x / − column on the left is gone. A line above the *Live scan | Photo
+| Video* tabs has a round white knob that shows the zoom (*1.0x*, *1.9x*, …). Slide the knob to zoom, tap the line to
+jump there, tap the knob to go back to 1x; pinching with two fingers still works and moves the knob. Small dots mark the
++ / − steps of before (1x, 1.5x, 2x, 3x, …) as far as the camera goes. The scale is logarithmic (the middle of 1x-10x is
+3.2x), in 0.1x steps (`LiveZoom.toPos` / `fromPos`). The app still never zooms by itself.
+
+**6. A *Take photo* picture with no plate goes to the gallery** (the user's second request). When a photo from the
+camera's Photo tab has no plate (or cannot be read), it is saved in `Pictures/Street Eye` like a phone camera photo, and
+a note under the result says *No plate was found, so this photo is saved in the phone gallery (Pictures/Street Eye),
+like a normal camera photo.* It is the camera's own full-size JPEG (the app reads a copy of at most 1600 px); its EXIF
+orientation tag is set so the gallery shows it upright (`Rot.exifOrientation`), and the pixels stay as the camera gave
+them. A photo with plates is saved as records, as before, not in the gallery. Gallery and shared pictures are not
+copied. On Android 9 and older without the storage permission the result page asks for it: allowed, the photo is saved;
+denied, the note says it is not in the gallery.
+
+**7. Version 1.5** (versionCode 6). The camera page guides have new keys (`camera_live_15`, `camera_photo_15`,
+`camera_video_15`), so each shows once more with the new steps (*Photo for the gallery*, *Last photo*, the zoom bar, the
+car chip). The About manual's Live and *Take photo* entries describe the new buttons. English and Bangla.
+
+Existing files changed (their 1.4 copies are in `D:\498R\StreetEyeBD\work\pre_1_5`):
+
+| File | Why |
+|---|---|
+| `app/build.gradle` | version 1.5 (6); `PHONE_CAMERA_UI` (Street Eye true, Street Eye Auto false) |
+| `src/streeteye/location/AndroidManifest.xml` | a comment only: the photos use the 1.4 storage permission (no new permission) |
+| `CameraScreen.java` | the photo button, the last-photo picture, the zoom bar, the car chip, the full-size JPEG of a *Take photo* picture, the new guide steps and keys |
+| `ResultScreen.java` | a camera photo with no plate (or not readable) goes to the gallery, with the note and, on Android 9 and older, the storage question |
+| `PlateOverlay.java` | no corner marks in Street Eye |
+| `LiveZoom.java` | `toPos` / `fromPos`: the zoom bar's log scale |
+| `Rot.java` | `exifOrientation`: the EXIF tag of a turned camera JPEG |
+| `AboutScreen.java` | the *Take photo* manual entry adds the gallery sentence (Street Eye only) |
+| `res/layout/screen_camera.xml` | the car chip, the zoom bar, the photo button and its spacer (all hidden until the code shows them) |
+| `res/values/strings.xml`, `res/values-bn/strings.xml` | the 1.5 texts; the Live manual text (`se_man_x1_v2`) and the place manual text (`se_man_x8`), both used only by Street Eye |
+| `desktop-test/src/streeteye/StreetEyeUnitTest.java` | 6 new checks: the zoom bar's scale and the EXIF tag |
+
+New: `ZoomBar.java` (the zoom line and knob), `GalleryShots.java` (photos into `Pictures/Street Eye`, the newest photo or
+video, its small picture, opening it), `res/drawable/ic_car.xml` (the car icon, a Material Design icon, Apache 2.0).
+
+**How it was checked (17 Dec 2026).**
+- Both apps compile (`compileStreeteyeReleaseJavaWithJavac`, `compileStreeteyeautoReleaseJavaWithJavac`); PC unit tests
+  **116 of 116** (6 new) and the 1.3 tests **94 of 94**. No reading code changed.
+- APKs (`aapt2`, `apksigner`): version 1.5, versionCode 6, the same signing key, the same 11 permissions as 1.4.
+- BlueStacks (Android 9, x86 build, the USB camera pointed at the PC screen; pictures in
+  `D:\498R\StreetEyeBD\work\test_1_5`, **team only**): installed over 1.4, records kept (138). The Live guide's 12
+  steps (photo button, car chip, zoom bar, last photo); no corner marks. The photo button saved a photo (*Photo saved in
+  Pictures/Street Eye*, about 3 s in BlueStacks) and the round picture showed it; a tap opened it in the phone's viewer.
+  The zoom bar: a drag gave 1.9x, a tap on the line 2.1x, a tap on the knob 1.0x. The car chip gives the same message as
+  before (BlueStacks' camera cannot set its shutter). The Photo tab: the guide's new text; a picture with no plate gave
+  *No plate found* and the gallery note, and the photo opened upright in the viewer. A 10 s video: the round picture
+  opened it in the video player. The gallery's albums: *Street Eye* 4 items (videos) and *Street Eye* 2 items (photos).
+  With storage switched off in Android settings: the round picture shows the gallery icon; a no-plate photo asks for
+  storage; *Deny* gives *This photo is not in the gallery…*, *Allow* saves it and the round picture comes back. The
+  saved-plate count did not change (plain and no-plate photos make no records).
+- **Not checked:** Android 10 and newer (the MediaStore path, which most phones use) and a real phone; landscape
+  (BlueStacks showed the page sideways after turning, as Android's auto-rotate is off there); *Moving cars* On on a
+  camera that allows it; the Live-frame fallback of the photo button (BlueStacks gave a photo stream); the storage
+  question from the photo button (Android 9 and older; only the *Take photo* one was tried); Street Eye Auto on a
+  device (it compiles; `PHONE_CAMERA_UI` is false there); the R8 APK on a device.
 
 ## 16 Dec 2026 (evening): Street Eye 1.4 (Video tab and saved count)
 
