@@ -106,6 +106,23 @@ public class StreetEyeUnitTest {
         check("zoom top step", LiveZoom.next(10f, +1) == 10f);
         check("zoom kept in camera range", LiveZoom.clamp(8f, 1f, 5f) == 5f && LiveZoom.clamp(0.5f, 0.6f, 10f) == 1f);
         check("zoom at most 10x", LiveZoom.clamp(30f, 1f, 50f) == 10f && LiveZoom.highest(1f, 1f) == 1f);
+        // LiveZoom on the 1.5 zoom bar: a log scale, the ends exact, 0.1x steps, a camera without zoom (17 Dec 2026)
+        check("zoom bar ends", LiveZoom.toPos(1f, 1f, 10f) == 0f && LiveZoom.toPos(10f, 1f, 10f) == 1f
+                && LiveZoom.fromPos(0f, 1f, 10f) == 1f && LiveZoom.fromPos(1f, 1f, 10f) == 10f);
+        check("zoom bar log scale", Math.abs(LiveZoom.toPos((float) Math.sqrt(10), 1f, 10f) - 0.5f) < 0.001f
+                && LiveZoom.fromPos(0.5f, 1f, 10f) == 3.2f && Math.abs(LiveZoom.toPos(2f, 1f, 4f) - 0.5f) < 0.001f);
+        check("zoom bar outside", LiveZoom.toPos(0.5f, 1f, 10f) == 0f && LiveZoom.toPos(20f, 1f, 10f) == 1f
+                && LiveZoom.fromPos(-0.3f, 1f, 10f) == 1f && LiveZoom.fromPos(1.4f, 1f, 8f) == 8f);
+        check("zoom bar no zoom", LiveZoom.toPos(1f, 1f, 1f) == 0f && LiveZoom.fromPos(0.7f, 1f, 1f) == 1f);
+        boolean round = true;
+        for (int i = 0; i <= 100; i++) {                                         // every place: 0.1x, and back to it
+            float z = LiveZoom.fromPos(i / 100f, 1f, 8f);
+            if (Math.abs(z * 10 - Math.round(z * 10)) > 1e-4 || Math.abs(LiveZoom.fromPos(LiveZoom.toPos(z, 1f, 8f), 1f, 8f) - z) > 1e-4) round = false;
+        }
+        check("zoom bar 0.1x and round trip", round);
+        // Rot.exifOrientation: a no-plate Photo-tab JPEG in the gallery stands upright (17 Dec 2026)
+        check("exif orientation", Rot.exifOrientation(0) == 1 && Rot.exifOrientation(90) == 6 && Rot.exifOrientation(180) == 3
+                && Rot.exifOrientation(270) == 8 && Rot.exifOrientation(-90) == 8 && Rot.exifOrientation(450) == 6 && Rot.exifOrientation(45) == 1);
         // LiveFps: 10, 15, 30, 45, 60 FPS on the camera ranges it offers (10 Dec 2026)
         int[] lo = {15, 7, 15, 30}, hi = {15, 30, 30, 30};                       // a phone that tops out at 30
         check("fps 30 -> 30-30", LiveFps.pick(lo, hi, 30) == 3 && LiveFps.pick(lo, hi, 60) == 3 && LiveFps.pick(lo, hi, 45) == 3);
