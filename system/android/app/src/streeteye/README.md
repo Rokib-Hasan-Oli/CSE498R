@@ -5,7 +5,9 @@ a new logo and three Live camera changes, see [11 Dec 2026](#11-dec-2026-street-
 **version 1.2 on 16 Dec**: each camera plate saves the phone's place, and the user can add a note to a record, see
 [16 Dec 2026](#16-dec-2026-street-eye-12-place-and-note); **version 1.3 the same afternoon**: an online trial switch
 that the development team controls from a web dashboard, and one Live record per plate per 45 s, see
-[Street Eye 1.3](#16-dec-2026-afternoon-street-eye-13-online-trial-control)). It uses the **V5 reading engine and
+[Street Eye 1.3](#16-dec-2026-afternoon-street-eye-13-online-trial-control); **version 1.4 the same evening**: a
+Video tab in the camera that records with sound while Live reads, and the saved count under the Records button, see
+[Street Eye 1.4](#16-dec-2026-evening-street-eye-14-video-tab-and-saved-count)). It uses the **V5 reading engine and
 the V5 models** behind a new navy and gold interface that has only the features listed here. Photos, gallery pictures
 and videos are read exactly as in V5. Live camera frames are read with a faster setting (see
 [Live camera: speed and blurry plates](#live-camera-speed-and-blurry-plates)). It was first built as "Street Eye BD"
@@ -16,7 +18,8 @@ the **auto photo** in Live (a full photo is taken by itself when Live sees a pla
 [Street Eye Auto](#10-dec-2026-1615-street-eye-auto-auto-photo)). It has its own name, icon (the logo with a gold
 AUTO badge), package `bd.nsu.streeteye.auto`, records and phone folders, and installs next to Street Eye. Street Eye
 itself has no auto photo. **The 11 Dec and 16 Dec changes are in Street Eye only** (user: "update only StreetEye app not
-StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with no place, no note, no trial check and no internet.
+StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with no place, no note, no trial check, no
+Video tab and no internet.
 
 > **Student research prototype (NSU CSE498R).** This line is shown on the splash, the first welcome page, Home,
 > About, every image card and the share text.
@@ -28,11 +31,11 @@ StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with
 
 | | |
 |---|---|
-| APK | `apk/StreetEye.apk`: **176.6 MB** (176,637,333 bytes = 168.5 MiB, built 16 Dec 2026, 14:44; 1.3, the Firebase libraries add 3.8 MB). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.6 MB. For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.2 build of 16 Dec 09:11 (172.8 MB) is kept in `D:\498R\StreetEyeBD\work\old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
+| APK | `apk/StreetEye.apk`: **176.7 MB** (176,656,397 bytes = 168.5 MiB, built 16 Dec 2026, 20:50; 1.4, with the Firebase settings of the team's live project, so the trial check is on; 19 KB more than 1.3, with the CameraX video library). The R8 build of the same code, `apk/StreetEye_R8.apk`, is 171.8 MB. For comparison, `BanglaLPR_V5.apk` is 299.8 MB. The 1.3 builds of 16 Dec 14:44 (176.6 and 171.6 MB, trial check off) are kept in `D:\498R\StreetEyeBD\work\old_apk_1_3`, the 1.2 build of 16 Dec 09:11 (172.8 MB) in `old_apk_2026-12-16`, the 1.1 build of 11 Dec (172.3 MB) in `old_apk_2026-12-11`, the 10 Dec build (173.2 MB) in `old_apk_2026-12-10` |
 | Street Eye Auto | `apk/StreetEyeAuto.apk`: 173.2 MB (173,195,070 bytes, built 10 Dec 2026, 16:14), package `bd.nsu.streeteye.auto`, version 1.0 (V5 engine, auto photo). Camera and vibrate only. **Not changed on 11 or 16 Dec** (not rebuilt) |
-| Package | `bd.nsu.streeteye`, version **1.3** (V5 engine), versionCode 4, so it installs over the 1.0-1.2 builds and keeps their records (1.2: the database moves to version 4 with empty place and note columns; 1.3: to version 5, with a record id, capture time, device id and sync state filled in for old records). It installs next to BanglaLPR V1-V5 |
+| Package | `bd.nsu.streeteye`, version **1.4** (V5 engine), versionCode 5, signed with the same key, so it installs over the 1.0-1.3 builds and keeps their records (1.2: the database moves to version 4 with empty place and note columns; 1.3: to version 5, with a record id, capture time, device id and sync state filled in for old records). It installs next to BanglaLPR V1-V5 |
 | Phones | Android 7.0 or newer, ARM 64-bit or 32-bit. Home, Records and About stay upright; the camera, photo result and video pages also turn to landscape |
-| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used for the small Google map on a record page (it sends the record's latitude and longitude to Google) and, **since 1.3**, for the trial check, which sends only the device status (ANDROID_ID, model, app version, check times). The Firebase libraries add `READ_GSERVICES` (no prompt). Plate texts, pictures, notes and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (1.2: checks 1, 11, 14 and 16; 1.3: checks 1, 10, 11, 14 and 17) |
+| Permissions | Camera, vibrate and, **since 1.2**, location (fine + coarse) and internet. The internet is used for the small Google map on a record page (it sends the record's latitude and longitude to Google) and, **since 1.3**, for the trial check, which sends only the device status (ANDROID_ID, model, app version, check times). The Firebase libraries add `READ_GSERVICES` (no prompt). **Since 1.4**: the microphone (asked the first time a video is recorded; without it the video has no sound) and, on Android 9 and older only, storage (to write the video in `Movies/Street Eye`). Plate texts, pictures, notes, videos and the CSV leave the phone only when the user shares or exports them. Security review: [SECURITY.md](SECURITY.md) (1.2: checks 1, 11, 14 and 16; 1.3: checks 1, 10, 11, 14 and 17; 1.4: checks 1, 11, 14 and 18) |
 | Engine | `Pipeline("v5")` + `enableDarkZoom("v5_det60_v8n_576_s1.onnx", 576, 0.5, 60)`, the same as the V5 app. Live camera frames skip the night vote and the retry detector (below) |
 | Languages | English (the default) and Bangla (বাংলা). Switch on the welcome pages or in About; the choice is kept |
 
@@ -50,7 +53,11 @@ StreetEyeAuto"): Street Eye Auto keeps the 10 Dec Live rules, logo and APK, with
      the same text (1/3, 2/3; the V5 rule), at most once every 10 s. The phone vibrates on each save. Pause is at the bottom. The **Photo** button on the right side
      takes a photo while Live goes on: the photo is read like *Take photo*, and each plate in it is saved with it
      (source *Camera photo*). In the dark, the phone light turns on by itself (V4/V5 low-light rules). Tap the picture
-     to focus on a spot.
+     to focus on a spot. **Since 1.4** the number of plates saved since the camera opened shows under the Records
+     button (bottom right), not in the Live card.
+   - **Video (1.4):** the third tab at the bottom of the camera. The red button starts a video with sound and the square
+     stops it (the time shows at the top). Plates are read and saved while it records, as in Live. The video goes to
+     the phone gallery, `Movies/Street Eye`.
    - **Take photo:** one picture. Every plate in it is read and saved.
    - **From gallery:** a photo or a video. A video is read at 4 frames a second, and a plate is saved when 3 frames agree.
      A picture or video can also be shared to Street Eye from another app.
@@ -182,6 +189,78 @@ Live rules 3 of 10 plates were saved within 20 s (after 9.0-14.7 s); with the ne
   plate picture, and its original picture if no other plate uses it) is deleted and the new one is saved; the Live
   card says *replaced the blurry one*;
 - a blurry plate is not saved again within 30 s of any save of the same number.
+
+## 16 Dec 2026 (evening): Street Eye 1.4 (Video tab and saved count)
+
+The user's request (16 Dec, with a screenshot of the Live page and a sketch of "Live scan | Photo | Video" tabs):
+*"The Total saved number will only be show under list button. also Add video recored option"*, and to rebuild the APK.
+Their answers to four questions: keep the gallery button; **record while Live reads**; save the video in the **phone
+gallery**; **with sound** (ask for the microphone the first time). **Street Eye only**, behind two new build switches,
+`VIDEO_MODE` and `COUNT_ON_RECORDS` (true in `streeteye`, false in `streeteyeauto`). Street Eye Auto compiles a
+do-nothing `VideoRec` (`src/streeteyeOffline`) and gets no video library and no new permission.
+
+**1. The saved count under the Records button.** The gold "*N* saved" pill left the Live card; the same count (plates
+saved since the camera opened: Live, the side photo and Video) is now a small gold line under the Records button at the
+bottom right, in every tab. A tap on it opens Records, like the button. The Live card has more room for the plate text.
+
+**2. The Video tab** (`VideoRec.java` in `src/streeteyeOnline`, `CameraScreen.java`):
+- The camera's tabs are now *Live scan | Photo | Video*. In Video the title is *Record video*, the shutter shows a red
+  dot; a tap starts recording, the shutter turns into a red square, and a red **● REC m:ss** chip counts the time in the
+  top bar. Another tap stops and saves; a toast says *Video saved in Movies/Street Eye (0:19)* (or *without sound*).
+- **Plates are read while it records.** The camera binds three streams: the preview, Live's frame reader (the same
+  1920x1080 frames, else 1280x720) and the video (FHD, else HD, else SD, as the camera allows next to the others).
+  Plates are saved exactly as in Live (the 45 s rule, the Live card, the count). A camera that cannot give the three
+  streams together records only, and the tip says *This phone cannot read plates while it records: video only*.
+- **Where:** `Movies/Street Eye/StreetEye_yyyyMMdd_HHmmss.mp4` in the phone gallery. Android 10 and newer: through
+  MediaStore, no storage permission. Android 9 and older: written as a file, then added to the gallery by the media
+  scanner; this needs the storage permission (`WRITE_EXTERNAL_STORAGE`, `maxSdkVersion 28`).
+- **Sound:** the first record tap asks for the microphone (and, on Android 9 and older, storage). No microphone: the
+  video is recorded without sound and a toast says so. No storage on Android 9 and older: no video, a toast says why.
+  The permission dialog pauses the app, which stops the camera; the video then starts by itself once the camera is back
+  (within 15 s).
+- **A video is never lost:** switching to Live scan or Photo, leaving the camera (Back, Records, Home), the app going to
+  the background, or the trial lock page stops and saves it first. The screen stays on while it records.
+- In Video the side photo, *Moving cars* (manual shutter) and the FPS button are hidden, and the night *long exposure*
+  (a slow 7-15 FPS range) is not used, so the video stays smooth; the light, the night scene mode and zoom work as in Live.
+- Page guide (6 steps on its first visit) and a new About manual entry, *9. Record a video*; English and Bangla.
+
+**3. Version 1.4** (versionCode 5), and the APKs now carry the Firebase settings of the team's live
+project (from `local.properties`, set up on 16 Dec evening), so the trial check is on. While the project has no
+`config/app` document (the dashboard's *Seed* not yet run), a check gets no answer, which never locks and writes
+nothing.
+
+Existing files changed (their 1.3 copies are in `D:\498R\StreetEyeBD\work\pre_1_4`):
+
+| File | Why |
+|---|---|
+| `app/build.gradle` | version 1.4 (5); `VIDEO_MODE` and `COUNT_ON_RECORDS` (Street Eye true, Street Eye Auto false); `androidx.camera:camera-video` for Street Eye only |
+| `src/streeteye/location/AndroidManifest.xml` | `RECORD_AUDIO`, `WRITE_EXTERNAL_STORAGE` with `maxSdkVersion 28`, microphone not required (Street Eye only) |
+| `CameraScreen.java` | the Video mode (`VIDEO = 2`), `bindVideo` (three streams, else record only), the record button, the REC chip, permissions, the saved count under Records; Live's preview and frame reader are built by two small helpers that Live and Video share (the same settings as before) |
+| `StreetEyeActivity.java` | `needPermissions`: ask for several permissions, then go on with the answers |
+| `AboutScreen.java` | the manual entry *9. Record a video* (Street Eye only) |
+| `res/layout/screen_camera.xml` | the Video tab, the REC chip, the count under the Records button (all hidden until the code shows them) |
+| `res/values/strings.xml`, `res/values-bn/strings.xml` | the 1.4 texts in English and Bangla |
+
+New: `src/streeteyeOnline/.../VideoRec.java` (the recorder), `src/streeteyeOffline/.../VideoRec.java` (Street Eye
+Auto's do-nothing copy), `res/drawable/ic_rec.xml`, `ic_stop.xml`, `rec_chip.xml`.
+
+**How it was checked (16 Dec 2026, evening).**
+- Both apps compile (`compileStreeteyeReleaseJavaWithJavac`, `compileStreeteyeautoReleaseJavaWithJavac`); PC unit tests
+  **110 of 110** and the 1.3 tests **94 of 94**. No reading code changed.
+- APKs (`aapt2`, `apksigner`): version 1.4, versionCode 5, the same signing key as 1.3; the two new permissions above; the
+  live project's Firebase id in the build.
+- BlueStacks (Android 9, x86 build, the USB camera pointed at a plate picture on the PC screen; pictures in
+  `D:\498R\StreetEyeBD\work\test_1_4`, **team only**): installed over 1.3, records kept; *0 saved* under the
+  Records button, no pill in the card, the gallery button kept; the Video tab and its 6-step guide; a 19 s video with
+  sound while plates were read and saved (*3 saved*, about 10 frames read a second during the recording); the video
+  in the gallery's *Street Eye* album; switching to Live while recording saved the second video; with the microphone
+  and storage switched off in Android settings: both questions (*1 of 2*, *2 of 2*), microphone denied and storage
+  allowed → *recording without sound*, and the video started by itself after the dialog; Back while recording saved
+  the third video (album: 3 items). The 1.4 build signed in anonymously to the real Firebase project (Authentication
+  shows one anonymous user), which proves the settings in the APK.
+- **Not checked:** a real phone (BlueStacks granted every permission at install, so the questions were tested by
+  switching them off); the record-only fallback (BlueStacks gave all three streams); Android 10 and newer (MediaStore
+  path); Street Eye Auto on a device (it compiles; its screens do not use the new code); the R8 APK on a device.
 
 ## 16 Dec 2026 (afternoon): Street Eye 1.3 (online trial control)
 
