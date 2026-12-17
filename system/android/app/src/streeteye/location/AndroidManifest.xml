@@ -12,7 +12,8 @@
      Street Eye 1.4 (16 Dec 2026): the camera's Video tab records with sound (RECORD_AUDIO, asked the first time a video
      is recorded; without it the video has no sound) into the phone gallery, Movies/Street Eye. Android 10 and newer need
      no permission for that; Android 9 and older need WRITE_EXTERNAL_STORAGE (maxSdkVersion 28). The videos stay on
-     the phone. -->
+     the phone. Street Eye 1.5 (17 Dec 2026): the camera's plain photos go to Pictures/Street Eye the same way (the
+     same permission on Android 9 and older; no new permission). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />

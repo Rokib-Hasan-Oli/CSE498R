@@ -62,8 +62,8 @@ android {
         streeteye {                            // Street Eye (9 Dec 2026): the V5 engine and models in a new, simpler app
             dimension 'model'
             applicationId 'bd.nsu.streeteye'
-            versionCode 5                                     // 1.1 (3), 11 Dec 2026: the new Live rules and logo
-            versionName '1.4 (V5 engine)'                     // 1.2, 16 Dec: location + note; 1.3, 16 Dec: online trial check; 1.4, 16 Dec: Video tab
+            versionCode 6                                     // 1.1 (3), 11 Dec 2026: the new Live rules and logo
+            versionName '1.5 (V5 engine)'                     // 1.2, 16 Dec: location + note; 1.3, 16 Dec: online trial check; 1.4, 16 Dec: Video tab; 1.5, 17 Dec: phone-camera layout
             resValue 'string', 'app_name', 'Street Eye'
             buildConfigField 'String', 'MODEL', '"v5"'
             buildConfigField 'boolean', 'AUTO_PHOTO', 'false'
@@ -80,6 +80,10 @@ android {
             // Live reads; src/streeteyeOnline VideoRec), and the camera's saved count under the Records button
             buildConfigField 'boolean', 'VIDEO_MODE', 'true'
             buildConfigField 'boolean', 'COUNT_ON_RECORDS', 'true'
+            // 17 Dec 2026, Street Eye 1.5 only: the camera page laid out like a phone camera: no aim corners, a plain
+            // photo button by the shutter (saved in Pictures/Street Eye, not read), the newest photo or video as the
+            // gallery button, a sliding zoom bar above the tabs, and "Moving cars" as a chip in the top bar
+            buildConfigField 'boolean', 'PHONE_CAMERA_UI', 'true'
             manifestPlaceholders = [seIcon: '@mipmap/ic_launcher', mapsKey: mapsKey]
         }
         streeteyeauto {                        // Street Eye Auto (10 Dec 2026): Street Eye + the auto photo in Live, a separate app
@@ -96,6 +100,7 @@ android {
             buildConfigField 'boolean', 'SYNC_COLUMNS', 'false'   // database stays at version 4 (16 Dec 2026)
             buildConfigField 'boolean', 'VIDEO_MODE', 'false'     // 1.4: no Video tab (no video library, no microphone)
             buildConfigField 'boolean', 'COUNT_ON_RECORDS', 'false' // and the saved count stays in the Live card
+            buildConfigField 'boolean', 'PHONE_CAMERA_UI', 'false' // 1.5: the camera page keeps its 10 Dec layout
             manifestPlaceholders = [seIcon: '@mipmap/ic_launcher_auto']
         }
     }
