@@ -77,9 +77,13 @@ import bd.nsu.banglalpr.core.Vocab;
  * Street Eye 1.2 (BuildConfig.LOCATION_NOTES, 16 Dec 2026): while this page is open the phone's location is followed
  * ({@link Where}); every plate saved here (Live, the side photo, Take photo) keeps the newest fix of the last 2 min. The
  * location chip in the top bar shows its accuracy, or Off (tap: allow it / switch it on).
+ * Street Eye 1.4 (BuildConfig.VIDEO_MODE, COUNT_ON_RECORDS, 16 Dec 2026, user): a third tab, Video: the shutter starts
+ * and stops a video with sound ({@link VideoRec}, saved in the phone gallery, Movies/Street Eye) while the frames are
+ * read and plates saved as in Live; a camera that cannot do both records only (a tip says so). The plates saved since
+ * the camera opened show under the Records button instead of in the Live card.
  */
 final class CameraScreen extends Screen implements Engine.Listener {
-    static final int LIVE = 0, PHOTO = 1;
+    static final int LIVE = 0, PHOTO = 1, VIDEO = 2;    // VIDEO: Street Eye 1.4 only (BuildConfig.VIDEO_MODE)
     static final long GAP_MS = 20;
     /** Live frames read faster (9 Dec 2026; the V5 app read every Live frame like a photo): the day reading rule (the
      *  two V5 night-trained char readers, the three helpers only when the two disagree) also at night, instead of the
@@ -151,6 +155,15 @@ final class CameraScreen extends Screen implements Engine.Listener {
     private TextView movingBtn;
     /** Street Eye 1.2: the location chip; it is refreshed with each fix and every 5 s (a fix gets too old) */
     private TextView locChip;
+    /** Street Eye 1.4: the Video tab, the REC time chip, the saved count under Records; the recorder (null in Street
+     *  Eye Auto); videoOnly = this camera could not bind the frame reader next to the video (no reading in Video) */
+    private TextView modeVideo, recChip, recordsCount;
+    private final VideoRec video = BuildConfig.VIDEO_MODE ? new VideoRec() : null;
+    private boolean videoOnly;
+    private android.content.res.ColorStateList shutterTint;
+    /** a record tap that asked for a permission first (the dialog pauses the app and stops the camera): when, so the
+     *  camera starts the video once it is bound again (within 15 s) */
+    private long recordAskedAt;
     private final Runnable locTick = new Runnable() {
         @Override public void run() { showLoc(); if (visible && root != null) root.postDelayed(this, 5000); }
     };
@@ -185,7 +198,10 @@ final class CameraScreen extends Screen implements Engine.Listener {
 
     CameraScreen(StreetEyeActivity a, int mode) { super(a); this.mode = mode; }
 
-    @Override String guideKey() { return mode == LIVE ? "camera_live" : "camera_photo"; }
+    @Override String guideKey() { return mode == LIVE ? "camera_live" : mode == VIDEO ? "camera_video" : "camera_photo"; }
+
+    /** frames are read in this mode: Live, and Video where the camera gives frames next to the video (1.4) */
+    private boolean reads() { return mode == LIVE || (mode == VIDEO && !videoOnly); }
 
     @SuppressLint("ClickableViewAccessibility")
     @Override View create(LayoutInflater inf, ViewGroup parent) {
@@ -237,11 +253,24 @@ final class CameraScreen extends Screen implements Engine.Listener {
         find(R.id.cam_back).setOnClickListener(v -> a.back());
         find(R.id.cam_info).setOnClickListener(v -> a.showGuide(this));
         find(R.id.cam_records).setOnClickListener(v -> a.tab(2));
+        modeVideo = find(R.id.cam_mode_video); recChip = find(R.id.cam_rec); recordsCount = find(R.id.cam_records_count);
+        shutterTint = shutterIcon.getImageTintList();
+        if (BuildConfig.VIDEO_MODE) {                                  // Street Eye 1.4: the Video tab
+            modeVideo.setVisibility(View.VISIBLE);
+            modeVideo.setOnClickListener(v -> setMode(VIDEO));
+        }
+        if (BuildConfig.COUNT_ON_RECORDS) {                            // Street Eye 1.4: the count under Records only
+            count.setVisibility(View.GONE);
+            recordsCount.setVisibility(View.VISIBLE);
+            recordsCount.setOnClickListener(v -> a.tab(2));
+            recordsCount.setContentDescription(str(R.string.se_cam_records_count_desc));
+            showCount();
+        }
         gallery.setOnClickListener(v -> a.openGallery());
         torchBtn.setOnClickListener(v -> { torchUserOff = torchOn; setTorch(!torchOn); });
         modeLive.setOnClickListener(v -> setMode(LIVE));
         modePhoto.setOnClickListener(v -> setMode(PHOTO));
-        shutter.setOnClickListener(v -> { if (mode == PHOTO) takePhoto(); else setPaused(!paused); });
+        shutter.setOnClickListener(v -> { if (mode == PHOTO) takePhoto(); else if (mode == VIDEO) recordTap(); else setPaused(!paused); });
         lastBox.setOnClickListener(v -> { Object id = lastBox.getTag(); if (id instanceof Long) a.push(new RecordScreen(a, (Long) id)); });
         overlay.setOnTouchListener((v, e) -> {                   // two fingers zoom; a tap focuses + meters on that spot
             pinch.onTouchEvent(e);
@@ -335,35 +364,48 @@ final class CameraScreen extends Screen implements Engine.Listener {
 
     void setMode(int m) {
         if (m == mode) return;
+        if (m == VIDEO && !BuildConfig.VIDEO_MODE) return;
+        if (video != null) video.stop();                               // a video being recorded is saved first
+        recordAskedAt = 0;
         mode = m;
+        if (m == VIDEO) paused = false;                                // Video reads all the time (the shutter records)
         showMode();
         if (provider != null && visible) bind();
         if (visible && !a.prefs.getBoolean("guide_" + guideKey(), false)) root.postDelayed(() -> { if (a.current() == this && visible) a.showGuide(this); }, 500);
     }
 
     private void showMode() {
-        boolean lv = mode == LIVE;
-        title.setText(lv ? R.string.se_live_camera : R.string.se_take_photo);
-        modeLive.setBackground(lv ? a.getDrawable(R.drawable.mode_on) : null);
-        modePhoto.setBackground(lv ? null : a.getDrawable(R.drawable.mode_on));
-        modeLive.setTextColor(a.getColor(lv ? R.color.se_navy_950 : android.R.color.white));
-        modePhoto.setTextColor(a.getColor(lv ? android.R.color.white : R.color.se_navy_950));
-        lastBox.setVisibility(lv ? View.VISIBLE : View.INVISIBLE);
+        boolean lv = mode == LIVE, vd = mode == VIDEO;
+        title.setText(lv ? R.string.se_live_camera : vd ? R.string.se_record_video : R.string.se_take_photo);
+        modeTab(modeLive, lv);
+        modeTab(modePhoto, mode == PHOTO);
+        modeTab(modeVideo, vd);
+        lastBox.setVisibility(lv || vd ? View.VISIBLE : View.INVISIBLE);
         side.setVisibility(lv ? View.VISIBLE : View.GONE);
         showFps();
         showAuto();
         showMoving();
-        shutterIcon.setImageResource(lv ? (paused ? R.drawable.ic_play : R.drawable.ic_pause) : R.drawable.ic_camera);
-        shutter.setContentDescription(str(lv ? (paused ? R.string.se_cam_resume : R.string.se_cam_pause) : R.string.se_take_photo));
+        boolean rec = vd && video != null && video.recording();
+        shutterIcon.setImageResource(lv ? (paused ? R.drawable.ic_play : R.drawable.ic_pause) : vd ? (rec ? R.drawable.ic_stop : R.drawable.ic_rec) : R.drawable.ic_camera);
+        shutterIcon.setImageTintList(vd ? null : shutterTint);        // the record dot and stop square stay red
+        shutter.setContentDescription(str(lv ? (paused ? R.string.se_cam_resume : R.string.se_cam_pause)
+                : vd ? (rec ? R.string.se_cam_rec_stop : R.string.se_cam_rec_start) : R.string.se_take_photo));
+        if (!rec && recChip != null) recChip.setVisibility(View.GONE);
         overlay.clear();
         overlay.setAim(true);
         stat.setText("");
         showTip(null);
     }
 
+    /** a mode tab: gold when chosen */
+    private void modeTab(TextView t, boolean on) {
+        t.setBackground(on ? a.getDrawable(R.drawable.mode_on) : null);
+        t.setTextColor(a.getColor(on ? R.color.se_navy_950 : android.R.color.white));
+    }
+
     private void setPaused(boolean p) {
         paused = p;
-        live = mode == LIVE && !paused && camera != null;
+        live = reads() && !paused && camera != null;
         if (p) { overlay.clear(); clearVotes(); }
         lastReadAt = 0; readMs = 0;
         showMode();
@@ -383,6 +425,9 @@ final class CameraScreen extends Screen implements Engine.Listener {
             else if (e.state == Engine.LOADING) t = str(R.string.se_cam_tip_loading);
             else if (e.state == Engine.FAILED) t = str(R.string.se_engine_failed, e.error);
             else if (mode == PHOTO) t = str(R.string.se_cam_tip_photo);
+            else if (mode == VIDEO) t = str(video != null && video.recording()
+                    ? (videoOnly ? R.string.se_cam_tip_recording_only : R.string.se_cam_tip_recording)
+                    : (videoOnly ? R.string.se_cam_tip_video_only : R.string.se_cam_tip_video));
             else if (paused) t = str(R.string.se_cam_tip_paused);
             else t = str(R.string.se_cam_tip_point);
         }
@@ -424,6 +469,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
         int r = analysisRotation();
         if (anUse != null) anUse.setTargetRotation(r);
         if (capture != null) capture.setTargetRotation(r);
+        if (video != null) video.rotate(r);                            // the next video (a running one keeps its turn)
         overlay.clear();
         Engine.get().worker.execute(this::clearVotes);     // box positions change; the votes belong to the engine thread
     }
@@ -461,26 +507,68 @@ final class CameraScreen extends Screen implements Engine.Listener {
     private Preview pvUse;
     private ImageAnalysis anUse;
 
+    /** the V5 Live scan size; Street Eye: the full-size 1920x1080 frame (full) */
+    private static ResolutionSelector liveSize(boolean full) {
+        return new ResolutionSelector.Builder()
+                .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+                .setResolutionStrategy(full ? new ResolutionStrategy(new Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
+                        : new ResolutionStrategy(new Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+                .build();
+    }
+
+    private Preview livePreview(ResolutionSelector rs) {
+        Preview pv = new Preview.Builder().setResolutionSelector(rs).setTargetRotation(displayRotation()).build();
+        pv.setSurfaceProvider(preview.getSurfaceProvider());
+        return pv;
+    }
+
+    /** the Live frame reader (the engine thread reads each frame it keeps) */
+    private ImageAnalysis liveAnalysis(ResolutionSelector rs) {
+        ImageAnalysis.Builder ab = new ImageAnalysis.Builder().setResolutionSelector(rs).setTargetRotation(analysisRotation())
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888);
+        if (BuildConfig.LIVE_V2) watchExposure(ab);
+        ImageAnalysis an = ab.build();
+        an.setAnalyzer(Engine.get().worker, this::analyze);
+        return an;
+    }
+
+    /** Street Eye 1.4, Video: the preview, the frame reader and the video together (Live's frame size, else 1280x720);
+     *  a camera that cannot give all three records only (videoOnly) */
+    private void bindVideo() {
+        boolean full = BuildConfig.LIVE_V2 && !lowMemory();
+        videoOnly = false;
+        for (boolean big : full ? new boolean[]{true, false} : new boolean[]{false}) {
+            ResolutionSelector rs = liveSize(big);
+            Preview pv = livePreview(rs);
+            ImageAnalysis an = liveAnalysis(rs);
+            try {
+                camera = provider.bindToLifecycle(a, CameraSelector.DEFAULT_BACK_CAMERA, pv, an, video.newUse(analysisRotation()));
+                pvUse = pv; anUse = an;
+                return;
+            } catch (IllegalArgumentException e) {
+                Log.w("StreetEye", "Video + reading at " + (big ? "1080p" : "720p") + ": too many streams", e);
+                provider.unbindAll();
+            }
+        }
+        videoOnly = true;                                              // record only
+        Preview pv = livePreview(liveSize(false));
+        camera = provider.bindToLifecycle(a, CameraSelector.DEFAULT_BACK_CAMERA, pv, video.newUse(analysisRotation()));
+        pvUse = pv; anUse = null;
+    }
+
     private void bind() {
         try {
+            if (video != null) video.drop();                           // unbinding ends a video: it is saved first
             provider.unbindAll();
             live = false;
             camera = null; capture = null;
-            if (mode == LIVE) {
+            if (mode == VIDEO && video != null) bindVideo();
+            else if (mode == LIVE) {
                 boolean full = BuildConfig.LIVE_V2 && !lowMemory();                  // Street Eye: the full-size frame
-                ResolutionSelector rs = new ResolutionSelector.Builder()          // the V5 Live scan size
-                        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
-                        .setResolutionStrategy(full ? new ResolutionStrategy(new Size(1920, 1080), ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER)
-                                : new ResolutionStrategy(new Size(1280, 720), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
-                        .build();
-                Preview pv = new Preview.Builder().setResolutionSelector(rs).setTargetRotation(displayRotation()).build();
-                pv.setSurfaceProvider(preview.getSurfaceProvider());
-                ImageAnalysis.Builder ab = new ImageAnalysis.Builder().setResolutionSelector(rs).setTargetRotation(analysisRotation())
-                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                        .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888);
-                if (BuildConfig.LIVE_V2) watchExposure(ab);
-                ImageAnalysis an = ab.build();
-                an.setAnalyzer(Engine.get().worker, this::analyze);
+                ResolutionSelector rs = liveSize(full);                             // the V5 Live scan size
+                Preview pv = livePreview(rs);
+                ImageAnalysis an = liveAnalysis(rs);
                 ImageCapture ic = new ImageCapture.Builder().setResolutionSelector(photoSize()).setTargetRotation(analysisRotation())
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
                         .setFlashMode(ImageCapture.FLASH_MODE_OFF).build();                // the side photo (the light stays as Live set it)
@@ -514,11 +602,13 @@ final class CameraScreen extends Screen implements Engine.Listener {
             root.post(() -> setZoom(zoomWant));        // the chosen zoom, within what this camera offers
             boolean flashUnit = camera.getCameraInfo().hasFlashUnit();
             torchBtn.setVisibility(flashUnit ? View.VISIBLE : View.GONE);
-            if (mode == LIVE && flashUnit && !torchUserOff && Engine.nightNow()) setTorch(true);   // V5 Light: Auto at night
+            if (reads() && flashUnit && !torchUserOff && Engine.nightNow()) setTorch(true);   // V5 Light: Auto at night
             else if (torchOn) setTorch(true);
-            live = mode == LIVE && !paused;
+            live = reads() && !paused;
             cameraError = null;
             showTip(null);
+            if (mode == VIDEO && recordAskedAt > 0 && SystemClock.uptimeMillis() - recordAskedAt < 15_000) root.post(this::startRecording);
+            recordAskedAt = 0;
         } catch (Exception e) { cameraFailed(e); }
     }
 
@@ -564,6 +654,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
 
     private void stopCamera() {
         live = false;
+        if (video != null) video.drop();                               // leaving the camera stops and saves a video
         if (grabNext) { grabNext = false; snapDone(null, null); }
         clearVotes();
         if (provider != null) provider.unbindAll();
@@ -622,7 +713,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
     private void setPhoneNight(boolean on) {
         if (camera == null) return;
         String want = !on ? null : (sceneNightOK && !torchOn) ? "night scene"
-                : userRange == null && slowFps != null && slowFps.getLower() < 15 ? "long exposure" : null;
+                : mode != VIDEO && userRange == null && slowFps != null && slowFps.getLower() < 15 ? "long exposure" : null;   // 1.4: a smooth video
         if (java.util.Objects.equals(want, phoneNight)) return;
         phoneNight = want;
         applyCaptureOptions();
@@ -938,6 +1029,7 @@ final class CameraScreen extends Screen implements Engine.Listener {
         lastImg.setImageBitmap(crop);
         lastBox.setTag(r.id);
         count.setText(a.getResources().getQuantityString(R.plurals.se_cam_saved, sessionSaved, sessionSaved));
+        showCount();
         lastBox.animate().scaleX(1.03f).scaleY(1.03f).setDuration(110).withEndAction(() -> lastBox.animate().scaleX(1f).scaleY(1f).setDuration(110).start()).start();
     }
 
@@ -1018,6 +1110,65 @@ final class CameraScreen extends Screen implements Engine.Listener {
         boolean on = movingOn && (camera == null || manualOK);
         movingBtn.setText(on ? R.string.se_cam_moving_on : R.string.se_cam_moving_off);
         movingBtn.setAlpha(on ? 1f : 0.6f);
+    }
+
+    // ------------------------------------------------------------------------------------------ Video (1.4)
+    /** Street Eye 1.4: the plates saved since the camera opened, under the Records button */
+    private void showCount() {
+        if (!BuildConfig.COUNT_ON_RECORDS || recordsCount == null) return;
+        recordsCount.setText(sessionSaved == 0 ? str(R.string.se_cam_zero)
+                : a.getResources().getQuantityString(R.plurals.se_cam_saved, sessionSaved, sessionSaved));
+    }
+
+    /** the shutter in Video: stop and save the video, or start one. The first time Android asks for the microphone
+     *  (no microphone: the video has no sound) and, on Android 9 and older, the storage (none: no video). */
+    private void recordTap() {
+        if (video == null || camera == null) return;
+        if (video.recording()) { video.stop(); return; }
+        String[] need = VideoRec.missing(a);
+        if (need.length == 0) { startRecording(); return; }
+        a.needPermissions(need, res -> {
+            if (mode != VIDEO) return;
+            if (!VideoRec.canSave(a)) { Ui.toast(a, str(R.string.se_cam_storage_denied)); return; }
+            if (!Boolean.TRUE.equals(res.get(android.Manifest.permission.RECORD_AUDIO))) Ui.toast(a, str(R.string.se_cam_mic_denied));
+            if (visible && camera != null && video.bound()) startRecording();
+            else recordAskedAt = SystemClock.uptimeMillis();          // the camera is starting again after the dialog
+        });
+    }
+
+    private void startRecording() {
+        if (video == null || mode != VIDEO || !visible || !video.bound() || video.recording()) return;
+        if (!video.start(a, recEvents)) return;
+        recChip.setText(str(R.string.se_cam_rec_chip, VideoRec.clock(0)));
+        recChip.setVisibility(View.VISIBLE);
+        root.setKeepScreenOn(true);                                    // the screen stays on while it records
+        showMode();
+    }
+
+    /** the recorder's news (UI thread) */
+    private final VideoRec.Events recEvents = new VideoRec.Events() {
+        @Override public void started() {
+            Ui.vibrate(a, 30);
+            if (mode == VIDEO) showTip(null);
+        }
+        @Override public void tick(long ns) {
+            if (recChip == null || !video.recording()) return;
+            String t = str(R.string.se_cam_rec_chip, VideoRec.clock(ns));
+            if (!t.contentEquals(recChip.getText())) recChip.setText(t);
+        }
+        @Override public void saved(long ns, boolean sound) {
+            recDone();
+            Ui.toast(a, str(sound ? R.string.se_cam_video_saved : R.string.se_cam_video_saved_mute, VideoRec.clock(ns)));
+        }
+        @Override public void tooShort() { recDone(); Ui.toast(a, str(R.string.se_cam_video_short)); }
+        @Override public void failed(String why) { recDone(); Ui.toast(a, str(R.string.se_cam_video_failed, why)); }
+    };
+
+    /** a video ended (saved or not): the chip goes, the screen may sleep again, the shutter shows record */
+    private void recDone() {
+        if (recChip != null) recChip.setVisibility(View.GONE);
+        if (root != null) root.setKeepScreenOn(false);
+        if (mode == VIDEO && root != null) showMode();
     }
 
     // ------------------------------------------------------------------------------------------ Photo
@@ -1218,6 +1369,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
                     str(BuildConfig.LIVE_V2 ? R.string.se_g_cam_point_v2 : R.string.se_g_cam_point)));
             s.add(step(lastBox, R.drawable.ic_plate, str(R.string.se_g_cam_last_t),
                     str(R.string.se_g_cam_last)));
+            if (BuildConfig.COUNT_ON_RECORDS)
+                s.add(step(find(R.id.cam_records), R.drawable.ic_records, str(R.string.se_g_cam_count_t), str(R.string.se_g_cam_count)));
             s.add(step(shutter, R.drawable.ic_pause, str(R.string.se_g_cam_pause_t),
                     str(R.string.se_g_cam_pause)));
             s.add(step(snap, R.drawable.ic_camera, str(R.string.se_g_cam_snap_t), str(R.string.se_g_cam_snap)));
@@ -1231,8 +1384,19 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 s.add(step(fpsBtn, R.drawable.ic_clock, str(R.string.se_g_cam_fps_t), str(R.string.se_g_cam_fps)));
             if (BuildConfig.LOCATION_NOTES)
                 s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
-            s.add(step(find(R.id.cam_modes), R.drawable.ic_camera, str(R.string.se_g_cam_modes_t),
-                    str(R.string.se_g_cam_modes_live)));
+            s.add(step(find(R.id.cam_modes), R.drawable.ic_camera, str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_t3 : R.string.se_g_cam_modes_t),
+                    str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_live_v : R.string.se_g_cam_modes_live)));
+            s.add(step(torchBtn, R.drawable.ic_torch, str(R.string.se_cam_light_desc), str(R.string.se_g_cam_light)));
+        } else if (mode == VIDEO) {                                    // Street Eye 1.4
+            s.add(step(shutter, R.drawable.ic_video, str(R.string.se_g_cam_video_t), str(R.string.se_g_cam_video)));
+            s.add(step(lastBox, R.drawable.ic_plate, str(R.string.se_g_cam_last_t), str(R.string.se_g_cam_last)));
+            if (BuildConfig.COUNT_ON_RECORDS)
+                s.add(step(find(R.id.cam_records), R.drawable.ic_records, str(R.string.se_g_cam_count_t), str(R.string.se_g_cam_count)));
+            if (BuildConfig.LOCATION_NOTES)
+                s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
+            if (zoomCol.getVisibility() == View.VISIBLE)
+                s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
+            s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(R.string.se_g_cam_modes_t3), str(R.string.se_g_cam_modes_video)));
             s.add(step(torchBtn, R.drawable.ic_torch, str(R.string.se_cam_light_desc), str(R.string.se_g_cam_light)));
         } else {
             s.add(step(shutter, R.drawable.ic_camera, str(R.string.se_g_cam_shoot_t),
@@ -1242,8 +1406,8 @@ final class CameraScreen extends Screen implements Engine.Listener {
                 s.add(step(locChip, R.drawable.ic_place, str(R.string.se_g_cam_loc_t), str(R.string.se_g_cam_loc)));
             if (zoomCol.getVisibility() == View.VISIBLE)
                 s.add(step(zoomCol, R.drawable.ic_search, str(R.string.se_g_cam_zoom_t), str(R.string.se_g_cam_zoom)));
-            s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(R.string.se_g_cam_modes_t),
-                    str(R.string.se_g_cam_modes_photo)));
+            s.add(step(find(R.id.cam_modes), R.drawable.ic_live, str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_t3 : R.string.se_g_cam_modes_t),
+                    str(BuildConfig.VIDEO_MODE ? R.string.se_g_cam_modes_photo_v : R.string.se_g_cam_modes_photo)));
         }
         return s;
     }

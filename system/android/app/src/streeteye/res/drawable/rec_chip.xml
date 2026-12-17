@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Street Eye 1.4 (16 Dec 2026): the REC time chip in the camera top bar while a video is recorded -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#E6D23B4A" />
+    <corners android:radius="99dp" />
+</shape>

@@ -424,4 +424,32 @@
     <string name="se_about_what_text_v2">Street Eye reads Bangladeshi number plates (Bangla script) with the phone camera, from a photo, or from a photo or video in the gallery. Each plate it reads is saved on the phone with the original picture, the plate picture, the plate number, the date and time, and (for plates from the camera, when location is allowed) the place. You can add your own note to any plate. You can share one plate as an image card, or export all plates as a CSV file with their pictures.\n\nPlates are read on this phone. The internet is used only to show a plate\'s place: the map on the plate page and its street address. For those, Google gets the coordinates of the place, never the pictures or plate numbers. Records stay on this phone unless you share or export them.</string>
     <string name="se_man_t8">8. Location and notes</string>
     <string name="se_man_x8">When you allow location, each plate from the camera (Live, the side photo, Take photo) is saved with the phone\'s place next to its date and time. The chip at the top of the camera shows the accuracy (±8 m), … while it looks, or Off (tap it). Open a plate to see the street address, the coordinates and a small map; Open in Google Maps shows it there. Under the place, Add note lets you write your own note on the plate. Search on Records finds notes and addresses too, and the export CSV and page have both.</string>
+    <!-- Street Eye 1.4 (16 Dec 2026, Street Eye only): the Video tab of the camera (record with sound while Live reads)
+         and the saved count under the Records button -->
+    <string name="se_cam_video">Video</string>
+    <string name="se_record_video">Record video</string>
+    <string name="se_cam_rec_start">Start recording</string>
+    <string name="se_cam_rec_stop">Stop recording</string>
+    <string name="se_cam_rec_chip">● REC %1$s</string>
+    <string name="se_cam_tip_video">Tap the red button to record. Plates are still read and saved.</string>
+    <string name="se_cam_tip_recording">Recording. Plates are still read and saved.</string>
+    <string name="se_cam_tip_recording_only">Recording. This phone cannot read plates while it records.</string>
+    <string name="se_cam_tip_video_only">This phone cannot read plates while it records: video only</string>
+    <string name="se_cam_video_saved">Video saved in Movies/Street Eye (%1$s)</string>
+    <string name="se_cam_video_saved_mute">Video saved without sound in Movies/Street Eye (%1$s)</string>
+    <string name="se_cam_video_failed">The video could not be saved: %1$s</string>
+    <string name="se_cam_video_short">Too short: no video was saved</string>
+    <string name="se_cam_mic_denied">No microphone permission: recording without sound</string>
+    <string name="se_cam_storage_denied">Street Eye needs the storage permission to save videos on this phone</string>
+    <string name="se_cam_records_count_desc">Plates saved since the camera opened</string>
+    <string name="se_g_cam_video_t">Record a video</string>
+    <string name="se_g_cam_video">Tap the red button to record a video with sound, and tap it again to stop. The video goes to the phone gallery (Movies/Street Eye). Plates are read and saved while you record, as in Live scan.</string>
+    <string name="se_g_cam_count_t">Saved this time</string>
+    <string name="se_g_cam_count">The number under this button counts the plates saved since you opened the camera. Tap the button to see all records.</string>
+    <string name="se_g_cam_modes_t3">Live scan, Photo or Video</string>
+    <string name="se_g_cam_modes_live_v">Photo reads one picture at full detail. Video records a video while plates are still read.</string>
+    <string name="se_g_cam_modes_photo_v">Live scan reads plates while you point the phone. Video records a video while it reads them.</string>
+    <string name="se_g_cam_modes_video">Live scan reads plates without recording. Photo reads one picture at full detail.</string>
+    <string name="se_man_t9">9. Record a video</string>
+    <string name="se_man_x9">In the camera, tap Video at the bottom. Tap the red button to start recording (with sound) and tap the square to stop; the time shows at the top. The video is saved in the phone gallery, in Movies/Street Eye. While you record, plates are read and saved as in Live scan, and the number under the Records button goes up. The first time, Android asks for the microphone (no microphone: the video has no sound; on Android 9 and older it also asks for storage). Some phones cannot record and read at the same time: then the video is recorded and a tip says plates are not read. Leaving the camera, or switching to Live scan or Photo, stops and saves the video.</string>
 </resources>

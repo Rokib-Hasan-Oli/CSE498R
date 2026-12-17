@@ -36,6 +36,8 @@ final class AboutScreen extends Screen {
             {R.drawable.ic_language, R.string.se_man_t7, R.string.se_man_x7}};
     /** Street Eye 1.2 (16 Dec 2026): the location and the note, after the others */
     static final int[] MANUAL_PLACE_NOTE = {R.drawable.ic_place, R.string.se_man_t8, R.string.se_man_x8};
+    /** Street Eye 1.4 (16 Dec 2026): the camera's Video tab, last */
+    static final int[] MANUAL_VIDEO = {R.drawable.ic_video, R.string.se_man_t9, R.string.se_man_x9};
 
     AboutScreen(StreetEyeActivity a) { super(a); }
 
@@ -55,6 +57,7 @@ final class AboutScreen extends Screen {
         LinearLayout man = find(R.id.ab_manual);
         java.util.List<int[]> manual = new java.util.ArrayList<>(java.util.Arrays.asList(MANUAL));
         if (BuildConfig.LOCATION_NOTES) manual.add(MANUAL_PLACE_NOTE);
+        if (BuildConfig.VIDEO_MODE) manual.add(MANUAL_VIDEO);
         for (int[] m : manual) {
             View v = inf.inflate(R.layout.item_manual, man, false);
             ((ImageView) v.findViewById(R.id.mn_icon)).setImageResource(m[0]);

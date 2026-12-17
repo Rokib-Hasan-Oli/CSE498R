@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Live camera and Take photo: one camera screen, switched at the bottom (like a phone camera app) -->
+<!-- Live camera and Take photo: one camera screen, switched at the bottom (like a phone camera app). Street Eye 1.4
+     (16 Dec 2026): a third tab, Video (record while Live reads), and the saved count under the Records button; both
+     are shown in code for Street Eye only (BuildConfig.VIDEO_MODE, COUNT_ON_RECORDS), Street Eye Auto keeps 1.3's -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000">
     <androidx.camera.view.PreviewView android:id="@+id/cam_preview" android:layout_width="match_parent" android:layout_height="match_parent" />
@@ -20,6 +22,11 @@
                 android:paddingLeft="8dp" android:paddingRight="10dp" android:singleLine="true" android:text="@string/se_loc_chip_wait"
                 android:textColor="@color/se_gold" android:textSize="12sp" android:textStyle="bold" android:visibility="gone"
                 android:clickable="true" android:focusable="true" android:contentDescription="@string/se_loc_chip_desc" />
+            <!-- Street Eye 1.4: the recording time, while a video is recorded -->
+            <TextView android:id="@+id/cam_rec" android:layout_width="wrap_content" android:layout_height="30dp"
+                android:layout_marginEnd="6dp" android:background="@drawable/rec_chip" android:gravity="center"
+                android:paddingLeft="11dp" android:paddingRight="11dp" android:singleLine="true"
+                android:textColor="@android:color/white" android:textSize="12sp" android:textStyle="bold" android:visibility="gone" />
             <TextView android:id="@+id/cam_fps" android:layout_width="wrap_content" android:layout_height="30dp"
                 android:layout_marginEnd="6dp" android:background="@drawable/fps_chip" android:gravity="center"
                 android:paddingLeft="11dp" android:paddingRight="11dp" android:text="@string/se_cam_fps_chip_auto"
@@ -57,12 +64,13 @@
                 android:paddingTop="4dp" android:paddingBottom="4dp" android:text="@string/se_cam_zero" android:textColor="@color/se_navy_950"
                 android:textSize="12sp" android:textStyle="bold" />
         </LinearLayout>
-        <!-- Live | Photo -->
+        <!-- Live | Photo (| Video: Street Eye 1.4) -->
         <LinearLayout android:id="@+id/cam_modes" android:layout_width="wrap_content" android:layout_height="38dp"
             android:layout_gravity="center_horizontal" android:layout_marginTop="14dp" android:background="@drawable/pill_dark"
             android:orientation="horizontal" android:padding="3dp">
             <TextView android:id="@+id/cam_mode_live" style="@style/SE.Mode" android:text="@string/se_cam_live_scan" />
             <TextView android:id="@+id/cam_mode_photo" style="@style/SE.Mode" android:text="@string/se_cam_photo" />
+            <TextView android:id="@+id/cam_mode_video" style="@style/SE.Mode" android:text="@string/se_cam_video" android:visibility="gone" />
         </LinearLayout>
         <LinearLayout android:layout_width="match_parent" android:layout_height="84dp" android:layout_marginTop="10dp"
             android:gravity="center_vertical" android:orientation="horizontal">
@@ -77,9 +85,16 @@
                     android:src="@drawable/ic_pause" android:tint="@color/se_navy_900" android:importantForAccessibility="no" />
             </FrameLayout>
             <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-            <ImageView android:id="@+id/cam_records" android:layout_width="52dp" android:layout_height="52dp"
-                android:background="@drawable/soft_circle" android:padding="14dp" android:src="@drawable/ic_records"
-                android:tint="@android:color/white" android:contentDescription="@string/se_records" />
+            <!-- the Records button; Street Eye 1.4: the plates saved since the camera opened, under it -->
+            <FrameLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:minWidth="52dp">
+                <ImageView android:id="@+id/cam_records" android:layout_width="52dp" android:layout_height="52dp"
+                    android:layout_gravity="center" android:background="@drawable/soft_circle" android:padding="14dp" android:src="@drawable/ic_records"
+                    android:tint="@android:color/white" android:contentDescription="@string/se_records" />
+                <TextView android:id="@+id/cam_records_count" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal" android:singleLine="true" android:text="@string/se_cam_zero"
+                    android:textColor="@color/se_gold" android:textSize="11sp" android:textStyle="bold"
+                    android:shadowColor="#CC000000" android:shadowRadius="3" android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 

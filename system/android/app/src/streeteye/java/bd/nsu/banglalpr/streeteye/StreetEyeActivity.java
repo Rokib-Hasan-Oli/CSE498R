@@ -44,6 +44,8 @@ public final class StreetEyeActivity extends ComponentActivity {
     private ActivityResultLauncher<String> camPerm;
     private ActivityResultLauncher<String[]> locPerm;          // Street Eye 1.2: precise + approximate location
     private Runnable afterLocPerm;
+    private ActivityResultLauncher<String[]> morePerm;         // Street Eye 1.4: the microphone (+ storage on Android 9-)
+    private java.util.function.Consumer<java.util.Map<String, Boolean>> afterMorePerm;
     private ActivityResultLauncher<PickVisualMediaRequest> pickMedia;
     private Runnable afterCamPerm, onCamDenied;
     private Intent pendingShare;
@@ -66,6 +68,11 @@ public final class StreetEyeActivity extends ComponentActivity {
             afterCamPerm = null; onCamDenied = null;
             if (r != null) r.run();
             if (!ok) Ui.toast(this, getString(R.string.se_cam_perm_toast));
+        });
+        morePerm = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), res -> {
+            java.util.function.Consumer<java.util.Map<String, Boolean>> r = afterMorePerm;
+            afterMorePerm = null;
+            if (r != null) r.accept(res);
         });
         locPerm = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), res -> {
             prefs.edit().putBoolean("loc_asked", true).apply();
@@ -278,6 +285,21 @@ public final class StreetEyeActivity extends ComponentActivity {
         afterLocPerm = after;
         try { locPerm.launch(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}); }
         catch (Exception e) { afterLocPerm = null; after.run(); }
+    }
+
+    /** Street Eye 1.4: ask Android for these permissions, then run after with the answers (a permission already
+     *  given, or one Android did not ask about, counts as its present state) */
+    void needPermissions(String[] perms, java.util.function.Consumer<java.util.Map<String, Boolean>> after) {
+        java.util.Map<String, Boolean> now = new java.util.HashMap<>();
+        for (String p : perms) now.put(p, ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED);
+        if (!now.containsValue(false)) { after.accept(now); return; }
+        afterMorePerm = res -> {                       // Android's map can be read-only: a copy
+            java.util.Map<String, Boolean> m = new java.util.HashMap<>(now);
+            if (res != null) m.putAll(res);
+            after.accept(m);
+        };
+        try { morePerm.launch(perms); }
+        catch (Exception e) { afterMorePerm = null; after.accept(now); }
     }
 
     /** Android would show the location question again (false after "Don't allow" twice: then only Settings helps) */
